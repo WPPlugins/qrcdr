@@ -1,0 +1,212 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+  exit;
+}
+
+/**
+ * Utility to compile sustom BS classes
+ */
+?>
+<div class="list-group
+list-group-item justify-content-between list-group-flush
+accordion
+accordion-item
+accordion-header
+accordion-button
+badge
+bg-light
+bg-dark
+bg-primary
+text-primary
+collapse
+collapsed
+accordion-collapse
+align-middle
+card card-body card-title card-text card-header card-footer card-link
+card-img-top-wrapper card-img-top
+collapse
+pagination
+page-item
+page-link
+justify-content-center
+justify-content-start
+justify-content-end
+align-items-center
+align-items-start
+align-items-end
+col-auto
+col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12
+col-11 col-sm-11 col-md-11 col-lg-11 col-xl-11
+col-10 col-sm-10 col-md-10 col-lg-10 col-xl-10
+col-9 col-sm-9 col-md-9 col-lg-9 col-xl-9
+col-8 col-sm-8 col-md-8 col-lg-8 col-xl-8
+col-7 col-sm-7 col-md-7 col-lg-7 col-xl-7
+col-6 col-sm-6 col-md-6 col-lg-6 col-xl-6
+col-5 col-sm-5 col-md-5 col-lg-5 col-xl-5
+col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4
+col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3
+col-2 col-sm-2 col-md-2 col-lg-2 col-xl-2
+col-sm-4 col-md-3 col-lg-2
+rounded
+rounded-0
+rounded-pill
+h1 h2 h3 h4 h5 h6
+img-thumbnail
+alert
+alert-danger
+alert-success
+alert-info
+border-0
+border-2
+border-end-0
+border-primary
+border-start-0
+border-top-0
+btn
+btn-close
+btn-light
+btn-outline-primary
+btn-primary
+btn-danger
+btn-outline-danger
+btn-warning
+btn-outline-warning
+btn-info
+btn-outline-info
+btn-secondary
+btn-sm
+btn-text
+button-text
+d-block
+d-flex
+d-inline-block
+d-inline-flex
+display-1
+display-2
+display-3
+display-4
+display-5
+end-0
+fade
+flex-column
+flex-grow-1
+form-control
+fs-1
+fs-2
+fs-3
+fs-4
+fs-5
+fw-bold
+gap-1
+gap-2
+gap-3
+gap-4
+h-100
+input-group 
+input-group-sm
+input-group-lg
+list-unstyled
+list-inline
+list-inline-item
+m-auto
+m-0
+m-1
+m-2
+m-3
+m-4
+m-5
+mb-auto
+mb-1
+mb-2
+mb-3
+mb-4
+mb-5
+ms-auto
+ms-1
+ms-2
+ms-3
+ms-4
+ms-5
+me-auto
+me-1
+me-2
+me-3
+me-4
+me-5
+mt-auto
+mt-1
+mt-2
+mt-3
+mt-4
+mt-5
+mx-auto
+mx-1
+mx-2
+mx-3
+mx-4
+mx-5
+my-auto
+my-1
+my-2
+my-3
+my-4
+my-5
+modal
+modal-body
+modal-content
+modal-dialog
+modal-dialog-centered
+modal-header
+modal-lg
+modal-sm
+modal-title
+modal-xl
+navbar
+navbar-expand-lg
+navbar-expand-md
+navbar-toggler
+navbar-toggler-icon
+navbar-collapse
+navbar-nav
+nav-tabs
+nav-pills
+nav-underline
+progress-bar
+progress
+p-0
+p-1
+p-2
+p-3
+p-4
+p-5
+px-1
+px-2
+px-3
+px-4
+px-5
+py-1
+py-2
+py-3
+py-4
+py-5
+position-absolute
+position-relative
+qrcdr-wrapper
+shadow
+shadow-sm
+shadow-lg
+small
+sortable
+spinner-border
+spinner-border-sm
+table
+table-striped
+table-hover
+table-responsive
+text-danger
+text-muted
+text-nowrap
+top-0
+visually-hidden
+w-100
+"></div>

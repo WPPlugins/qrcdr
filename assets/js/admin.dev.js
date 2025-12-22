@@ -1,0 +1,159 @@
+(function() {
+    "use strict";
+    (function(element, components) {
+        const el = element.createElement;
+        const {useState: useState, createRoot: createRoot} = element;
+        const {ColorPicker: ColorPicker} = components;
+        function QrcdrColorPicker({initialColor: initialColor, inputName: inputName}) {
+            const [color, setColor] = useState(initialColor);
+            const wrapperStyle = {
+                backgroundColor: color,
+                padding: "15px",
+                border: "1px solid #c3c4c7",
+                borderRadius: "4px",
+                display: "inline-block"
+            };
+            return el("div", {
+                style: wrapperStyle
+            }, el(ColorPicker, {
+                color: color,
+                onChangeComplete: newColor => setColor(newColor.hex),
+                disableAlpha: true
+            }), el("input", {
+                type: "hidden",
+                name: inputName,
+                value: color
+            }));
+        }
+        function initializeRangeSliders() {
+            const rangeSliderRoots = document.querySelectorAll(".qrcdr-range-slider-wrapper");
+            if (!rangeSliderRoots.length) return;
+            rangeSliderRoots.forEach(rootElement => {
+                const rangeInput = rootElement.querySelector(".qrcdr-range-slider-input");
+                const rangeDisplay = rootElement.querySelector(".qrcdr-range-slider-display");
+                if (rangeInput && rangeDisplay) {
+                    rangeInput.addEventListener("input", e => {
+                        rangeDisplay.textContent = e.target.value;
+                        rootElement.style.borderRadius = e.target.value + "px";
+                    });
+                }
+            });
+        }
+        function initializeColorPickers() {
+            const colorPickerRoots = document.querySelectorAll(".qrcdr-color-picker-component");
+            if (!colorPickerRoots.length) return;
+            colorPickerRoots.forEach(rootElement => {
+                const {initialColor: initialColor, inputName: inputName} = rootElement.dataset;
+                if (initialColor && inputName) {
+                    const root = createRoot(rootElement);
+                    root.render(el(QrcdrColorPicker, {
+                        initialColor: initialColor,
+                        inputName: inputName
+                    }));
+                }
+            });
+        }
+        function initializeTabs() {
+            const tabContainer = document.querySelector(".qrcdr-tab-nav");
+            if (!tabContainer) return;
+            const navTabs = tabContainer.querySelectorAll(".nav-tab");
+            const tabContents = tabContainer.querySelectorAll(".tabs-content");
+            const refererInput = document.querySelector('input[name="_wp_http_referer"]');
+            navTabs.forEach(tab => {
+                tab.addEventListener("click", e => {
+                    e.preventDefault();
+                    navTabs.forEach(t => t.classList.remove("nav-tab-active"));
+                    tabContents.forEach(c => c.classList.remove("active"));
+                    tab.classList.add("nav-tab-active");
+                    const targetContent = document.getElementById(`qrcdr-tab-${tab.dataset.tabId}`);
+                    if (targetContent) {
+                        targetContent.classList.add("active");
+                    }
+                    if (refererInput) {
+                        const currentUrl = new URL(window.location.protocol + "//" + window.location.host + refererInput.value);
+                        currentUrl.searchParams.set("tab", tab.dataset.tabId);
+                        refererInput.value = currentUrl.pathname + currentUrl.search;
+                    }
+                });
+            });
+        }
+        function initializeMediaUploader() {
+            let mediaUploader;
+            const placeholderUploadBtn = document.querySelector(".qrcdr-placeholder-upload");
+            if (placeholderUploadBtn) {
+                placeholderUploadBtn.addEventListener("click", e => {
+                    e.preventDefault();
+                    mediaUploader = wp.media({
+                        title: "Choose Placeholder",
+                        button: {
+                            text: "Choose Image"
+                        },
+                        multiple: false
+                    });
+                    mediaUploader.on("select", () => {
+                        const attachment = mediaUploader.state().get("selection").first().toJSON();
+                        document.querySelector(".qrcdr-placeholder").value = attachment.url;
+                        document.querySelector(".qrcdr-get-placeholder").innerHTML = `<img src="${attachment.url}">`;
+                    });
+                    mediaUploader.open();
+                });
+            }
+            const placeholderResetBtn = document.querySelector(".qrcdr-placeholder-reset");
+            if (placeholderResetBtn) {
+                placeholderResetBtn.addEventListener("click", e => {
+                    e.preventDefault();
+                    const defaultUrl = e.currentTarget.dataset.default;
+                    document.querySelector(".qrcdr-placeholder").value = defaultUrl;
+                    document.querySelector(".qrcdr-get-placeholder").innerHTML = `<img src="${defaultUrl}">`;
+                });
+            }
+            const watermarksUploadBtn = document.querySelector(".qrcdr-watermarks-upload");
+            if (watermarksUploadBtn) {
+                watermarksUploadBtn.addEventListener("click", e => {
+                    e.preventDefault();
+                    mediaUploader = wp.media({
+                        title: "Choose Watermarks",
+                        button: {
+                            text: "Choose Watermarks"
+                        },
+                        multiple: "add"
+                    });
+                    mediaUploader.on("select", () => {
+                        const attachments = mediaUploader.state().get("selection").toJSON();
+                        const ids = [];
+                        const previewContainer = document.querySelector(".qrcdr-get-watermarks");
+                        previewContainer.innerHTML = "";
+                        attachments.forEach(item => {
+                            ids.push(item.id);
+                            const thumbUrl = item.sizes.thumbnail ? item.sizes.thumbnail.url : item.url;
+                            previewContainer.innerHTML += `<div data-id="${item.id}" class="qrcdr-wrap-watermark"><img src="${thumbUrl}"><a href="#" class="qrcdr-remove-template"><svg width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M16 8A8 8 0 110 8a8 8 0 0116 0zm-4.146-3.146a.5.5 0 00-.708-.708L8 7.293 4.854 4.146a.5.5 0 10-.708.708L7.293 8l-3.147 3.146a.5.5 0 00.708.708L8 8.707l3.146 3.147a.5.5 0 00.708-.708L8.707 8l3.147-3.146z" clip-rule="evenodd"/></svg></a></div>`;
+                        });
+                        document.querySelector(".qrcdr-watermarks").value = ids.join(",");
+                    });
+                    mediaUploader.open();
+                });
+            }
+            const watermarksContainer = document.querySelector(".qrcdr-get-watermarks");
+            if (watermarksContainer) {
+                watermarksContainer.addEventListener("click", e => {
+                    const removeBtn = e.target.closest(".qrcdr-remove-template");
+                    if (!removeBtn) return;
+                    e.preventDefault();
+                    const wrapper = removeBtn.closest(".qrcdr-wrap-watermark");
+                    const idToRemove = wrapper.dataset.id;
+                    const hiddenInput = document.querySelector(".qrcdr-watermarks");
+                    const currentIds = hiddenInput.value.split(",");
+                    const newIds = currentIds.filter(id => id !== idToRemove);
+                    hiddenInput.value = newIds.join(",");
+                    wrapper.remove();
+                });
+            }
+        }
+        document.addEventListener("DOMContentLoaded", () => {
+            initializeColorPickers();
+            initializeTabs();
+            initializeMediaUploader();
+            initializeRangeSliders();
+        });
+    })(window.wp.element, window.wp.components);
+})();

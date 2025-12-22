@@ -1,0 +1,10 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "qrcdr/qrcdr-block",
+  "title": "QRcdr",
+  "category": "widgets",
+  "icon": "shortcode",
+  "editorScript": "qrcdr-block",
+  "editorStyle": "qrcdr-block-editor-styles"
+}

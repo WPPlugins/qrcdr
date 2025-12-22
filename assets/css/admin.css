@@ -1,0 +1,355 @@
+@charset "UTF-8";
+.qrcdr-get-placeholder img {
+  max-width: 100%;
+  height: auto;
+  width: 200px;
+}
+
+.qrcdr-get-watermarks img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.qrcdr-wrap-watermark {
+  position: relative;
+  display: inline-block;
+  padding: 10px;
+  width: 40px;
+  margin-right: 10px;
+}
+
+.qrcdr-remove-template {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  color: red;
+}
+
+table.media .column-title .media-icon img {
+  width: 60px;
+}
+
+.post-type-qrcdr #postimagediv .inside img {
+  width: 100%;
+}
+
+.wrap-template-preview {
+  width: 60px;
+}
+
+.wrap-template-preview svg {
+  width: 100%;
+  height: auto;
+}
+
+.column-qrcdr-thumb {
+  width: 60px;
+}
+
+.qrcdr-tab-nav .tabs-content {
+  display: none;
+}
+
+.qrcdr-tab-nav .tabs-content.active {
+  display: block;
+}
+
+.qrcdr-plan-box {
+  margin-bottom: 20px;
+  border: 1px solid #c3c4c7;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+  background: #fff;
+}
+
+.qrcdr-plan-box .hndle {
+  cursor: default;
+  padding: 12px;
+  margin: 0;
+  border-bottom: 1px solid #c3c4c7;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.qrcdr-plan-box .hndle span {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qrcdr-plan-box .inside {
+  padding: 15px;
+}
+
+.qrcdr-plan-box .notice-dismiss {
+  position: static;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #72777c;
+  cursor: pointer;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.qrcdr-plan-box .notice-dismiss:before {
+  content: "\f153"; /* Dashicon for trash */
+  font-family: "dashicons";
+  font-size: 20px;
+  line-height: 1;
+}
+
+.qrcdr-plan-box .notice-dismiss:hover {
+  color: #dc3232;
+}
+
+#qrcdr-add-new-plan {
+  margin-top: 10px;
+}
+
+.qrcdr-plan-box .form-table th {
+  width: 200px; /* Adjust as needed */
+}
+
+/* admin/assets/css/qrcdr-admin-plans.css */
+.qrcdr-stripe-status-message {
+  font-size: 0.9em;
+  padding-top: 5px;
+}
+
+.qrcdr-stripe-status-message .qrcdr-status-info {
+  color: #0073aa; /* Blu WordPress */
+}
+
+.qrcdr-stripe-status-message .qrcdr-status-success {
+  color: #46b450; /* Verde */
+  font-weight: bold;
+}
+
+.qrcdr-stripe-status-message .qrcdr-status-error {
+  color: #dc3232; /* Rosso */
+  font-weight: bold;
+}
+
+.qrcdr-stripe-status-message .qrcdr-status-warning {
+  color: #ffb848; /* Arancione */
+}
+
+.qrcdr-range-slider-wrapper {
+  backgound: #fff;
+  border: 1px solid #9F9F9F;
+  padding: 1em;
+  display: inline-flex;
+}
+
+.qrcdr-range-value {
+  margin-left: 1em;
+}
+
+/* ==========================================================================
+   QRCDR ADMIN UI - Stili Generali e Wrapper
+   ========================================================================== */
+.qrcdr-admin-ui {
+  max-width: 1200px;
+}
+
+.qrcdr-admin-ui #qrcdr-plans-editor {
+  margin-top: 20px;
+}
+
+.qrcdr-admin-ui .tablenav {
+  height: auto;
+  margin-bottom: 1em;
+}
+
+.qrcdr-admin-ui .widefat td,
+.qrcdr-admin-ui .widefat .check-column {
+  vertical-align: middle;
+}
+
+/* ==========================================================================
+   Stili per i Postbox (Card dei Piani)
+   ========================================================================== */
+.qrcdr-admin-ui .postbox.qrcdr-plan-box {
+  background: #fff;
+  border: 1px solid #e0e5f0;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  margin-bottom: 1em;
+  position: relative;
+}
+
+.qrcdr-admin-ui .postbox.qrcdr-plan-box .hndle {
+  background: #f8f9fa;
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 600;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  border-bottom: 1px solid #e0e5f0;
+  cursor: pointer;
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+
+.qrcdr-admin-ui .postbox.qrcdr-plan-box .handlediv {
+  pointer-events: none;
+  margin-left: auto;
+  margin-right: 1em;
+}
+
+.qrcdr-admin-ui .postbox.qrcdr-plan-box .handlediv:focus {
+  box-shadow: none;
+}
+
+.qrcdr-admin-ui .postbox.qrcdr-plan-box .inside {
+  padding: 20px;
+  margin: 0;
+}
+
+.qrcdr-admin-ui .postbox.qrcdr-plan-box.closed > .hndle {
+  border-bottom: none;
+  border-radius: 8px;
+}
+
+.qrcdr-admin-ui .qrcdr-plan-footer {
+  border-top: 1px solid #e0e5f0;
+  padding: 15px 20px;
+  margin: 20px -20px -20px;
+  text-align: right;
+  background: #f8f9fa;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+/* ==========================================================================
+   Stili per Form e Input Fields
+   ========================================================================== */
+.qrcdr-admin-ui .form-table th {
+  font-weight: 500;
+}
+
+.qrcdr-admin-ui input[type=text],
+.qrcdr-admin-ui input[type=number],
+.qrcdr-admin-ui input[type=password],
+.qrcdr-admin-ui input[type=search],
+.qrcdr-admin-ui textarea,
+.qrcdr-admin-ui select {
+  border-radius: 4px !important;
+  border: 1px solid #c8d0dc !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+  padding: 6px 12px;
+}
+
+.qrcdr-admin-ui select {
+  padding-right: 2em;
+}
+
+.qrcdr-admin-ui input[type=text]:focus,
+.qrcdr-admin-ui input[type=number]:focus,
+.qrcdr-admin-ui textarea:focus {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 1px #2563eb !important;
+  outline: none !important;
+}
+
+/* ==========================================================================
+   Stili Generici per i Pulsanti WordPress
+   ========================================================================== */
+.qrcdr-admin-ui .button {
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  height: auto;
+  box-shadow: none;
+  text-shadow: none;
+  transition: all 0.2s ease;
+}
+
+/* Stile per i Link di Cancellazione (Rosso) */
+.qrcdr-admin-ui .button-link-delete {
+  color: #d63638;
+  text-decoration: none;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+.qrcdr-admin-ui .button-link-delete:hover {
+  color: #b91c1c;
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Stili Vari (Placeholder, Status, etc.)
+   ========================================================================== */
+.qrcdr-admin-ui .qrcdr-plan-placeholder {
+  background-color: #f0f8ff;
+  border: 2px dashed #a0c4ff;
+  border-radius: 8px;
+  height: 100px;
+  margin-bottom: 25px;
+}
+
+.qrcdr-admin-ui .postbox.qrcdr-plan-box .toggle-indicator::before {
+  /* Proprietà FONDAMENTALI per visualizzare l'icona */
+  font-family: "Dashicons";
+  content: "\f142"; /* Icona "freccia su" per lo stato aperto */
+  font-size: 20px;
+  line-height: 1;
+  font-weight: normal;
+  font-style: normal;
+  display: block;
+  left: 50%;
+  color: #50575e;
+  transition: transform 0.2s ease-in-out;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.qrcdr-admin-ui .qrcdr-admin-collapse-title {
+  margin: 0;
+}
+
+/* 5. Cambia l'icona quando il pannello è chiuso */
+.qrcdr-admin-ui .postbox.qrcdr-plan-box.closed .toggle-indicator::before {
+  content: "\f140"; /* Icona "freccia giù" */
+}
+
+.qrcdr-status-success {
+  color: #00CE51;
+}
+
+.qrcdr-status-error {
+  color: #d63638;
+}
+
+/* ==========================================================================
+   Stile per il Drag & Drop Handle
+   ========================================================================== */
+.qrcdr-drag-handle {
+  width: 30px;
+  height: 30px;
+  font-size: 24px; /* Dimensione dell'icona */
+  line-height: 30px; /* Centra l'icona verticalmente */
+  text-align: center;
+  color: #9ca3af; /* Colore grigio discreto */
+  cursor: grab;
+  transition: color 0.2s ease-in-out;
+}
+
+.qrcdr-drag-handle:hover {
+  color: #111827; /* Colore più scuro al passaggio del mouse */
+}
+
+/* Quando si sta trascinando, il cursore cambia */
+.ui-sortable-helper .qrcdr-drag-handle {
+  cursor: grabbing;
+}
