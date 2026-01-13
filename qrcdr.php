@@ -1,12 +1,12 @@
 <?php
 /**
  * Plugin Name: QRcdr
- * Plugin URI: https://veno.es/qrcdr/
+ * Plugin URI: https://qrcdr.pro
  * Description: QR Code generator
  * Author: Nicola Franchini
  * Text Domain: qrcdr
  * Domain Path: /languages
- * Version: 1.0.3
+ * Version: 1.0.4
  * Author URI: https://veno.es
  * License:       GPLv2 or later
  * License URI:   https://www.gnu.org/licenses/gpl-2.0.html
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QRCDR_VERSION', '1.0.3' );
+define( 'QRCDR_VERSION', '1.0.4' );
 define( 'QRCDR_PLUGIN_FILE', __FILE__ );
 
 /**

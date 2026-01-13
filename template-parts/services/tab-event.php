@@ -14,7 +14,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-
 $qrcdr_activesection = '.qrcdr-event' == $getsection ? ' show active' : '';
 ?>
 <div data-qrcdr-section="event" class="qrcdr-event tab-pane fade qrcdr-event<?php echo esc_attr( $qrcdr_activesection ); ?>" id="qrcdr-event-<?php echo esc_attr( $form_id ); ?>">
@@ -42,21 +41,7 @@ $qrcdr_activesection = '.qrcdr-event' == $getsection ? ' show active' : '';
 			<input type="text" class="form-control qrcdr-datepicker" data-timestamp="#eventend-<?php echo esc_attr( $form_id ); ?>" placeholder="Select Date.." autocomplete="off"/>
 			<input type="hidden" name="eventendtime" id="eventend-<?php echo esc_attr( $form_id ); ?>" class="get-timestamp" autocomplete="off">
 		</div>
-<?php
-/*
-		<div class="col-sm-6 form-group dominus">
-			<label><?php esc_html_e( 'Start time', 'qrcdr' ); ?></label>
-			<input type="text" class="form-control datetimepicker-input" id="eventstart-<?php echo esc_attr( $form_id ); ?>" data-timestamp="#eventstarttime-<?php echo esc_attr( $form_id ); ?>" required="required" autocomplete="off"/>
-			<input type="hidden" name="eventstarttime" id="eventstarttime-<?php echo esc_attr( $form_id ); ?>" class="get-timestamp" autocomplete="off">
-		</div>
 
-		<div class="col-sm-6 form-group dominus">
-			<label><?php esc_html_e( 'End time', 'qrcdr' ); ?></label>
-			<input type="text" class="form-control datetimepicker-input" id="eventend-<?php echo esc_attr( $form_id ); ?>" data-timestamp="#eventendtime-<?php echo esc_attr( $form_id ); ?>" autocomplete="off"/>
-			<input type="hidden" name="eventendtime" id="eventendtime-<?php echo esc_attr( $form_id ); ?>" class="get-timestamp" autocomplete="off">
-		</div>
-		*/
-		?>
 		<div class="col-12 form-group">
 			<label><?php esc_html_e( 'Reminder before event', 'qrcdr' ); ?></label>
 			<select class="form-select" name="eventreminder">

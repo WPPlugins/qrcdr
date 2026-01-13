@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<div class="col-sm-6">
 			<label><?php esc_html_e( 'Background', 'qrcdr' ); ?></label>
 			<div class="mb-3">
-				<input type="text" class="form-control qrcolorpicker colorpickerback" data-qrcdr-transparent="#trans-bg-<?php echo esc_attr( $form_id ); ?>" value="<?php echo esc_attr( qrcdr_settings()->get_option( 'qr_bgcolor', '#ffffff' ) ); ?>" name="backcolor">
+				<input type="text" class="form-control rounded-0 qrcolorpicker colorpickerback" data-qrcdr-transparent="#trans-bg-<?php echo esc_attr( $form_id ); ?>" value="<?php echo esc_attr( qrcdr_settings()->get_option( 'qr_bgcolor', '#ffffff' ) ); ?>" name="backcolor">
 			</div>
 			<div class="form-check form-switch mb-3">
 			  <input type="checkbox" class="form-check-input trans-bg" id="trans-bg-<?php echo esc_attr( $form_id ); ?>" name="transparent" autocomplete="off">
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<div class="col-sm-6">
 			<div class="mb-3">
 				<label><?php esc_html_e( 'Foreground', 'qrcdr' ); ?></label>
-				<input type="text" class="form-control qrcolorpicker" value="<?php echo esc_attr( qrcdr_settings()->get_option( 'qr_color', '#000000' ) ); ?>" name="frontcolor">
+				<input type="text" class="form-control qrcolorpicker rounded-0" value="<?php echo esc_attr( qrcdr_settings()->get_option( 'qr_color', '#000000' ) ); ?>" name="frontcolor">
 			</div>
 
 			<div class="form-group">
@@ -32,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<div class="qrcdr-collapse" id="collapse-gradient-<?php echo esc_attr( $form_id ); ?>">
 				<div class="qrcdr-collapse-inner">
 					<label><?php esc_html_e( 'Second color', 'qrcdr' ); ?></label>
-					<input type="text" class="form-control qrcolorpicker qrcolorpicker_bg" value="#8900D5" name="gradient_color">
+					<input type="text" class="form-control qrcolorpicker qrcolorpicker_bg rounded-0" value="#8900D5" name="gradient_color">
 					<div class="form-group">
 						<div class="form-check form-switch mt-2">
 						  <input type="checkbox" class="form-check-input" id="radial-gradient-<?php echo esc_attr( $form_id ); ?>" name="radial" autocomplete="off">

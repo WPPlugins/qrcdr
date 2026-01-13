@@ -1,34 +1,68 @@
-=== QRcdr ===
+=== QRcdr - Advanced & Custom QR Code Generator ===
 
 Author: Nicola Franchini
-Version: 1.0.3
-Stable tag: 1.0.3
+Version: 1.0.4
+Stable tag: 1.0.4
 Tested up to: 6.9
 Contributors: nicolafranchini
-Tags: qr code, generator, gutenberg block, custom qr, logo
+Tags: qr code, generator, gutenberg block, dynamic qr, logo
 Requires at least: 5.8
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Let your visitors create custom QR codes with logos, colors, and frames. A full-featured generator, instantly available via a Gutenberg block.
+Add a powerful, fully customizable QR Code generator to your site. Integrates instantly via a Gutenberg block or simple [qrcdr] shortcode.
 
 == Description ==
 
-**Add Value to Your Website with a Powerful QR Code Generator.**
+**Instantly Add Value to Your Website with a Professional QR Code Generator.**
 
-Transform your WordPress site into a useful hub for your audience. QRCdr allows you to effortlessly embed a complete QR code generator directly into any page or post. Thanks to its native **Gutenberg block**, integration is visual and immediate, but you can also use a **versatile shortcode** for maximum flexibility.
+Transform your WordPress site into a powerful and engaging tool for your audience. QRcdr allows you to effortlessly embed a complete, feature-rich QR code generator directly into any page or post. Built for both simplicity and power, it integrates seamlessly via a native **Gutenberg block** or a **versatile shortcode `[qrcdr]`**.
 
-This plugin brings all the features and reliability of the acclaimed QRcdr script into a user-friendly WordPress package. Give your visitors a powerful tool to create unique, high-quality static QR codes for any purpose—directly from the frontend of your site.
+This plugin is based on the acclaimed and reliable QRcdr script, bringing years of development into a user-friendly WordPress package. Give your visitors a top-tier tool to create unique, high-quality static QR codes for any purpose—directly from the frontend of your site.
 
-**✨ Generator Features for Your Visitors:**
+While this plugin provides an exceptional tool for your visitors, professionals and businesses will soon be able to unlock advanced capabilities with **QRcdr PRO**.
 
-*   **Unlimited Static Codes:** Users can create an infinite number of static QR codes, perfect for permanent links.
-*   **Deep Customization:** A full suite of design tools is included. Visitors can change colors (solid or gradient), modify patterns, and customize the corner markers.
-*   **Logo Upload:** Users can easily upload and embed their own logo in the center of the QR code for a professional, branded look.
-*   **Custom Frames:** Offer advanced styling options with customizable frames and personalized text labels to make the QR codes stand out.
-*   **Multiple Data Types:** The generator supports a wide range of content: URLs, Text, E-mails, Locations, Phone Numbers, SMS, WhatsApp, Skype, Zoom, Wi-Fi credentials, V-Cards, Events, PayPal, BitCoin.
-*   **High-Resolution Downloads:** Codes can be downloaded in print-ready PNG, SVG, and PDF formats, ensuring perfect quality for any use case.
+---
+
+**🚀 COMING SOON: QRcdr PRO - The Ultimate Marketing Suite**
+
+Take your marketing to the next level. QRcdr PRO will transform your QR codes into powerful, trackable, and dynamic assets.
+Some of the upcoming PRO features:
+
+*   **Dynamic QR Codes:** Change the destination link or content anytime, without reprinting the code.
+*   **Scan Analytics:** Track every scan and get valuable insights on location, time, and device.
+*   **Advanced QR Types:** Create Digital Menus for restaurants, time-sensitive Coupons, vCard Plus business cards, and much more.
+*   **User Subscriptions & SaaS Mode:** Build your own QR code service for your clients.
+
+Stay tuned for the launch!
+
+---
+
+**✨ ✨ Key Features (Free Version):**
+
+*   **Unlimited Static Codes:** Users can create an infinite number of permanent, reliable static QR codes.
+*   **Full Visual Customization:** A complete design suite to create stunning codes.
+    *   **Colors:** Solid, gradient, and custom colors for every element.
+    *   **Patterns:** Modify the shape and style of the QR code body and markers.
+    *   **Logo Upload:** Users can easily embed their own logo in the center for a branded look.
+    *   **Custom Frames:** Choose from ready-made frames and add custom text to make QR codes stand out.
+*   **14+ Supported Data Types:** The generator supports a huge range of content types:
+    *   Link
+    *   Text
+    *   E-mail
+    *   Location (Map)
+    *   Phone
+    *   SMS
+    *   WhatsApp
+    *   Skype
+    *   Zoom meeting
+    *   Wi-Fi credentials
+    *   V-Card (digital business card)
+    *   Event (iCalendar)
+    *   PayPal checkout
+    *   Bitcoin transaction
+*   **High-Resolution, Print-Ready Downloads:** Codes can be exported in **PNG, SVG, and PDF** formats, ensuring perfect quality for any digital or print application.
 
 == Installation ==
 
@@ -38,10 +72,23 @@ This plugin brings all the features and reliability of the acclaimed QRcdr scrip
 4.  Click the '+' icon to add a new block and search for **'QRcdr'**. Add the block to your page and customize its options.
 5.  Alternatively, you can paste the `[qrcdr]` shortcode into any text area or widget.
 
+== Screenshots ==
+
+1. QRcdr content interface
+2. QRcdr style interface
+3. Block editor
+4. General settings
+
 == Frequently Asked Questions ==
+
+**Q: Why should I add a QR code generator to my site?**
+A: By providing a high-quality, free tool, you increase your site's value to visitors, boost engagement, and encourage them to return. It can turn a simple blog or company website into a useful daily utility for your audience.
 
 **Q: What is a static QR Code?**
 A: A static QR code embeds the destination data (like a URL) directly into its pattern. This means the link is permanent and cannot be changed after the code is created. It's extremely reliable and ideal for information that won't change.
+
+**Q: Can I create dynamic or trackable QR Codes?**
+A: This free version is focused on creating the best possible **static** QR codes. The ability to create **dynamic (editable) QR codes**, track scan statistics, and access advanced business-oriented types like **Digital Menus, Coupons, and Feedback Forms** is the core of our upcoming **QRcdr PRO** plugin. Keep an eye on our official website for the launch announcement: **https://qrcdr.pro**
 
 **Q: Is the generator easy for my visitors to use?**
 A: Absolutely. The user interface is clean, intuitive, and designed to guide users seamlessly through the creation and customization process.
@@ -75,6 +122,11 @@ This plugin uses OpenStreetMap services to display maps and locate coordinates.
 *   Default maps data provided by: **OpenStreetMap** under [ODbL](https://www.openstreetmap.org/copyright).
 
 == Changelog ==
+
+= 1.0.4 =
+* Update: replace Spectrum Vanilla with Coloris.
+* Fix: options feature icon
+* Update remove background feature
 
 = 1.0.3 =
 * Update: replace tempusdominus with flatpickr.

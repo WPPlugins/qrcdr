@@ -126,16 +126,16 @@ $qrcdr_patterns = $qrcdr_markersIn;
 				<div class="col-sm-6 mt-2">
 					<div class="mb-3">
 						<label><?php esc_html_e( 'Marker border', 'qrcdr' ); ?></label>
-						<div class="input-group rounded-0">
+						<div class="d-flex">
 						  <span class="input-group-text rounded-0 border-0"><svg width="1em" height="1em" viewBox="0 0 14 14" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M0,0v14h14V0H0z M12,12H2V2h10V12z"></path></svg></span>
-						  <input type="text" class="qrcolorpicker form-control" value="<?php echo esc_attr( qrcdr_settings()->get_option( 'qr_color', '#000000' ) ); ?>" name="marker_out_color">
+						  <input type="text" class="qrcolorpicker form-control rounded-0" value="<?php echo esc_attr( qrcdr_settings()->get_option( 'qr_color', '#000000' ) ); ?>" name="marker_out_color">
 						</div>
 					</div>
 					<div class="mb-3">
 						<label><?php esc_html_e( 'Marker center', 'qrcdr' ); ?></label>
-						<div class="input-group rounded-0">
+						<div class="d-flex">
 						  <span class="input-group-text rounded-0 border-0"><svg width="1em" height="1em" viewBox="0 0 6 6" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><rect width="6" height="6"></rect></svg></span>
-						  <input type="text" class="qrcolorpicker form-control" value="<?php echo esc_attr( qrcdr_settings()->get_option( 'qr_color', '#000000' ) ); ?>" name="marker_in_color">
+						  <input type="text" class="qrcolorpicker form-control rounded-0" value="<?php echo esc_attr( qrcdr_settings()->get_option( 'qr_color', '#000000' ) ); ?>" name="marker_in_color">
 						</div>
 					</div>
 				</div>
@@ -145,16 +145,16 @@ $qrcdr_patterns = $qrcdr_markersIn;
 						<div class="qrcdr-collapse-inner">
 							<div class="mb-3">
 								<label><?php esc_html_e( 'Top Right', 'qrcdr' ); ?></label>
-								<div class="input-group rounded-0">
+								<div class="d-flex">
 								  <span class="input-group-text rounded-0 border-0"><svg width="1em" height="1em" viewBox="0 0 14 14" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M0,0v14h14V0H0z M12,12H2V2h10V12z"></path></svg></span>
-								  <input type="text" class="qrcolorpicker form-control" value="<?php echo esc_attr( qrcdr_settings()->get_option( 'qr_color', '#000000' ) ); ?>" name="marker_top_right_outline">
+								  <input type="text" class="qrcolorpicker form-control rounded-0" value="<?php echo esc_attr( qrcdr_settings()->get_option( 'qr_color', '#000000' ) ); ?>" name="marker_top_right_outline">
 								</div>
 							</div>
 							<div class="mb-3">
 								<label><?php esc_html_e( 'Top Right', 'qrcdr' ); ?></label>
-								<div class="input-group rounded-0">
+								<div class="d-flex">
 								  <span class="input-group-text rounded-0 border-0"><svg width="1em" height="1em" viewBox="0 0 6 6" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><rect width="6" height="6"></rect></svg></span>
-								  <input type="text" class="qrcolorpicker form-control" value="<?php echo esc_attr( qrcdr_settings()->get_option( 'qr_color', '#000000' ) ); ?>" name="marker_top_right_center">
+								  <input type="text" class="qrcolorpicker form-control rounded-0" value="<?php echo esc_attr( qrcdr_settings()->get_option( 'qr_color', '#000000' ) ); ?>" name="marker_top_right_center">
 								</div>
 							</div>
 						</div>
@@ -176,17 +176,17 @@ $qrcdr_patterns = $qrcdr_markersIn;
 
 							<div class="mb-3">
 								<label><?php esc_html_e( 'Bottom Left', 'qrcdr' ); ?></label>
-								<div class="input-group rounded-0">
+								<div class="d-flex">
 								  <span class="input-group-text rounded-0 border-0"><svg width="1em" height="1em" viewBox="0 0 14 14" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M0,0v14h14V0H0z M12,12H2V2h10V12z"></path></svg></span>
-								  <input type="text" class="qrcolorpicker form-control" value="<?php echo esc_attr( qrcdr_settings()->get_option( 'qr_color', '#000000' ) ); ?>" name="marker_bottom_left_outline">
+								  <input type="text" class="qrcolorpicker form-control rounded-0" value="<?php echo esc_attr( qrcdr_settings()->get_option( 'qr_color', '#000000' ) ); ?>" name="marker_bottom_left_outline">
 								</div>
 							</div>
 
 							<div class="mb-3">
 								<label><?php esc_html_e( 'Bottom Left', 'qrcdr' ); ?></label>
-								<div class="input-group rounded-0">
+								<div class="d-flex">
 								  <span class="input-group-text rounded-0 border-0"><svg width="1em" height="1em" viewBox="0 0 6 6" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><rect width="6" height="6"></rect></svg></span>
-								  <input type="text" class="qrcolorpicker form-control" value="<?php echo esc_attr( qrcdr_settings()->get_option( 'qr_color', '#000000' ) ); ?>" name="marker_bottom_left_center">
+								  <input type="text" class="qrcolorpicker form-control rounded-0" value="<?php echo esc_attr( qrcdr_settings()->get_option( 'qr_color', '#000000' ) ); ?>" name="marker_bottom_left_center">
 								</div>
 							</div>
 						</div>

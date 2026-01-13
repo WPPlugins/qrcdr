@@ -134,7 +134,7 @@
         }
         return findShadowRoot(element.parentNode);
     };
-    const noop$1 = () => {};
+    const noop = () => {};
     const reflow = element => {
         element.offsetHeight;
     };
@@ -2492,7 +2492,7 @@
         var oppositePlacement = getOppositePlacement(placement);
         return [ getOppositeVariationPlacement(placement), oppositePlacement, getOppositeVariationPlacement(oppositePlacement) ];
     }
-    function flip$1(_ref) {
+    function flip(_ref) {
         var state = _ref.state, options = _ref.options, name = _ref.name;
         if (state.modifiersData[name]._skip) {
             return;
@@ -2578,11 +2578,11 @@
             state.reset = true;
         }
     }
-    var flip$2 = {
+    var flip$1 = {
         name: "flip",
         enabled: true,
         phase: "main",
-        fn: flip$1,
+        fn: flip,
         requiresIfExists: [ "offset" ],
         data: {
             _skip: false
@@ -3037,7 +3037,7 @@
     var createPopper$1 = popperGenerator({
         defaultModifiers: defaultModifiers$1
     });
-    var defaultModifiers = [ eventListeners, popperOffsets$1, computeStyles$1, applyStyles$1, offset$1, flip$2, preventOverflow$1, arrow$1, hide$1 ];
+    var defaultModifiers = [ eventListeners, popperOffsets$1, computeStyles$1, applyStyles$1, offset$1, flip$1, preventOverflow$1, arrow$1, hide$1 ];
     var createPopper = popperGenerator({
         defaultModifiers: defaultModifiers
     });
@@ -3062,7 +3062,7 @@
         detectOverflow: detectOverflow,
         end: end,
         eventListeners: eventListeners,
-        flip: flip$2,
+        flip: flip$1,
         hide: hide$1,
         left: left,
         main: main,
@@ -3415,7 +3415,7 @@
             tip.classList.add(CLASS_NAME_SHOW);
             if ("ontouchstart" in document.documentElement) {
                 for (const element of [].concat(...document.body.children)) {
-                    EventHandler.on(element, "mouseover", noop$1);
+                    EventHandler.on(element, "mouseover", noop);
                 }
             }
             const complete = () => {
@@ -3439,7 +3439,7 @@
             tip.classList.remove(CLASS_NAME_SHOW);
             if ("ontouchstart" in document.documentElement) {
                 for (const element of [].concat(...document.body.children)) {
-                    EventHandler.off(element, "mouseover", noop$1);
+                    EventHandler.off(element, "mouseover", noop);
                 }
             }
             this._activeTrigger[TRIGGER_CLICK] = false;
@@ -3724,2191 +3724,946 @@
         Toast: Toast,
         Tooltip: Tooltip
     };
-    const trimLeft = /^\s+/;
-    const trimRight = /\s+$/;
-    function tinycolor(color, opts) {
-        color = color ? color : "";
-        opts = opts || {};
-        if (color instanceof tinycolor) {
-            return color;
-        }
-        if (!(this instanceof tinycolor)) {
-            return new tinycolor(color, opts);
-        }
-        var rgb = inputToRGB(color);
-        this._originalInput = color, this._r = rgb.r, this._g = rgb.g, this._b = rgb.b, 
-        this._a = rgb.a, this._roundA = Math.round(100 * this._a) / 100, this._format = opts.format || rgb.format;
-        this._gradientType = opts.gradientType;
-        if (this._r < 1) this._r = Math.round(this._r);
-        if (this._g < 1) this._g = Math.round(this._g);
-        if (this._b < 1) this._b = Math.round(this._b);
-        this._ok = rgb.ok;
-    }
-    tinycolor.prototype = {
-        isDark: function() {
-            return this.getBrightness() < 128;
-        },
-        isLight: function() {
-            return !this.isDark();
-        },
-        isValid: function() {
-            return this._ok;
-        },
-        getOriginalInput: function() {
-            return this._originalInput;
-        },
-        getFormat: function() {
-            return this._format;
-        },
-        getAlpha: function() {
-            return this._a;
-        },
-        getBrightness: function() {
-            var rgb = this.toRgb();
-            return (rgb.r * 299 + rgb.g * 587 + rgb.b * 114) / 1e3;
-        },
-        getLuminance: function() {
-            var rgb = this.toRgb();
-            var RsRGB, GsRGB, BsRGB, R, G, B;
-            RsRGB = rgb.r / 255;
-            GsRGB = rgb.g / 255;
-            BsRGB = rgb.b / 255;
-            if (RsRGB <= .03928) R = RsRGB / 12.92; else R = Math.pow((RsRGB + .055) / 1.055, 2.4);
-            if (GsRGB <= .03928) G = GsRGB / 12.92; else G = Math.pow((GsRGB + .055) / 1.055, 2.4);
-            if (BsRGB <= .03928) B = BsRGB / 12.92; else B = Math.pow((BsRGB + .055) / 1.055, 2.4);
-            return .2126 * R + .7152 * G + .0722 * B;
-        },
-        setAlpha: function(value) {
-            this._a = boundAlpha(value);
-            this._roundA = Math.round(100 * this._a) / 100;
-            return this;
-        },
-        toHsv: function() {
-            var hsv = rgbToHsv(this._r, this._g, this._b);
-            return {
-                h: hsv.h * 360,
-                s: hsv.s,
-                v: hsv.v,
-                a: this._a
-            };
-        },
-        toHsvString: function() {
-            var hsv = rgbToHsv(this._r, this._g, this._b);
-            var h = Math.round(hsv.h * 360), s = Math.round(hsv.s * 100), v = Math.round(hsv.v * 100);
-            return this._a == 1 ? "hsv(" + h + ", " + s + "%, " + v + "%)" : "hsva(" + h + ", " + s + "%, " + v + "%, " + this._roundA + ")";
-        },
-        toHsl: function() {
-            var hsl = rgbToHsl(this._r, this._g, this._b);
-            return {
-                h: hsl.h * 360,
-                s: hsl.s,
-                l: hsl.l,
-                a: this._a
-            };
-        },
-        toHslString: function() {
-            var hsl = rgbToHsl(this._r, this._g, this._b);
-            var h = Math.round(hsl.h * 360), s = Math.round(hsl.s * 100), l = Math.round(hsl.l * 100);
-            return this._a == 1 ? "hsl(" + h + ", " + s + "%, " + l + "%)" : "hsla(" + h + ", " + s + "%, " + l + "%, " + this._roundA + ")";
-        },
-        toHex: function(allow3Char) {
-            return rgbToHex(this._r, this._g, this._b, allow3Char);
-        },
-        toHexString: function(allow3Char) {
-            return "#" + this.toHex(allow3Char);
-        },
-        toHex8: function(allow4Char) {
-            return rgbaToHex(this._r, this._g, this._b, this._a, allow4Char);
-        },
-        toHex8String: function(allow4Char) {
-            return "#" + this.toHex8(allow4Char);
-        },
-        toRgb: function() {
-            return {
-                r: Math.round(this._r),
-                g: Math.round(this._g),
-                b: Math.round(this._b),
-                a: this._a
-            };
-        },
-        toRgbString: function() {
-            return this._a == 1 ? "rgb(" + Math.round(this._r) + ", " + Math.round(this._g) + ", " + Math.round(this._b) + ")" : "rgba(" + Math.round(this._r) + ", " + Math.round(this._g) + ", " + Math.round(this._b) + ", " + this._roundA + ")";
-        },
-        toPercentageRgb: function() {
-            return {
-                r: Math.round(bound01(this._r, 255) * 100) + "%",
-                g: Math.round(bound01(this._g, 255) * 100) + "%",
-                b: Math.round(bound01(this._b, 255) * 100) + "%",
-                a: this._a
-            };
-        },
-        toPercentageRgbString: function() {
-            return this._a == 1 ? "rgb(" + Math.round(bound01(this._r, 255) * 100) + "%, " + Math.round(bound01(this._g, 255) * 100) + "%, " + Math.round(bound01(this._b, 255) * 100) + "%)" : "rgba(" + Math.round(bound01(this._r, 255) * 100) + "%, " + Math.round(bound01(this._g, 255) * 100) + "%, " + Math.round(bound01(this._b, 255) * 100) + "%, " + this._roundA + ")";
-        },
-        toName: function() {
-            if (this._a === 0) {
-                return "transparent";
-            }
-            if (this._a < 1) {
-                return false;
-            }
-            return hexNames[rgbToHex(this._r, this._g, this._b, true)] || false;
-        },
-        toFilter: function(secondColor) {
-            var hex8String = "#" + rgbaToArgbHex(this._r, this._g, this._b, this._a);
-            var secondHex8String = hex8String;
-            var gradientType = this._gradientType ? "GradientType = 1, " : "";
-            if (secondColor) {
-                var s = tinycolor(secondColor);
-                secondHex8String = "#" + rgbaToArgbHex(s._r, s._g, s._b, s._a);
-            }
-            return "progid:DXImageTransform.Microsoft.gradient(" + gradientType + "startColorstr=" + hex8String + ",endColorstr=" + secondHex8String + ")";
-        },
-        toString: function(format) {
-            var formatSet = !!format;
-            format = format || this._format;
-            var formattedString = false;
-            var hasAlpha = this._a < 1 && this._a >= 0;
-            var needsAlphaFormat = !formatSet && hasAlpha && (format === "hex" || format === "hex6" || format === "hex3" || format === "hex4" || format === "hex8" || format === "name");
-            if (needsAlphaFormat) {
-                if (format === "name" && this._a === 0) {
-                    return this.toName();
-                }
-                return this.toRgbString();
-            }
-            if (format === "rgb") {
-                formattedString = this.toRgbString();
-            }
-            if (format === "prgb") {
-                formattedString = this.toPercentageRgbString();
-            }
-            if (format === "hex" || format === "hex6") {
-                formattedString = this.toHexString();
-            }
-            if (format === "hex3") {
-                formattedString = this.toHexString(true);
-            }
-            if (format === "hex4") {
-                formattedString = this.toHex8String(true);
-            }
-            if (format === "hex8") {
-                formattedString = this.toHex8String();
-            }
-            if (format === "name") {
-                formattedString = this.toName();
-            }
-            if (format === "hsl") {
-                formattedString = this.toHslString();
-            }
-            if (format === "hsv") {
-                formattedString = this.toHsvString();
-            }
-            return formattedString || this.toHexString();
-        },
-        clone: function() {
-            return tinycolor(this.toString());
-        },
-        _applyModification: function(fn, args) {
-            var color = fn.apply(null, [ this ].concat([].slice.call(args)));
-            this._r = color._r;
-            this._g = color._g;
-            this._b = color._b;
-            this.setAlpha(color._a);
-            return this;
-        },
-        lighten: function() {
-            return this._applyModification(lighten, arguments);
-        },
-        brighten: function() {
-            return this._applyModification(brighten, arguments);
-        },
-        darken: function() {
-            return this._applyModification(darken, arguments);
-        },
-        desaturate: function() {
-            return this._applyModification(desaturate, arguments);
-        },
-        saturate: function() {
-            return this._applyModification(saturate, arguments);
-        },
-        greyscale: function() {
-            return this._applyModification(greyscale, arguments);
-        },
-        spin: function() {
-            return this._applyModification(spin, arguments);
-        },
-        _applyCombination: function(fn, args) {
-            return fn.apply(null, [ this ].concat([].slice.call(args)));
-        },
-        analogous: function() {
-            return this._applyCombination(analogous, arguments);
-        },
-        complement: function() {
-            return this._applyCombination(complement, arguments);
-        },
-        monochromatic: function() {
-            return this._applyCombination(monochromatic, arguments);
-        },
-        splitcomplement: function() {
-            return this._applyCombination(splitcomplement, arguments);
-        },
-        triad: function() {
-            return this._applyCombination(polyad, [ 3 ]);
-        },
-        tetrad: function() {
-            return this._applyCombination(polyad, [ 4 ]);
-        }
-    };
-    tinycolor.fromRatio = function(color, opts) {
-        if (typeof color == "object") {
-            var newColor = {};
-            for (var i in color) {
-                if (color.hasOwnProperty(i)) {
-                    if (i === "a") {
-                        newColor[i] = color[i];
-                    } else {
-                        newColor[i] = convertToPercentage(color[i]);
-                    }
-                }
-            }
-            color = newColor;
-        }
-        return tinycolor(color, opts);
-    };
-    function inputToRGB(color) {
-        var rgb = {
+    const Coloris$1 = (() => ((window, document, Math, undefined$1) => {
+        const ctx = document.createElement("canvas").getContext("2d");
+        const currentColor = {
             r: 0,
             g: 0,
-            b: 0
+            b: 0,
+            h: 0,
+            s: 0,
+            v: 0,
+            a: 1
         };
-        var a = 1;
-        var s = null;
-        var v = null;
-        var l = null;
-        var ok = false;
-        var format = false;
-        if (typeof color == "string") {
-            color = stringInputToObject(color);
-        }
-        if (typeof color == "object") {
-            if (isValidCSSUnit(color.r) && isValidCSSUnit(color.g) && isValidCSSUnit(color.b)) {
-                rgb = rgbToRgb(color.r, color.g, color.b);
-                ok = true;
-                format = String(color.r).substr(-1) === "%" ? "prgb" : "rgb";
-            } else if (isValidCSSUnit(color.h) && isValidCSSUnit(color.s) && isValidCSSUnit(color.v)) {
-                s = convertToPercentage(color.s);
-                v = convertToPercentage(color.v);
-                rgb = hsvToRgb(color.h, s, v);
-                ok = true;
-                format = "hsv";
-            } else if (isValidCSSUnit(color.h) && isValidCSSUnit(color.s) && isValidCSSUnit(color.l)) {
-                s = convertToPercentage(color.s);
-                l = convertToPercentage(color.l);
-                rgb = hslToRgb(color.h, s, l);
-                ok = true;
-                format = "hsl";
+        let container, picker, colorArea, colorMarker, colorPreview, colorValue, clearButton, closeButton, hueSlider, hueMarker, alphaSlider, alphaMarker, currentEl, currentFormat, oldColor, keyboardNav, colorAreaDims = {};
+        const settings = {
+            el: "[data-coloris]",
+            parent: "body",
+            theme: "default",
+            themeMode: "light",
+            rtl: false,
+            wrap: true,
+            margin: 2,
+            format: "hex",
+            formatToggle: false,
+            swatches: [],
+            swatchesOnly: false,
+            alpha: true,
+            forceAlpha: false,
+            focusInput: true,
+            selectInput: false,
+            inline: false,
+            defaultColor: "#000000",
+            clearButton: false,
+            clearLabel: "Clear",
+            closeButton: false,
+            closeLabel: "Close",
+            onChange: () => undefined$1,
+            a11y: {
+                open: "Open color picker",
+                close: "Close color picker",
+                clear: "Clear the selected color",
+                marker: "Saturation: {s}. Brightness: {v}.",
+                hueSlider: "Hue slider",
+                alphaSlider: "Opacity slider",
+                input: "Color value field",
+                format: "Color format",
+                swatch: "Color swatch",
+                instruction: "Saturation and brightness selector. Use up, down, left and right arrow keys to select."
             }
-            if (color.hasOwnProperty("a")) {
-                a = color.a;
+        };
+        const instances = {};
+        let currentInstanceId = "";
+        let defaultInstance = {};
+        let hasInstance = false;
+        function configure(options) {
+            if (typeof options !== "object") {
+                return;
             }
-        }
-        a = boundAlpha(a);
-        return {
-            ok: ok,
-            format: color.format || format,
-            r: Math.min(255, Math.max(rgb.r, 0)),
-            g: Math.min(255, Math.max(rgb.g, 0)),
-            b: Math.min(255, Math.max(rgb.b, 0)),
-            a: a
-        };
-    }
-    function rgbToRgb(r, g, b) {
-        return {
-            r: bound01(r, 255) * 255,
-            g: bound01(g, 255) * 255,
-            b: bound01(b, 255) * 255
-        };
-    }
-    function rgbToHsl(r, g, b) {
-        r = bound01(r, 255);
-        g = bound01(g, 255);
-        b = bound01(b, 255);
-        var max = Math.max(r, g, b), min = Math.min(r, g, b);
-        var h, s, l = (max + min) / 2;
-        if (max == min) {
-            h = s = 0;
-        } else {
-            var d = max - min;
-            s = l > .5 ? d / (2 - max - min) : d / (max + min);
-            switch (max) {
-              case r:
-                h = (g - b) / d + (g < b ? 6 : 0);
-                break;
+            for (const key in options) {
+                switch (key) {
+                  case "el":
+                    bindFields(options.el);
+                    if (options.wrap !== false) {
+                        wrapFields(options.el);
+                    }
+                    break;
 
-              case g:
-                h = (b - r) / d + 2;
-                break;
+                  case "parent":
+                    container = options.parent instanceof HTMLElement ? options.parent : document.querySelector(options.parent);
+                    if (container) {
+                        container.appendChild(picker);
+                        settings.parent = options.parent;
+                        if (container === document.body) {
+                            container = undefined$1;
+                        }
+                    }
+                    break;
 
-              case b:
-                h = (r - g) / d + 4;
-                break;
-            }
-            h /= 6;
-        }
-        return {
-            h: h,
-            s: s,
-            l: l
-        };
-    }
-    function hslToRgb(h, s, l) {
-        var r, g, b;
-        h = bound01(h, 360);
-        s = bound01(s, 100);
-        l = bound01(l, 100);
-        function hue2rgb(p, q, t) {
-            if (t < 0) t += 1;
-            if (t > 1) t -= 1;
-            if (t < 1 / 6) return p + (q - p) * 6 * t;
-            if (t < 1 / 2) return q;
-            if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
-            return p;
-        }
-        if (s === 0) {
-            r = g = b = l;
-        } else {
-            var q = l < .5 ? l * (1 + s) : l + s - l * s;
-            var p = 2 * l - q;
-            r = hue2rgb(p, q, h + 1 / 3);
-            g = hue2rgb(p, q, h);
-            b = hue2rgb(p, q, h - 1 / 3);
-        }
-        return {
-            r: r * 255,
-            g: g * 255,
-            b: b * 255
-        };
-    }
-    function rgbToHsv(r, g, b) {
-        r = bound01(r, 255);
-        g = bound01(g, 255);
-        b = bound01(b, 255);
-        var max = Math.max(r, g, b), min = Math.min(r, g, b);
-        var h, s, v = max;
-        var d = max - min;
-        s = max === 0 ? 0 : d / max;
-        if (max == min) {
-            h = 0;
-        } else {
-            switch (max) {
-              case r:
-                h = (g - b) / d + (g < b ? 6 : 0);
-                break;
+                  case "themeMode":
+                    settings.themeMode = options.themeMode;
+                    if (options.themeMode === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+                        settings.themeMode = "dark";
+                    }
 
-              case g:
-                h = (b - r) / d + 2;
-                break;
+                  case "theme":
+                    if (options.theme) {
+                        settings.theme = options.theme;
+                    }
+                    picker.className = `clr-picker clr-${settings.theme} clr-${settings.themeMode}`;
+                    if (settings.inline) {
+                        updatePickerPosition();
+                    }
+                    break;
 
-              case b:
-                h = (r - g) / d + 4;
-                break;
-            }
-            h /= 6;
-        }
-        return {
-            h: h,
-            s: s,
-            v: v
-        };
-    }
-    function hsvToRgb(h, s, v) {
-        h = bound01(h, 360) * 6;
-        s = bound01(s, 100);
-        v = bound01(v, 100);
-        var i = Math.floor(h), f = h - i, p = v * (1 - s), q = v * (1 - f * s), t = v * (1 - (1 - f) * s), mod = i % 6, r = [ v, q, p, p, t, v ][mod], g = [ t, v, v, q, p, p ][mod], b = [ p, p, t, v, v, q ][mod];
-        return {
-            r: r * 255,
-            g: g * 255,
-            b: b * 255
-        };
-    }
-    function rgbToHex(r, g, b, allow3Char) {
-        var hex = [ pad2(Math.round(r).toString(16)), pad2(Math.round(g).toString(16)), pad2(Math.round(b).toString(16)) ];
-        if (allow3Char && hex[0].charAt(0) == hex[0].charAt(1) && hex[1].charAt(0) == hex[1].charAt(1) && hex[2].charAt(0) == hex[2].charAt(1)) {
-            return hex[0].charAt(0) + hex[1].charAt(0) + hex[2].charAt(0);
-        }
-        return hex.join("");
-    }
-    function rgbaToHex(r, g, b, a, allow4Char) {
-        var hex = [ pad2(Math.round(r).toString(16)), pad2(Math.round(g).toString(16)), pad2(Math.round(b).toString(16)), pad2(convertDecimalToHex(a)) ];
-        if (allow4Char && hex[0].charAt(0) == hex[0].charAt(1) && hex[1].charAt(0) == hex[1].charAt(1) && hex[2].charAt(0) == hex[2].charAt(1) && hex[3].charAt(0) == hex[3].charAt(1)) {
-            return hex[0].charAt(0) + hex[1].charAt(0) + hex[2].charAt(0) + hex[3].charAt(0);
-        }
-        return hex.join("");
-    }
-    function rgbaToArgbHex(r, g, b, a) {
-        var hex = [ pad2(convertDecimalToHex(a)), pad2(Math.round(r).toString(16)), pad2(Math.round(g).toString(16)), pad2(Math.round(b).toString(16)) ];
-        return hex.join("");
-    }
-    tinycolor.equals = function(color1, color2) {
-        if (!color1 || !color2) return false;
-        return tinycolor(color1).toRgbString() == tinycolor(color2).toRgbString();
-    };
-    tinycolor.random = function() {
-        return tinycolor.fromRatio({
-            r: Math.random(),
-            g: Math.random(),
-            b: Math.random()
-        });
-    };
-    function desaturate(color, amount) {
-        amount = amount === 0 ? 0 : amount || 10;
-        var hsl = tinycolor(color).toHsl();
-        hsl.s -= amount / 100;
-        hsl.s = clamp01(hsl.s);
-        return tinycolor(hsl);
-    }
-    function saturate(color, amount) {
-        amount = amount === 0 ? 0 : amount || 10;
-        var hsl = tinycolor(color).toHsl();
-        hsl.s += amount / 100;
-        hsl.s = clamp01(hsl.s);
-        return tinycolor(hsl);
-    }
-    function greyscale(color) {
-        return tinycolor(color).desaturate(100);
-    }
-    function lighten(color, amount) {
-        amount = amount === 0 ? 0 : amount || 10;
-        var hsl = tinycolor(color).toHsl();
-        hsl.l += amount / 100;
-        hsl.l = clamp01(hsl.l);
-        return tinycolor(hsl);
-    }
-    function brighten(color, amount) {
-        amount = amount === 0 ? 0 : amount || 10;
-        var rgb = tinycolor(color).toRgb();
-        rgb.r = Math.max(0, Math.min(255, rgb.r - Math.round(255 * -(amount / 100))));
-        rgb.g = Math.max(0, Math.min(255, rgb.g - Math.round(255 * -(amount / 100))));
-        rgb.b = Math.max(0, Math.min(255, rgb.b - Math.round(255 * -(amount / 100))));
-        return tinycolor(rgb);
-    }
-    function darken(color, amount) {
-        amount = amount === 0 ? 0 : amount || 10;
-        var hsl = tinycolor(color).toHsl();
-        hsl.l -= amount / 100;
-        hsl.l = clamp01(hsl.l);
-        return tinycolor(hsl);
-    }
-    function spin(color, amount) {
-        var hsl = tinycolor(color).toHsl();
-        var hue = (hsl.h + amount) % 360;
-        hsl.h = hue < 0 ? 360 + hue : hue;
-        return tinycolor(hsl);
-    }
-    function complement(color) {
-        var hsl = tinycolor(color).toHsl();
-        hsl.h = (hsl.h + 180) % 360;
-        return tinycolor(hsl);
-    }
-    function polyad(color, number) {
-        if (isNaN(number) || number <= 0) {
-            throw new Error("Argument to polyad must be a positive number");
-        }
-        var hsl = tinycolor(color).toHsl();
-        var result = [ tinycolor(color) ];
-        var step = 360 / number;
-        for (var i = 1; i < number; i++) {
-            result.push(tinycolor({
-                h: (hsl.h + i * step) % 360,
-                s: hsl.s,
-                l: hsl.l
-            }));
-        }
-        return result;
-    }
-    function splitcomplement(color) {
-        var hsl = tinycolor(color).toHsl();
-        var h = hsl.h;
-        return [ tinycolor(color), tinycolor({
-            h: (h + 72) % 360,
-            s: hsl.s,
-            l: hsl.l
-        }), tinycolor({
-            h: (h + 216) % 360,
-            s: hsl.s,
-            l: hsl.l
-        }) ];
-    }
-    function analogous(color, results, slices) {
-        results = results || 6;
-        slices = slices || 30;
-        var hsl = tinycolor(color).toHsl();
-        var part = 360 / slices;
-        var ret = [ tinycolor(color) ];
-        for (hsl.h = (hsl.h - (part * results >> 1) + 720) % 360; --results; ) {
-            hsl.h = (hsl.h + part) % 360;
-            ret.push(tinycolor(hsl));
-        }
-        return ret;
-    }
-    function monochromatic(color, results) {
-        results = results || 6;
-        var hsv = tinycolor(color).toHsv();
-        var h = hsv.h, s = hsv.s, v = hsv.v;
-        var ret = [];
-        var modification = 1 / results;
-        while (results--) {
-            ret.push(tinycolor({
-                h: h,
-                s: s,
-                v: v
-            }));
-            v = (v + modification) % 1;
-        }
-        return ret;
-    }
-    tinycolor.mix = function(color1, color2, amount) {
-        amount = amount === 0 ? 0 : amount || 50;
-        var rgb1 = tinycolor(color1).toRgb();
-        var rgb2 = tinycolor(color2).toRgb();
-        var p = amount / 100;
-        var rgba = {
-            r: (rgb2.r - rgb1.r) * p + rgb1.r,
-            g: (rgb2.g - rgb1.g) * p + rgb1.g,
-            b: (rgb2.b - rgb1.b) * p + rgb1.b,
-            a: (rgb2.a - rgb1.a) * p + rgb1.a
-        };
-        return tinycolor(rgba);
-    };
-    tinycolor.readability = function(color1, color2) {
-        var c1 = tinycolor(color1);
-        var c2 = tinycolor(color2);
-        return (Math.max(c1.getLuminance(), c2.getLuminance()) + .05) / (Math.min(c1.getLuminance(), c2.getLuminance()) + .05);
-    };
-    tinycolor.isReadable = function(color1, color2, wcag2) {
-        var readability = tinycolor.readability(color1, color2);
-        var wcag2Parms, out;
-        out = false;
-        wcag2Parms = validateWCAG2Parms(wcag2);
-        switch (wcag2Parms.level + wcag2Parms.size) {
-          case "AAsmall":
-          case "AAAlarge":
-            out = readability >= 4.5;
-            break;
+                  case "rtl":
+                    settings.rtl = !!options.rtl;
+                    Array.from(document.getElementsByClassName("clr-field")).forEach(field => field.classList.toggle("clr-rtl", settings.rtl));
+                    break;
 
-          case "AAlarge":
-            out = readability >= 3;
-            break;
+                  case "margin":
+                    options.margin *= 1;
+                    settings.margin = !isNaN(options.margin) ? options.margin : settings.margin;
+                    break;
 
-          case "AAAsmall":
-            out = readability >= 7;
-            break;
-        }
-        return out;
-    };
-    tinycolor.mostReadable = function(baseColor, colorList, args) {
-        var bestColor = null;
-        var bestScore = 0;
-        var readability;
-        var includeFallbackColors, level, size;
-        args = args || {};
-        includeFallbackColors = args.includeFallbackColors;
-        level = args.level;
-        size = args.size;
-        for (var i = 0; i < colorList.length; i++) {
-            readability = tinycolor.readability(baseColor, colorList[i]);
-            if (readability > bestScore) {
-                bestScore = readability;
-                bestColor = tinycolor(colorList[i]);
-            }
-        }
-        if (tinycolor.isReadable(baseColor, bestColor, {
-            level: level,
-            size: size
-        }) || !includeFallbackColors) {
-            return bestColor;
-        } else {
-            args.includeFallbackColors = false;
-            return tinycolor.mostReadable(baseColor, [ "#fff", "#000" ], args);
-        }
-    };
-    var names = tinycolor.names = {
-        aliceblue: "f0f8ff",
-        antiquewhite: "faebd7",
-        aqua: "0ff",
-        aquamarine: "7fffd4",
-        azure: "f0ffff",
-        beige: "f5f5dc",
-        bisque: "ffe4c4",
-        black: "000",
-        blanchedalmond: "ffebcd",
-        blue: "00f",
-        blueviolet: "8a2be2",
-        brown: "a52a2a",
-        burlywood: "deb887",
-        burntsienna: "ea7e5d",
-        cadetblue: "5f9ea0",
-        chartreuse: "7fff00",
-        chocolate: "d2691e",
-        coral: "ff7f50",
-        cornflowerblue: "6495ed",
-        cornsilk: "fff8dc",
-        crimson: "dc143c",
-        cyan: "0ff",
-        darkblue: "00008b",
-        darkcyan: "008b8b",
-        darkgoldenrod: "b8860b",
-        darkgray: "a9a9a9",
-        darkgreen: "006400",
-        darkgrey: "a9a9a9",
-        darkkhaki: "bdb76b",
-        darkmagenta: "8b008b",
-        darkolivegreen: "556b2f",
-        darkorange: "ff8c00",
-        darkorchid: "9932cc",
-        darkred: "8b0000",
-        darksalmon: "e9967a",
-        darkseagreen: "8fbc8f",
-        darkslateblue: "483d8b",
-        darkslategray: "2f4f4f",
-        darkslategrey: "2f4f4f",
-        darkturquoise: "00ced1",
-        darkviolet: "9400d3",
-        deeppink: "ff1493",
-        deepskyblue: "00bfff",
-        dimgray: "696969",
-        dimgrey: "696969",
-        dodgerblue: "1e90ff",
-        firebrick: "b22222",
-        floralwhite: "fffaf0",
-        forestgreen: "228b22",
-        fuchsia: "f0f",
-        gainsboro: "dcdcdc",
-        ghostwhite: "f8f8ff",
-        gold: "ffd700",
-        goldenrod: "daa520",
-        gray: "808080",
-        green: "008000",
-        greenyellow: "adff2f",
-        grey: "808080",
-        honeydew: "f0fff0",
-        hotpink: "ff69b4",
-        indianred: "cd5c5c",
-        indigo: "4b0082",
-        ivory: "fffff0",
-        khaki: "f0e68c",
-        lavender: "e6e6fa",
-        lavenderblush: "fff0f5",
-        lawngreen: "7cfc00",
-        lemonchiffon: "fffacd",
-        lightblue: "add8e6",
-        lightcoral: "f08080",
-        lightcyan: "e0ffff",
-        lightgoldenrodyellow: "fafad2",
-        lightgray: "d3d3d3",
-        lightgreen: "90ee90",
-        lightgrey: "d3d3d3",
-        lightpink: "ffb6c1",
-        lightsalmon: "ffa07a",
-        lightseagreen: "20b2aa",
-        lightskyblue: "87cefa",
-        lightslategray: "789",
-        lightslategrey: "789",
-        lightsteelblue: "b0c4de",
-        lightyellow: "ffffe0",
-        lime: "0f0",
-        limegreen: "32cd32",
-        linen: "faf0e6",
-        magenta: "f0f",
-        maroon: "800000",
-        mediumaquamarine: "66cdaa",
-        mediumblue: "0000cd",
-        mediumorchid: "ba55d3",
-        mediumpurple: "9370db",
-        mediumseagreen: "3cb371",
-        mediumslateblue: "7b68ee",
-        mediumspringgreen: "00fa9a",
-        mediumturquoise: "48d1cc",
-        mediumvioletred: "c71585",
-        midnightblue: "191970",
-        mintcream: "f5fffa",
-        mistyrose: "ffe4e1",
-        moccasin: "ffe4b5",
-        navajowhite: "ffdead",
-        navy: "000080",
-        oldlace: "fdf5e6",
-        olive: "808000",
-        olivedrab: "6b8e23",
-        orange: "ffa500",
-        orangered: "ff4500",
-        orchid: "da70d6",
-        palegoldenrod: "eee8aa",
-        palegreen: "98fb98",
-        paleturquoise: "afeeee",
-        palevioletred: "db7093",
-        papayawhip: "ffefd5",
-        peachpuff: "ffdab9",
-        peru: "cd853f",
-        pink: "ffc0cb",
-        plum: "dda0dd",
-        powderblue: "b0e0e6",
-        purple: "800080",
-        rebeccapurple: "663399",
-        red: "f00",
-        rosybrown: "bc8f8f",
-        royalblue: "4169e1",
-        saddlebrown: "8b4513",
-        salmon: "fa8072",
-        sandybrown: "f4a460",
-        seagreen: "2e8b57",
-        seashell: "fff5ee",
-        sienna: "a0522d",
-        silver: "c0c0c0",
-        skyblue: "87ceeb",
-        slateblue: "6a5acd",
-        slategray: "708090",
-        slategrey: "708090",
-        snow: "fffafa",
-        springgreen: "00ff7f",
-        steelblue: "4682b4",
-        tan: "d2b48c",
-        teal: "008080",
-        thistle: "d8bfd8",
-        tomato: "ff6347",
-        turquoise: "40e0d0",
-        violet: "ee82ee",
-        wheat: "f5deb3",
-        white: "fff",
-        whitesmoke: "f5f5f5",
-        yellow: "ff0",
-        yellowgreen: "9acd32"
-    };
-    var hexNames = tinycolor.hexNames = flip(names);
-    function flip(o) {
-        var flipped = {};
-        for (var i in o) {
-            if (o.hasOwnProperty(i)) {
-                flipped[o[i]] = i;
-            }
-        }
-        return flipped;
-    }
-    function boundAlpha(a) {
-        a = parseFloat(a);
-        if (isNaN(a) || a < 0 || a > 1) {
-            a = 1;
-        }
-        return a;
-    }
-    function bound01(n, max) {
-        if (isOnePointZero(n)) n = "100%";
-        var processPercent = isPercentage(n);
-        n = Math.min(max, Math.max(0, parseFloat(n)));
-        if (processPercent) {
-            n = parseInt(n * max, 10) / 100;
-        }
-        if (Math.abs(n - max) < 1e-6) {
-            return 1;
-        }
-        return n % max / parseFloat(max);
-    }
-    function clamp01(val) {
-        return Math.min(1, Math.max(0, val));
-    }
-    function parseIntFromHex(val) {
-        return parseInt(val, 16);
-    }
-    function isOnePointZero(n) {
-        return typeof n == "string" && n.indexOf(".") != -1 && parseFloat(n) === 1;
-    }
-    function isPercentage(n) {
-        return typeof n === "string" && n.indexOf("%") != -1;
-    }
-    function pad2(c) {
-        return c.length == 1 ? "0" + c : "" + c;
-    }
-    function convertToPercentage(n) {
-        if (n <= 1) {
-            n = n * 100 + "%";
-        }
-        return n;
-    }
-    function convertDecimalToHex(d) {
-        return Math.round(parseFloat(d) * 255).toString(16);
-    }
-    function convertHexToDecimal(h) {
-        return parseIntFromHex(h) / 255;
-    }
-    var matchers = function() {
-        var CSS_INTEGER = "[-\\+]?\\d+%?";
-        var CSS_NUMBER = "[-\\+]?\\d*\\.\\d+%?";
-        var CSS_UNIT = "(?:" + CSS_NUMBER + ")|(?:" + CSS_INTEGER + ")";
-        var PERMISSIVE_MATCH3 = "[\\s|\\(]+(" + CSS_UNIT + ")[,|\\s]+(" + CSS_UNIT + ")[,|\\s]+(" + CSS_UNIT + ")\\s*\\)?";
-        var PERMISSIVE_MATCH4 = "[\\s|\\(]+(" + CSS_UNIT + ")[,|\\s]+(" + CSS_UNIT + ")[,|\\s]+(" + CSS_UNIT + ")[,|\\s]+(" + CSS_UNIT + ")\\s*\\)?";
-        return {
-            CSS_UNIT: new RegExp(CSS_UNIT),
-            rgb: new RegExp("rgb" + PERMISSIVE_MATCH3),
-            rgba: new RegExp("rgba" + PERMISSIVE_MATCH4),
-            hsl: new RegExp("hsl" + PERMISSIVE_MATCH3),
-            hsla: new RegExp("hsla" + PERMISSIVE_MATCH4),
-            hsv: new RegExp("hsv" + PERMISSIVE_MATCH3),
-            hsva: new RegExp("hsva" + PERMISSIVE_MATCH4),
-            hex3: /^#?([0-9a-fA-F]{1})([0-9a-fA-F]{1})([0-9a-fA-F]{1})$/,
-            hex6: /^#?([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})$/,
-            hex4: /^#?([0-9a-fA-F]{1})([0-9a-fA-F]{1})([0-9a-fA-F]{1})([0-9a-fA-F]{1})$/,
-            hex8: /^#?([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})$/
-        };
-    }();
-    function isValidCSSUnit(color) {
-        return !!matchers.CSS_UNIT.exec(color);
-    }
-    function stringInputToObject(color) {
-        color = color.replace(trimLeft, "").replace(trimRight, "").toLowerCase();
-        var named = false;
-        if (names[color]) {
-            color = names[color];
-            named = true;
-        } else if (color == "transparent") {
-            return {
-                r: 0,
-                g: 0,
-                b: 0,
-                a: 0,
-                format: "name"
-            };
-        }
-        var match;
-        if (match = matchers.rgb.exec(color)) {
-            return {
-                r: match[1],
-                g: match[2],
-                b: match[3]
-            };
-        }
-        if (match = matchers.rgba.exec(color)) {
-            return {
-                r: match[1],
-                g: match[2],
-                b: match[3],
-                a: match[4]
-            };
-        }
-        if (match = matchers.hsl.exec(color)) {
-            return {
-                h: match[1],
-                s: match[2],
-                l: match[3]
-            };
-        }
-        if (match = matchers.hsla.exec(color)) {
-            return {
-                h: match[1],
-                s: match[2],
-                l: match[3],
-                a: match[4]
-            };
-        }
-        if (match = matchers.hsv.exec(color)) {
-            return {
-                h: match[1],
-                s: match[2],
-                v: match[3]
-            };
-        }
-        if (match = matchers.hsva.exec(color)) {
-            return {
-                h: match[1],
-                s: match[2],
-                v: match[3],
-                a: match[4]
-            };
-        }
-        if (match = matchers.hex8.exec(color)) {
-            return {
-                r: parseIntFromHex(match[1]),
-                g: parseIntFromHex(match[2]),
-                b: parseIntFromHex(match[3]),
-                a: convertHexToDecimal(match[4]),
-                format: named ? "name" : "hex8"
-            };
-        }
-        if (match = matchers.hex6.exec(color)) {
-            return {
-                r: parseIntFromHex(match[1]),
-                g: parseIntFromHex(match[2]),
-                b: parseIntFromHex(match[3]),
-                format: named ? "name" : "hex"
-            };
-        }
-        if (match = matchers.hex4.exec(color)) {
-            return {
-                r: parseIntFromHex(match[1] + "" + match[1]),
-                g: parseIntFromHex(match[2] + "" + match[2]),
-                b: parseIntFromHex(match[3] + "" + match[3]),
-                a: convertHexToDecimal(match[4] + "" + match[4]),
-                format: named ? "name" : "hex8"
-            };
-        }
-        if (match = matchers.hex3.exec(color)) {
-            return {
-                r: parseIntFromHex(match[1] + "" + match[1]),
-                g: parseIntFromHex(match[2] + "" + match[2]),
-                b: parseIntFromHex(match[3] + "" + match[3]),
-                format: named ? "name" : "hex"
-            };
-        }
-        return false;
-    }
-    function validateWCAG2Parms(parms) {
-        var level, size;
-        parms = parms || {
-            level: "AA",
-            size: "small"
-        };
-        level = (parms.level || "AA").toUpperCase();
-        size = (parms.size || "small").toLowerCase();
-        if (level !== "AA" && level !== "AAA") {
-            level = "AA";
-        }
-        if (size !== "small" && size !== "large") {
-            size = "small";
-        }
-        return {
-            level: level,
-            size: size
-        };
-    }
-    function insertAfter(existingNode, newNode) {
-        var _a;
-        (_a = existingNode.parentNode) === null || _a === void 0 ? void 0 : _a.insertBefore(newNode, existingNode.nextSibling);
-        return existingNode;
-    }
-    function wrap(ele, wrapper) {
-        ele.replaceWith(wrapper);
-        wrapper.appendChild(ele);
-        return ele;
-    }
-    function outerWidthWithMargin(ele) {
-        const style = window.getComputedStyle(ele);
-        return ele.getBoundingClientRect().width + parseFloat(style.marginLeft) + parseFloat(style.marginRight);
-    }
-    function html(html, doc = document) {
-        const div = doc.createElement("div");
-        div.innerHTML = html;
-        return div.children[0];
-    }
-    function throttle(func, wait, debounce = undefined) {
-        let timeout;
-        return function() {
-            const context = this, args = arguments;
-            const throttler = function() {
-                timeout = null;
-                func.apply(context, args);
-            };
-            if (debounce) clearTimeout(timeout);
-            if (debounce || !timeout) {
-                timeout = setTimeout(throttler, wait);
-            }
-        };
-    }
-    function addClass(ele, className) {
-        const classes = className.split(" ").filter(c => c !== "");
-        if (className !== "" && classes.length) {
-            ele.classList.add(...classes);
-        }
-        return ele;
-    }
-    function removeClass(ele, className) {
-        const classes = className.split(" ").filter(c => c !== "");
-        if (className !== "" && classes.length) {
-            ele.classList.remove(...classes);
-        }
-        return ele;
-    }
-    function toggleClass$1(ele, className, state = undefined) {
-        if (state != undefined) {
-            ele.classList.toggle(className, state);
-        } else if (state === true) {
-            addClass(ele, className);
-        } else {
-            removeClass(ele, className);
-        }
-        return ele;
-    }
-    function emit(ele, eventName, detail = {}) {
-        const event = new CustomEvent(eventName, {
-            cancelable: true,
-            bubbles: true,
-            detail: detail
-        });
-        ele.dispatchEvent(event);
-        return event;
-    }
-    function eventDelegate(ele, eventName, selector, listener, payload = {}) {
-        ele.addEventListener(eventName, e => {
-            if (e.target.closest(selector)) {
-                e.data = Object.assign({}, e.data || {}, payload);
-                listener(e);
-            }
-        }, payload);
-    }
-    function setElementOffset(elem, options) {
-        let curPosition;
-        let curTop;
-        let curLeft;
-        let calculatePosition;
-        let position = elem.style.position;
-        let curElem = elem;
-        let props = {};
-        if (position === "static") {
-            elem.style.position = "relative";
-        }
-        let curOffset = getElementOffset(curElem);
-        let curCSSTop = elem.style.top;
-        let curCSSLeft = elem.style.left;
-        calculatePosition = (position === "absolute" || position === "fixed") && (curCSSTop + curCSSLeft).indexOf("auto") > -1;
-        if (calculatePosition) {
-            curPosition = getElementPosition(curElem);
-            curTop = curPosition.top;
-            curLeft = curPosition.left;
-        } else {
-            curTop = parseFloat(curCSSTop) || 0;
-            curLeft = parseFloat(curCSSLeft) || 0;
-        }
-        if (options.top != null) {
-            props.top = options.top - curOffset.top + curTop;
-        }
-        if (options.left != null) {
-            props.left = options.left - curOffset.left + curLeft;
-        }
-        if ("using" in options) {
-            options.using.call(elem, props);
-        } else {
-            for (const k in props) {
-                curElem.style.setProperty(k, props[k] + "px");
-            }
-        }
-    }
-    function getElementOffset(el) {
-        const box = el.getBoundingClientRect();
-        const docElem = document.documentElement;
-        return {
-            top: box.top + window.pageYOffset - docElem.clientTop,
-            left: box.left + window.pageXOffset - docElem.clientLeft
-        };
-    }
-    function getElementPosition(el) {
-        const {top: top, left: left} = el.getBoundingClientRect();
-        const {marginTop: marginTop, marginLeft: marginLeft} = getComputedStyle(el);
-        return {
-            top: top - parseInt(marginTop, 10),
-            left: left - parseInt(marginLeft, 10)
-        };
-    }
-    const defaultOpts = {
-        beforeShow: noop,
-        move: noop,
-        change: noop,
-        show: noop,
-        hide: noop,
-        color: "",
-        type: "component",
-        showInput: false,
-        allowEmpty: true,
-        showButtons: true,
-        clickoutFiresChange: true,
-        showInitial: false,
-        showPalette: true,
-        showPaletteOnly: false,
-        hideAfterPaletteSelect: false,
-        togglePaletteOnly: false,
-        showSelectionPalette: true,
-        localStorageKey: "",
-        appendTo: "body",
-        maxSelectionSize: 8,
-        locale: "en",
-        cancelText: "cancel",
-        chooseText: "choose",
-        togglePaletteMoreText: "more",
-        togglePaletteLessText: "less",
-        clearText: "Clear Color Selection",
-        noColorSelectedText: "No Color Selected",
-        preferredFormat: "name",
-        containerClassName: "",
-        replacerClassName: "",
-        showAlpha: true,
-        theme: "sp-light",
-        palette: [ [ "#000000", "#444444", "#5b5b5b", "#999999", "#bcbcbc", "#eeeeee", "#f3f6f4", "#ffffff" ], [ "#f44336", "#744700", "#ce7e00", "#8fce00", "#2986cc", "#16537e", "#6a329f", "#c90076" ], [ "#f4cccc", "#fce5cd", "#fff2cc", "#d9ead3", "#d0e0e3", "#cfe2f3", "#d9d2e9", "#ead1dc" ], [ "#ea9999", "#f9cb9c", "#ffe599", "#b6d7a8", "#a2c4c9", "#9fc5e8", "#b4a7d6", "#d5a6bd" ], [ "#e06666", "#f6b26b", "#ffd966", "#93c47d", "#76a5af", "#6fa8dc", "#8e7cc3", "#c27ba0" ], [ "#cc0000", "#e69138", "#f1c232", "#6aa84f", "#45818e", "#3d85c6", "#674ea7", "#a64d79" ], [ "#990000", "#b45f06", "#bf9000", "#38761d", "#134f5c", "#0b5394", "#351c75", "#741b47" ], [ "#660000", "#783f04", "#7f6000", "#274e13", "#0c343d", "#073763", "#20124d", "#4c1130" ] ],
-        selectionPalette: [],
-        disabled: false,
-        offset: null
-    }, spectrums = [], replaceInput = html([ "<div class='sp-replacer'>", "<div class='sp-preview'><div class='sp-preview-inner'></div></div>", "<div class='sp-dd'>&#9660;</div>", "</div>" ].join("")), markup = function() {
-        return [ "<div class='sp-container sp-hidden'>", "<div class='sp-palette-container'>", "<div class='sp-palette sp-thumb sp-cf'></div>", "<div class='sp-palette-button-container sp-cf'>", "<button type='button' class='sp-palette-toggle'></button>", "</div>", "</div>", "<div class='sp-picker-container'>", "<div class='sp-top sp-cf'>", "<div class='sp-fill'></div>", "<div class='sp-top-inner'>", "<div class='sp-color'>", "<div class='sp-sat'>", "<div class='sp-val'>", "<div class='sp-dragger'></div>", "</div>", "</div>", "</div>", "<div class='sp-clear sp-clear-display'>", "</div>", "<div class='sp-hue'>", "<div class='sp-slider'></div>", "</div>", "</div>", "<div class='sp-alpha'><div class='sp-alpha-inner'><div class='sp-alpha-handle'></div></div></div>", "</div>", "<div class='sp-input-container sp-cf'>", "<input class='sp-input' type='text' spellcheck='false'  />", "</div>", "<div class='sp-initial sp-thumb sp-cf'></div>", "<div class='sp-button-container sp-cf'>", "<button class='sp-cancel' href='#'></button>", "<button type='button' class='sp-choose'></button>", "</div>", "</div>", "</div>" ].join("");
-    }();
-    function paletteTemplate(p, color, className, opts) {
-        const html = [];
-        for (let i = 0; i < p.length; i++) {
-            const current = p[i];
-            if (current) {
-                const tiny = tinycolor(current);
-                let c = tiny.toHsl().l < .5 ? "sp-thumb-el sp-thumb-dark" : "sp-thumb-el sp-thumb-light";
-                c += tinycolor.equals(color, current) ? " sp-thumb-active" : "";
-                const formattedString = tiny.toString(opts.preferredFormat || "rgb");
-                const swatchStyle = "background-color:" + tiny.toRgbString();
-                html.push('<span title="' + formattedString + '" data-color="' + tiny.toRgbString() + '" class="' + c + '"><span class="sp-thumb-inner" style="' + swatchStyle + ';"></span></span>');
-            } else {
-                html.push('<span class="sp-thumb-el sp-clear-display" ><span class="sp-clear-palette-only" style="background-color: transparent;"></span></span>');
-            }
-        }
-        return "<div class='sp-cf " + className + "'>" + html.join("") + "</div>";
-    }
-    function hideAll() {
-        for (let i = 0; i < spectrums.length; i++) {
-            if (spectrums[i]) {
-                spectrums[i].hide();
-            }
-        }
-    }
-    function instanceOptions(options, element) {
-        options = Object.assign({}, options);
-        options.locale = options.locale || window.navigator.language;
-        if (typeof options.locale === "string") {
-            if (options.locale) {
-                let parts = options.locale.split("-").map(p => p.toLowerCase());
-                if (parts[0] === parts[1]) {
-                    parts = [ parts[0] ];
+                  case "wrap":
+                    if (options.el && options.wrap) {
+                        wrapFields(options.el);
+                    }
+                    break;
+
+                  case "formatToggle":
+                    settings.formatToggle = !!options.formatToggle;
+                    getEl("clr-format").style.display = settings.formatToggle ? "block" : "none";
+                    if (settings.formatToggle) {
+                        settings.format = "auto";
+                    }
+                    break;
+
+                  case "swatches":
+                    if (Array.isArray(options.swatches)) {
+                        const swatchesContainer = getEl("clr-swatches");
+                        const swatches = document.createElement("div");
+                        swatchesContainer.textContent = "";
+                        options.swatches.forEach((swatch, i) => {
+                            const button = document.createElement("button");
+                            button.setAttribute("type", `button`);
+                            button.setAttribute("id", `clr-swatch-${i}`);
+                            button.setAttribute("aria-labelledby", `clr-swatch-label clr-swatch-${i}`);
+                            button.style.color = swatch;
+                            button.textContent = swatch;
+                            swatches.appendChild(button);
+                        });
+                        if (options.swatches.length) {
+                            swatchesContainer.appendChild(swatches);
+                        }
+                        settings.swatches = options.swatches.slice();
+                    }
+                    break;
+
+                  case "swatchesOnly":
+                    settings.swatchesOnly = !!options.swatchesOnly;
+                    picker.setAttribute("data-minimal", settings.swatchesOnly);
+                    break;
+
+                  case "alpha":
+                    settings.alpha = !!options.alpha;
+                    picker.setAttribute("data-alpha", settings.alpha);
+                    break;
+
+                  case "inline":
+                    settings.inline = !!options.inline;
+                    picker.setAttribute("data-inline", settings.inline);
+                    if (settings.inline) {
+                        const defaultColor = options.defaultColor || settings.defaultColor;
+                        currentFormat = getColorFormatFromStr(defaultColor);
+                        updatePickerPosition();
+                        setColorFromStr(defaultColor);
+                    }
+                    break;
+
+                  case "clearButton":
+                    if (typeof options.clearButton === "object") {
+                        if (options.clearButton.label) {
+                            settings.clearLabel = options.clearButton.label;
+                            clearButton.innerHTML = settings.clearLabel;
+                        }
+                        options.clearButton = options.clearButton.show;
+                    }
+                    settings.clearButton = !!options.clearButton;
+                    clearButton.style.display = settings.clearButton ? "block" : "none";
+                    break;
+
+                  case "clearLabel":
+                    settings.clearLabel = options.clearLabel;
+                    clearButton.innerHTML = settings.clearLabel;
+                    break;
+
+                  case "closeButton":
+                    settings.closeButton = !!options.closeButton;
+                    if (settings.closeButton) {
+                        picker.insertBefore(closeButton, colorPreview);
+                    } else {
+                        colorPreview.appendChild(closeButton);
+                    }
+                    break;
+
+                  case "closeLabel":
+                    settings.closeLabel = options.closeLabel;
+                    closeButton.innerHTML = settings.closeLabel;
+                    break;
+
+                  case "a11y":
+                    const labels = options.a11y;
+                    let update = false;
+                    if (typeof labels === "object") {
+                        for (const label in labels) {
+                            if (labels[label] && settings.a11y[label]) {
+                                settings.a11y[label] = labels[label];
+                                update = true;
+                            }
+                        }
+                    }
+                    if (update) {
+                        const openLabel = getEl("clr-open-label");
+                        const swatchLabel = getEl("clr-swatch-label");
+                        openLabel.innerHTML = settings.a11y.open;
+                        swatchLabel.innerHTML = settings.a11y.swatch;
+                        closeButton.setAttribute("aria-label", settings.a11y.close);
+                        clearButton.setAttribute("aria-label", settings.a11y.clear);
+                        hueSlider.setAttribute("aria-label", settings.a11y.hueSlider);
+                        alphaSlider.setAttribute("aria-label", settings.a11y.alphaSlider);
+                        colorValue.setAttribute("aria-label", settings.a11y.input);
+                        colorArea.setAttribute("aria-label", settings.a11y.instruction);
+                    }
+                    break;
+
+                  default:
+                    settings[key] = options[key];
                 }
-                options.locale = parts.join("-");
             }
-            if (options.locale !== "en" && Spectrum$1.localization[options.locale]) {
-                options = Object.assign({}, options, Spectrum$1.localization[options.locale]);
-            }
-        } else {
-            options = Object.assign({}, options, options.locale);
         }
-        const opts = Object.assign({}, defaultOpts, element.dataset, options);
-        opts.callbacks = {
-            move: bind(opts.move, element),
-            change: bind(opts.change, element),
-            show: bind(opts.show, element),
-            hide: bind(opts.hide, element),
-            beforeShow: bind(opts.beforeShow, element)
-        };
-        return opts;
-    }
-    function spectrum(element, options) {
-        let opts = instanceOptions(options, element), type = opts.type, flat = type === "flat", showSelectionPalette = opts.showSelectionPalette, localStorageKey = opts.localStorageKey, theme = opts.theme, callbacks = opts.callbacks, resize = throttle(reflow, 10), visible = false, isDragging = false, dragWidth = 0, dragHeight = 0, dragHelperHeight = 0, slideHeight = 0, alphaWidth = 0, alphaSlideHelperWidth = 0, slideHelperHeight = 0, currentHue = 0, currentSaturation = 0, currentValue = 0, currentAlpha = 1, palette = [], paletteArray = [], paletteLookup = {}, selectionPalette = opts.selectionPalette.slice(0), maxSelectionSize = opts.maxSelectionSize, draggingClass = "sp-dragging", abortNextInputChange = false, shiftMovementDirection = null;
-        const doc = element.ownerDocument;
-        const container = html(markup, doc);
-        container.classList.add(theme);
-        doc.body.appendChild(container);
-        doc.body;
-        let boundElement = element, disabled = false, pickerContainer = container.querySelector(".sp-picker-container"), dragger = container.querySelector(".sp-color"), dragHelper = container.querySelector(".sp-dragger"), slider = container.querySelector(".sp-hue"), slideHelper = container.querySelector(".sp-slider"), alphaSliderInner = container.querySelector(".sp-alpha-inner"), alphaSlider = container.querySelector(".sp-alpha"), alphaSlideHelper = container.querySelector(".sp-alpha-handle"), textInput = container.querySelector(".sp-input"), paletteContainer = container.querySelector(".sp-palette"), initialColorContainer = container.querySelector(".sp-initial"), cancelButton = container.querySelector(".sp-cancel"), clearButton = container.querySelector(".sp-clear"), chooseButton = container.querySelector(".sp-choose"), toggleButton = container.querySelector(".sp-palette-toggle"), isInput = boundElement.nodeName === "INPUT", isInputTypeColor = isInput && boundElement.getAttribute("type") === "color", shouldReplace = isInput && (type === "color" || isInputTypeColor), replacer = shouldReplace ? (() => {
-            const el = replaceInput.cloneNode(true);
-            addClass(el, theme);
-            addClass(el, opts.replacerClassName);
-            return el;
-        })() : null, offsetElement = shouldReplace ? replacer : boundElement, previewElement = replacer === null || replacer === void 0 ? void 0 : replacer.querySelector(".sp-preview-inner"), initialColor = opts.color || isInput && boundElement.value, colorOnShow = "", currentPreferredFormat = opts.preferredFormat, clickoutFiresChange = !opts.showButtons || opts.clickoutFiresChange, isEmpty = !initialColor, allowEmpty = opts.allowEmpty;
-        let originalInputContainer;
-        let colorizeElement;
-        let colorizeElementInitialColor;
-        let colorizeElementInitialBackground;
-        const thisId = boundElement.getAttribute("id") || "";
-        if (thisId !== undefined && thisId.length > 0) {
-            const labels = document.querySelectorAll(`label[for="${thisId}"]`);
-            labels.forEach(label => {
-                label.addEventListener("click", function(e) {
-                    e.preventDefault();
-                    show();
-                    return false;
-                });
-            });
+        function setVirtualInstance(selector, options) {
+            if (typeof selector === "string" && typeof options === "object") {
+                instances[selector] = options;
+                hasInstance = true;
+            }
         }
-        function applyOptions() {
-            if (opts.showPaletteOnly) {
-                opts.showPalette = true;
+        function removeVirtualInstance(selector) {
+            delete instances[selector];
+            if (Object.keys(instances).length === 0) {
+                hasInstance = false;
+                if (selector === currentInstanceId) {
+                    resetVirtualInstance();
+                }
             }
-            if (toggleButton) {
-                toggleButton.textContent = opts.showPaletteOnly ? opts.togglePaletteMoreText : opts.togglePaletteLessText;
-            }
-            if (opts.palette) {
-                palette = opts.palette.slice(0);
-                paletteArray = Array.isArray(palette[0]) ? palette : [ palette ];
-                paletteLookup = {};
-                for (let i = 0; i < paletteArray.length; i++) {
-                    for (let j = 0; j < paletteArray[i].length; j++) {
-                        const rgb = tinycolor(paletteArray[i][j]).toRgbString();
-                        paletteLookup[rgb] = true;
+        }
+        function attachVirtualInstance(element) {
+            if (hasInstance) {
+                const unsupportedOptions = [ "el", "wrap", "rtl", "inline", "defaultColor", "a11y" ];
+                for (let selector in instances) {
+                    const options = instances[selector];
+                    if (element.matches(selector)) {
+                        currentInstanceId = selector;
+                        defaultInstance = {};
+                        unsupportedOptions.forEach(option => delete options[option]);
+                        for (let option in options) {
+                            defaultInstance[option] = Array.isArray(settings[option]) ? settings[option].slice() : settings[option];
+                        }
+                        configure(options);
+                        break;
                     }
                 }
-                if (opts.showPaletteOnly && !initialColor) {
-                    initialColor = palette[0][0] === "" ? palette[0][0] : Object.keys(paletteLookup)[0];
-                }
-            }
-            toggleClass$1(container, "sp-flat", flat);
-            toggleClass$1(container, "sp-input-disabled", !opts.showInput);
-            toggleClass$1(container, "sp-alpha-enabled", opts.showAlpha);
-            toggleClass$1(container, "sp-clear-enabled", allowEmpty);
-            toggleClass$1(container, "sp-buttons-disabled", !opts.showButtons);
-            toggleClass$1(container, "sp-palette-buttons-disabled", !opts.togglePaletteOnly);
-            toggleClass$1(container, "sp-palette-disabled", !opts.showPalette);
-            toggleClass$1(container, "sp-palette-only", opts.showPaletteOnly);
-            toggleClass$1(container, "sp-initial-disabled", !opts.showInitial);
-            addClass(container, opts.containerClassName);
-            reflow();
-        }
-        function offsetElementStart(e) {
-            if (!disabled) {
-                show();
-            }
-            e.stopPropagation();
-            const target = e.target;
-            if (!target.matches("input")) {
-                e.preventDefault();
             }
         }
-        function initialize() {
-            var _a;
-            applyOptions();
-            const inputStyle = window.getComputedStyle(boundElement);
-            originalInputContainer = html('<span class="sp-original-input-container"></span>');
-            [ "margin" ].forEach(cssProp => {
-                originalInputContainer.style;
-                originalInputContainer.style.setProperty(cssProp, inputStyle.getPropertyValue(cssProp));
-            });
-            if (inputStyle.display === "block") {
-                originalInputContainer.style.display = "flex";
+        function resetVirtualInstance() {
+            if (Object.keys(defaultInstance).length > 0) {
+                configure(defaultInstance);
+                currentInstanceId = "";
+                defaultInstance = {};
             }
-            boundElement.style.display = "";
-            if (shouldReplace) {
-                insertAfter(boundElement, replacer);
-                boundElement.style.display = "none";
-            } else if (type === "text") {
-                addClass(originalInputContainer, "sp-colorize-container");
-                addClass(boundElement, "spectrum sp-colorize");
-                wrap(boundElement, originalInputContainer);
-            } else if (type === "component") {
-                addClass(boundElement, "spectrum");
-                wrap(boundElement, originalInputContainer);
-                const addOn = html([ "<div class='sp-colorize-container sp-add-on'>", "<div class='sp-colorize'></div> ", "</div>" ].join(""));
-                addOn.style.width = boundElement.offsetHeight + "px";
-                addOn.style.borderRadius = inputStyle.borderRadius;
-                addOn.style.border = inputStyle.border;
-                boundElement.classList.add("with-add-on");
-                boundElement.before(addOn);
+        }
+        function bindFields(selector) {
+            if (selector instanceof HTMLElement) {
+                selector = [ selector ];
             }
-            colorizeElement = (_a = boundElement.parentNode) === null || _a === void 0 ? void 0 : _a.querySelector(".sp-colorize");
-            colorizeElementInitialColor = (colorizeElement === null || colorizeElement === void 0 ? void 0 : colorizeElement.style.color) || "";
-            colorizeElementInitialBackground = (colorizeElement === null || colorizeElement === void 0 ? void 0 : colorizeElement.style.backgroundColor) || "";
-            if (!allowEmpty) {
-                clearButton.style.display = "none";
-            }
-            if (flat) {
-                boundElement.after(container);
-                boundElement.style.display = "none";
+            if (Array.isArray(selector)) {
+                selector.forEach(field => {
+                    addListener(field, "click", openPicker);
+                    addListener(field, "input", updateColorPreview);
+                });
             } else {
-                let appendTo = opts.appendTo === "parent" ? boundElement.parentElement : opts.appendTo;
-                if (!appendTo) {
-                    appendTo = document.body;
+                addListener(document, "click", selector, openPicker);
+                addListener(document, "input", selector, updateColorPreview);
+            }
+        }
+        function openPicker(event) {
+            if (settings.inline) {
+                return;
+            }
+            attachVirtualInstance(event.target);
+            currentEl = event.target;
+            oldColor = currentEl.value;
+            currentFormat = getColorFormatFromStr(oldColor);
+            picker.classList.add("clr-open");
+            updatePickerPosition();
+            setColorFromStr(oldColor);
+            if (settings.focusInput || settings.selectInput) {
+                colorValue.focus({
+                    preventScroll: true
+                });
+                colorValue.setSelectionRange(currentEl.selectionStart, currentEl.selectionEnd);
+            }
+            if (settings.selectInput) {
+                colorValue.select();
+            }
+            if (keyboardNav || settings.swatchesOnly) {
+                getFocusableElements().shift().focus();
+            }
+            currentEl.dispatchEvent(new Event("open", {
+                bubbles: false
+            }));
+        }
+        function updatePickerPosition() {
+            if (!picker || !currentEl && !settings.inline) return;
+            const parent = container;
+            const scrollY = window.scrollY;
+            const pickerWidth = picker.offsetWidth;
+            const pickerHeight = picker.offsetHeight;
+            const reposition = {
+                left: false,
+                top: false
+            };
+            let parentStyle, parentMarginTop, parentBorderTop;
+            let offset = {
+                x: 0,
+                y: 0
+            };
+            if (parent) {
+                parentStyle = window.getComputedStyle(parent);
+                parentMarginTop = parseFloat(parentStyle.marginTop);
+                parentBorderTop = parseFloat(parentStyle.borderTopWidth);
+                offset = parent.getBoundingClientRect();
+                offset.y += parentBorderTop + scrollY;
+            }
+            if (!settings.inline) {
+                const coords = currentEl.getBoundingClientRect();
+                let left = coords.x;
+                let top = scrollY + coords.y + coords.height + settings.margin;
+                if (parent) {
+                    left -= offset.x;
+                    top -= offset.y;
+                    if (left + pickerWidth > parent.clientWidth) {
+                        left += coords.width - pickerWidth;
+                        reposition.left = true;
+                    }
+                    if (top + pickerHeight > parent.clientHeight - parentMarginTop) {
+                        if (pickerHeight + settings.margin <= coords.top - (offset.y - scrollY)) {
+                            top -= coords.height + pickerHeight + settings.margin * 2;
+                            reposition.top = true;
+                        }
+                    }
+                    top += parent.scrollTop;
+                } else {
+                    if (left + pickerWidth > document.documentElement.clientWidth) {
+                        left += coords.width - pickerWidth;
+                        reposition.left = true;
+                    }
+                    if (top + pickerHeight - scrollY > document.documentElement.clientHeight) {
+                        if (pickerHeight + settings.margin <= coords.top) {
+                            top = scrollY + coords.y - pickerHeight - settings.margin;
+                            reposition.top = true;
+                        }
+                    }
                 }
-                if (typeof appendTo !== "string") {
-                    appendTo.append(container);
+                picker.classList.toggle("clr-left", reposition.left);
+                picker.classList.toggle("clr-top", reposition.top);
+                picker.style.left = `${left}px`;
+                picker.style.top = `${top}px`;
+                offset.x += picker.offsetLeft;
+                offset.y += picker.offsetTop;
+            }
+            colorAreaDims = {
+                width: colorArea.offsetWidth,
+                height: colorArea.offsetHeight,
+                x: colorArea.offsetLeft + offset.x,
+                y: colorArea.offsetTop + offset.y
+            };
+        }
+        function wrapFields(selector) {
+            if (selector instanceof HTMLElement) {
+                wrapColorField(selector);
+            } else if (Array.isArray(selector)) {
+                selector.forEach(wrapColorField);
+            } else {
+                document.querySelectorAll(selector).forEach(wrapColorField);
+            }
+        }
+        function wrapColorField(field) {
+            const parentNode = field.parentNode;
+            if (!parentNode.classList.contains("clr-field")) {
+                const wrapper = document.createElement("div");
+                let classes = "clr-field";
+                if (settings.rtl || field.classList.contains("clr-rtl")) {
+                    classes += " clr-rtl";
+                }
+                wrapper.innerHTML = '<button type="button" aria-labelledby="clr-open-label"></button>';
+                parentNode.insertBefore(wrapper, field);
+                wrapper.className = classes;
+                wrapper.style.color = field.value;
+                wrapper.appendChild(field);
+            }
+        }
+        function updateColorPreview(event) {
+            const parent = event.target.parentNode;
+            if (parent.classList.contains("clr-field")) {
+                parent.style.color = event.target.value;
+            }
+        }
+        function closePicker(revert) {
+            if (currentEl && !settings.inline) {
+                const prevEl = currentEl;
+                if (revert) {
+                    currentEl = undefined$1;
+                    if (oldColor !== prevEl.value) {
+                        prevEl.value = oldColor;
+                        prevEl.dispatchEvent(new Event("input", {
+                            bubbles: true
+                        }));
+                    }
+                }
+                setTimeout(() => {
+                    if (oldColor !== prevEl.value) {
+                        prevEl.dispatchEvent(new Event("change", {
+                            bubbles: true
+                        }));
+                    }
+                });
+                picker.classList.remove("clr-open");
+                if (hasInstance) {
+                    resetVirtualInstance();
+                }
+                prevEl.dispatchEvent(new Event("close", {
+                    bubbles: false
+                }));
+                if (settings.focusInput) {
+                    prevEl.focus({
+                        preventScroll: true
+                    });
+                }
+                currentEl = undefined$1;
+            }
+        }
+        function setColorFromStr(str) {
+            const rgba = strToRGBA(str);
+            const hsva = RGBAtoHSVA(rgba);
+            updateMarkerA11yLabel(hsva.s, hsva.v);
+            updateColor(rgba, hsva);
+            hueSlider.value = hsva.h;
+            picker.style.color = `hsl(${hsva.h}, 100%, 50%)`;
+            hueMarker.style.left = `${hsva.h / 360 * 100}%`;
+            colorMarker.style.left = `${colorAreaDims.width * hsva.s / 100}px`;
+            colorMarker.style.top = `${colorAreaDims.height - colorAreaDims.height * hsva.v / 100}px`;
+            alphaSlider.value = hsva.a * 100;
+            alphaMarker.style.left = `${hsva.a * 100}%`;
+        }
+        function getColorFormatFromStr(str) {
+            const format = str.substring(0, 3).toLowerCase();
+            if (format === "rgb" || format === "hsl") {
+                return format;
+            }
+            return "hex";
+        }
+        function pickColor(color) {
+            color = color !== undefined$1 ? color : colorValue.value;
+            if (currentEl) {
+                currentEl.value = color;
+                currentEl.dispatchEvent(new Event("input", {
+                    bubbles: true
+                }));
+            }
+            if (settings.onChange) {
+                settings.onChange.call(window, color, currentEl);
+            }
+            document.dispatchEvent(new CustomEvent("coloris:pick", {
+                detail: {
+                    color: color,
+                    currentEl: currentEl
+                }
+            }));
+        }
+        function setColorAtPosition(x, y) {
+            const hsva = {
+                h: hueSlider.value * 1,
+                s: x / colorAreaDims.width * 100,
+                v: 100 - y / colorAreaDims.height * 100,
+                a: alphaSlider.value / 100
+            };
+            const rgba = HSVAtoRGBA(hsva);
+            updateMarkerA11yLabel(hsva.s, hsva.v);
+            updateColor(rgba, hsva);
+            pickColor();
+        }
+        function updateMarkerA11yLabel(saturation, value) {
+            let label = settings.a11y.marker;
+            saturation = saturation.toFixed(1) * 1;
+            value = value.toFixed(1) * 1;
+            label = label.replace("{s}", saturation);
+            label = label.replace("{v}", value);
+            colorMarker.setAttribute("aria-label", label);
+        }
+        function getPointerPosition(event) {
+            return {
+                pageX: event.changedTouches ? event.changedTouches[0].pageX : event.pageX,
+                pageY: event.changedTouches ? event.changedTouches[0].pageY : event.pageY
+            };
+        }
+        function moveMarker(event) {
+            const pointer = getPointerPosition(event);
+            let x = pointer.pageX - colorAreaDims.x;
+            let y = pointer.pageY - colorAreaDims.y;
+            if (container) {
+                y += container.scrollTop;
+            }
+            setMarkerPosition(x, y);
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        function moveMarkerOnKeydown(offsetX, offsetY) {
+            let x = colorMarker.style.left.replace("px", "") * 1 + offsetX;
+            let y = colorMarker.style.top.replace("px", "") * 1 + offsetY;
+            setMarkerPosition(x, y);
+        }
+        function setMarkerPosition(x, y) {
+            x = x < 0 ? 0 : x > colorAreaDims.width ? colorAreaDims.width : x;
+            y = y < 0 ? 0 : y > colorAreaDims.height ? colorAreaDims.height : y;
+            colorMarker.style.left = `${x}px`;
+            colorMarker.style.top = `${y}px`;
+            setColorAtPosition(x, y);
+            colorMarker.focus();
+        }
+        function updateColor(rgba, hsva) {
+            if (rgba === void 0) {
+                rgba = {};
+            }
+            if (hsva === void 0) {
+                hsva = {};
+            }
+            let format = settings.format;
+            for (const key in rgba) {
+                currentColor[key] = rgba[key];
+            }
+            for (const key in hsva) {
+                currentColor[key] = hsva[key];
+            }
+            const hex = RGBAToHex(currentColor);
+            const opaqueHex = hex.substring(0, 7);
+            colorMarker.style.color = opaqueHex;
+            alphaMarker.parentNode.style.color = opaqueHex;
+            alphaMarker.style.color = hex;
+            colorPreview.style.color = hex;
+            colorArea.style.display = "none";
+            colorArea.offsetHeight;
+            colorArea.style.display = "";
+            alphaMarker.nextElementSibling.style.display = "none";
+            alphaMarker.nextElementSibling.offsetHeight;
+            alphaMarker.nextElementSibling.style.display = "";
+            if (format === "mixed") {
+                format = currentColor.a === 1 ? "hex" : "rgb";
+            } else if (format === "auto") {
+                format = currentFormat;
+            }
+            switch (format) {
+              case "hex":
+                colorValue.value = hex;
+                break;
+
+              case "rgb":
+                colorValue.value = RGBAToStr(currentColor);
+                break;
+
+              case "hsl":
+                colorValue.value = HSLAToStr(HSVAtoHSLA(currentColor));
+                break;
+            }
+            document.querySelector(`.clr-format [value="${format}"]`).checked = true;
+        }
+        function setHue() {
+            const hue = hueSlider.value * 1;
+            const x = colorMarker.style.left.replace("px", "") * 1;
+            const y = colorMarker.style.top.replace("px", "") * 1;
+            picker.style.color = `hsl(${hue}, 100%, 50%)`;
+            hueMarker.style.left = `${hue / 360 * 100}%`;
+            setColorAtPosition(x, y);
+        }
+        function setAlpha() {
+            const alpha = alphaSlider.value / 100;
+            alphaMarker.style.left = `${alpha * 100}%`;
+            updateColor({
+                a: alpha
+            });
+            pickColor();
+        }
+        function HSVAtoRGBA(hsva) {
+            const saturation = hsva.s / 100;
+            const value = hsva.v / 100;
+            let chroma = saturation * value;
+            let hueBy60 = hsva.h / 60;
+            let x = chroma * (1 - Math.abs(hueBy60 % 2 - 1));
+            let m = value - chroma;
+            chroma = chroma + m;
+            x = x + m;
+            const index = Math.floor(hueBy60) % 6;
+            const red = [ chroma, x, m, m, x, chroma ][index];
+            const green = [ x, chroma, chroma, x, m, m ][index];
+            const blue = [ m, m, x, chroma, chroma, x ][index];
+            return {
+                r: Math.round(red * 255),
+                g: Math.round(green * 255),
+                b: Math.round(blue * 255),
+                a: hsva.a
+            };
+        }
+        function HSVAtoHSLA(hsva) {
+            const value = hsva.v / 100;
+            const lightness = value * (1 - hsva.s / 100 / 2);
+            let saturation;
+            if (lightness > 0 && lightness < 1) {
+                saturation = Math.round((value - lightness) / Math.min(lightness, 1 - lightness) * 100);
+            }
+            return {
+                h: hsva.h,
+                s: saturation || 0,
+                l: Math.round(lightness * 100),
+                a: hsva.a
+            };
+        }
+        function RGBAtoHSVA(rgba) {
+            const red = rgba.r / 255;
+            const green = rgba.g / 255;
+            const blue = rgba.b / 255;
+            const xmax = Math.max(red, green, blue);
+            const xmin = Math.min(red, green, blue);
+            const chroma = xmax - xmin;
+            const value = xmax;
+            let hue = 0;
+            let saturation = 0;
+            if (chroma) {
+                if (xmax === red) {
+                    hue = (green - blue) / chroma;
+                }
+                if (xmax === green) {
+                    hue = 2 + (blue - red) / chroma;
+                }
+                if (xmax === blue) {
+                    hue = 4 + (red - green) / chroma;
+                }
+                if (xmax) {
+                    saturation = chroma / xmax;
                 }
             }
-            updateSelectionPaletteFromStorage();
-            offsetElement === null || offsetElement === void 0 ? void 0 : offsetElement.addEventListener("click", offsetElementStart);
-            offsetElement === null || offsetElement === void 0 ? void 0 : offsetElement.addEventListener("touchstart", offsetElementStart);
-            if (boundElement.matches(":disabled") || opts.disabled) {
-                disable();
+            hue = Math.floor(hue * 60);
+            return {
+                h: hue < 0 ? hue + 360 : hue,
+                s: Math.round(saturation * 100),
+                v: Math.round(value * 100),
+                a: rgba.a
+            };
+        }
+        function strToRGBA(str) {
+            const regex = /^((rgba)|rgb)[\D]+([\d.]+)[\D]+([\d.]+)[\D]+([\d.]+)[\D]*?([\d.]+|$)/i;
+            let match, rgba;
+            ctx.fillStyle = "#000";
+            ctx.fillStyle = str;
+            match = regex.exec(ctx.fillStyle);
+            if (match) {
+                rgba = {
+                    r: match[3] * 1,
+                    g: match[4] * 1,
+                    b: match[5] * 1,
+                    a: match[6] * 1
+                };
+            } else {
+                match = ctx.fillStyle.replace("#", "").match(/.{2}/g).map(h => parseInt(h, 16));
+                rgba = {
+                    r: match[0],
+                    g: match[1],
+                    b: match[2],
+                    a: 1
+                };
             }
-            container.addEventListener("click", e => e.stopPropagation());
-            [ textInput, boundElement ].forEach(function(input) {
-                if (!("value" in input)) {
+            return rgba;
+        }
+        function RGBAToHex(rgba) {
+            let R = rgba.r.toString(16);
+            let G = rgba.g.toString(16);
+            let B = rgba.b.toString(16);
+            let A = "";
+            if (rgba.r < 16) {
+                R = "0" + R;
+            }
+            if (rgba.g < 16) {
+                G = "0" + G;
+            }
+            if (rgba.b < 16) {
+                B = "0" + B;
+            }
+            if (settings.alpha && (rgba.a < 1 || settings.forceAlpha)) {
+                const alpha = rgba.a * 255 | 0;
+                A = alpha.toString(16);
+                if (alpha < 16) {
+                    A = "0" + A;
+                }
+            }
+            return "#" + R + G + B + A;
+        }
+        function RGBAToStr(rgba) {
+            if (!settings.alpha || rgba.a === 1 && !settings.forceAlpha) {
+                return `rgb(${rgba.r}, ${rgba.g}, ${rgba.b})`;
+            } else {
+                return `rgba(${rgba.r}, ${rgba.g}, ${rgba.b}, ${rgba.a})`;
+            }
+        }
+        function HSLAToStr(hsla) {
+            if (!settings.alpha || hsla.a === 1 && !settings.forceAlpha) {
+                return `hsl(${hsla.h}, ${hsla.s}%, ${hsla.l}%)`;
+            } else {
+                return `hsla(${hsla.h}, ${hsla.s}%, ${hsla.l}%, ${hsla.a})`;
+            }
+        }
+        function init() {
+            if (document.getElementById("clr-picker")) return;
+            container = undefined$1;
+            picker = document.createElement("div");
+            picker.setAttribute("id", "clr-picker");
+            picker.className = "clr-picker";
+            picker.innerHTML = `<input id="clr-color-value" name="clr-color-value" class="clr-color" type="text" value="" spellcheck="false" aria-label="${settings.a11y.input}">` + `<div id="clr-color-area" class="clr-gradient" role="application" aria-label="${settings.a11y.instruction}">` + '<div id="clr-color-marker" class="clr-marker" tabindex="0"></div>' + "</div>" + '<div class="clr-hue">' + `<input id="clr-hue-slider" name="clr-hue-slider" type="range" min="0" max="360" step="1" aria-label="${settings.a11y.hueSlider}">` + '<div id="clr-hue-marker"></div>' + "</div>" + '<div class="clr-alpha">' + `<input id="clr-alpha-slider" name="clr-alpha-slider" type="range" min="0" max="100" step="1" aria-label="${settings.a11y.alphaSlider}">` + '<div id="clr-alpha-marker"></div>' + "<span></span>" + "</div>" + '<div id="clr-format" class="clr-format">' + '<fieldset class="clr-segmented">' + `<legend>${settings.a11y.format}</legend>` + '<input id="clr-f1" type="radio" name="clr-format" value="hex">' + '<label for="clr-f1">Hex</label>' + '<input id="clr-f2" type="radio" name="clr-format" value="rgb">' + '<label for="clr-f2">RGB</label>' + '<input id="clr-f3" type="radio" name="clr-format" value="hsl">' + '<label for="clr-f3">HSL</label>' + "<span></span>" + "</fieldset>" + "</div>" + '<div id="clr-swatches" class="clr-swatches"></div>' + `<button type="button" id="clr-clear" class="clr-clear" aria-label="${settings.a11y.clear}">${settings.clearLabel}</button>` + '<div id="clr-color-preview" class="clr-preview">' + `<button type="button" id="clr-close" class="clr-close" aria-label="${settings.a11y.close}">${settings.closeLabel}</button>` + "</div>" + `<span id="clr-open-label" hidden>${settings.a11y.open}</span>` + `<span id="clr-swatch-label" hidden>${settings.a11y.swatch}</span>`;
+            document.body.appendChild(picker);
+            colorArea = getEl("clr-color-area");
+            colorMarker = getEl("clr-color-marker");
+            clearButton = getEl("clr-clear");
+            closeButton = getEl("clr-close");
+            colorPreview = getEl("clr-color-preview");
+            colorValue = getEl("clr-color-value");
+            hueSlider = getEl("clr-hue-slider");
+            hueMarker = getEl("clr-hue-marker");
+            alphaSlider = getEl("clr-alpha-slider");
+            alphaMarker = getEl("clr-alpha-marker");
+            bindFields(settings.el);
+            wrapFields(settings.el);
+            addListener(picker, "mousedown", event => {
+                picker.classList.remove("clr-keyboard-nav");
+                event.stopPropagation();
+            });
+            addListener(colorArea, "mousedown", event => {
+                addListener(document, "mousemove", moveMarker);
+            });
+            addListener(colorArea, "contextmenu", event => {
+                event.preventDefault();
+            });
+            addListener(colorArea, "touchstart", event => {
+                document.addEventListener("touchmove", moveMarker, {
+                    passive: false
+                });
+            });
+            addListener(colorMarker, "mousedown", event => {
+                addListener(document, "mousemove", moveMarker);
+            });
+            addListener(colorMarker, "touchstart", event => {
+                document.addEventListener("touchmove", moveMarker, {
+                    passive: false
+                });
+            });
+            addListener(colorValue, "change", event => {
+                const value = colorValue.value;
+                if (currentEl || settings.inline) {
+                    const color = value === "" ? value : setColorFromStr(value);
+                    pickColor(color);
+                }
+            });
+            addListener(clearButton, "click", event => {
+                pickColor("");
+                closePicker();
+            });
+            addListener(closeButton, "click", event => {
+                pickColor();
+                closePicker();
+            });
+            addListener(getEl("clr-format"), "click", ".clr-format input", event => {
+                currentFormat = event.target.value;
+                updateColor();
+                pickColor();
+            });
+            addListener(picker, "click", ".clr-swatches button", event => {
+                setColorFromStr(event.target.textContent);
+                pickColor();
+                if (settings.swatchesOnly) {
+                    closePicker();
+                }
+            });
+            addListener(document, "mouseup", event => {
+                document.removeEventListener("mousemove", moveMarker);
+            });
+            addListener(document, "touchend", event => {
+                document.removeEventListener("touchmove", moveMarker);
+            });
+            addListener(document, "mousedown", event => {
+                keyboardNav = false;
+                picker.classList.remove("clr-keyboard-nav");
+                closePicker();
+            });
+            addListener(document, "keydown", event => {
+                const key = event.key;
+                const target = event.target;
+                const shiftKey = event.shiftKey;
+                const navKeys = [ "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight" ];
+                if (key === "Escape") {
+                    closePicker(true);
                     return;
+                } else if (key === "Enter" && target.tagName !== "BUTTON") {
+                    closePicker();
+                    return;
+                } else if (navKeys.includes(key)) {
+                    keyboardNav = true;
+                    picker.classList.add("clr-keyboard-nav");
                 }
-                input.addEventListener("change", () => {
-                    setFromTextInput(input.value);
-                });
-                input.addEventListener("paste", () => {
-                    setTimeout(() => {
-                        setFromTextInput(input.value);
-                    }, 1);
-                });
-                input.addEventListener("keydown", e => {
-                    if (e.keyCode === 13) {
-                        setFromTextInput(input.value);
-                        if (input === boundElement) {
-                            hide();
-                        }
-                    }
-                });
-            });
-            cancelButton.textContent = opts.cancelText;
-            cancelButton.addEventListener("click", function(e) {
-                e.stopPropagation();
-                e.preventDefault();
-                revert();
-                hide();
-            });
-            clearButton.setAttribute("title", opts.clearText);
-            clearButton.addEventListener("click", function(e) {
-                e.stopPropagation();
-                e.preventDefault();
-                isEmpty = true;
-                move();
-                if (flat) {
-                    updateOriginalInput(true);
-                }
-            });
-            chooseButton.textContent = opts.chooseText;
-            chooseButton.addEventListener("click", e => {
-                e.stopPropagation();
-                e.preventDefault();
-                if (isValid()) {
-                    updateOriginalInput(true);
-                    hide();
-                }
-            });
-            toggleButton.textContent = opts.showPaletteOnly ? opts.togglePaletteMoreText : opts.togglePaletteLessText;
-            toggleButton.addEventListener("click", e => {
-                e.stopPropagation();
-                e.preventDefault();
-                opts.showPaletteOnly = !opts.showPaletteOnly;
-                if (!opts.showPaletteOnly && !flat) {
-                    container.style.left = "-=" + (outerWidthWithMargin(pickerContainer) + 5);
-                }
-                applyOptions();
-            });
-            draggable(alphaSlider, function(dragX, dragY, e) {
-                currentAlpha = dragX / alphaWidth;
-                isEmpty = false;
-                if (e.shiftKey) {
-                    currentAlpha = Math.round(currentAlpha * 10) / 10;
-                }
-                move();
-            }, dragStart, dragStop);
-            draggable(slider, function(dragX, dragY) {
-                currentHue = dragY / slideHeight;
-                isEmpty = false;
-                if (!opts.showAlpha) {
-                    currentAlpha = 1;
-                }
-                move();
-            }, dragStart, dragStop);
-            draggable(dragger, function(dragX, dragY, e) {
-                if (!e.shiftKey) {
-                    shiftMovementDirection = null;
-                } else if (!shiftMovementDirection) {
-                    const oldDragX = currentSaturation * dragWidth;
-                    const oldDragY = dragHeight - currentValue * dragHeight;
-                    const furtherFromX = Math.abs(dragX - oldDragX) > Math.abs(dragY - oldDragY);
-                    shiftMovementDirection = furtherFromX ? "x" : "y";
-                }
-                const setSaturation = !shiftMovementDirection || shiftMovementDirection === "x";
-                const setValue = !shiftMovementDirection || shiftMovementDirection === "y";
-                if (setSaturation) {
-                    currentSaturation = dragX / dragWidth;
-                }
-                if (setValue) {
-                    currentValue = (dragHeight - dragY) / dragHeight;
-                }
-                isEmpty = false;
-                if (!opts.showAlpha) {
-                    currentAlpha = 1;
-                }
-                move();
-            }, dragStart, dragStop);
-            if (!!initialColor) {
-                set(initialColor);
-                updateUI();
-                currentPreferredFormat = tinycolor(initialColor).getFormat() || opts.preferredFormat;
-                addColorToSelectionPalette(initialColor);
-            } else if (initialColor === "") {
-                set(initialColor);
-                updateUI();
-            } else {
-                updateUI();
-            }
-            if (flat) {
-                show();
-            }
-            function paletteElementClick(e) {
-                var _a, _b;
-                if (e.data && e.data.ignore) {
-                    const el = e.target.closest(".sp-thumb-el");
-                    set(((_a = el === null || el === void 0 ? void 0 : el.dataset) === null || _a === void 0 ? void 0 : _a.color) || "");
-                    move();
-                } else {
-                    const el = e.target.closest(".sp-thumb-el");
-                    set(((_b = el === null || el === void 0 ? void 0 : el.dataset) === null || _b === void 0 ? void 0 : _b.color) || "");
-                    move();
-                    if (opts.hideAfterPaletteSelect) {
-                        updateOriginalInput(true);
-                        hide();
-                    } else {
-                        updateOriginalInput();
+                if (key === "Tab" && target.matches(".clr-picker *")) {
+                    const focusables = getFocusableElements();
+                    const firstFocusable = focusables.shift();
+                    const lastFocusable = focusables.pop();
+                    if (shiftKey && target === firstFocusable) {
+                        lastFocusable.focus();
+                        event.preventDefault();
+                    } else if (!shiftKey && target === lastFocusable) {
+                        firstFocusable.focus();
+                        event.preventDefault();
                     }
                 }
-                return false;
-            }
-            const paletteEvents = [ "click", "touchstart" ];
-            for (const paletteEvent of paletteEvents) {
-                eventDelegate(paletteContainer, paletteEvent, ".sp-thumb-el", paletteElementClick);
-                eventDelegate(initialColorContainer, paletteEvent, ".sp-thumb-el:nth-child(1)", paletteElementClick, {
-                    ignore: true
-                });
-            }
-        }
-        function updateSelectionPaletteFromStorage() {
-            if (localStorageKey) {
-                try {
-                    const localStorage = window.localStorage;
-                    const oldPalette = localStorage[localStorageKey].split(",#");
-                    if (oldPalette.length > 1) {
-                        delete localStorage[localStorageKey];
-                        for (const c of oldPalette) {
-                            addColorToSelectionPalette(c);
-                        }
-                    }
-                } catch (e) {}
-                try {
-                    selectionPalette = window.localStorage[localStorageKey].split(";");
-                } catch (e) {}
-            }
-        }
-        function addColorToSelectionPalette(color) {
-            if (showSelectionPalette) {
-                const rgb = tinycolor(color).toRgbString();
-                if (!paletteLookup[rgb] && !selectionPalette.includes(rgb)) {
-                    selectionPalette.push(rgb);
-                    while (selectionPalette.length > maxSelectionSize) {
-                        selectionPalette.shift();
-                    }
-                }
-                if (localStorageKey) {
-                    try {
-                        window.localStorage[localStorageKey] = selectionPalette.join(";");
-                    } catch (e) {}
-                }
-            }
-        }
-        function getUniqueSelectionPalette() {
-            var unique = [];
-            if (opts.showPalette) {
-                for (var i = 0; i < selectionPalette.length; i++) {
-                    var rgb = tinycolor(selectionPalette[i]).toRgbString();
-                    if (!paletteLookup[rgb]) {
-                        unique.push(selectionPalette[i]);
-                    }
-                }
-            }
-            return unique.reverse().slice(0, opts.maxSelectionSize);
-        }
-        function drawPalette() {
-            const currentColor = get();
-            const html = paletteArray.map((palette, i) => paletteTemplate(palette, currentColor, "sp-palette-row sp-palette-row-" + i, opts));
-            updateSelectionPaletteFromStorage();
-            if (selectionPalette) {
-                html.push(paletteTemplate(getUniqueSelectionPalette(), currentColor, "sp-palette-row sp-palette-row-selection", opts));
-            }
-            paletteContainer.innerHTML = html.join("");
-        }
-        function drawInitial() {
-            if (opts.showInitial) {
-                const initial = colorOnShow;
-                const current = get();
-                initialColorContainer.innerHTML = paletteTemplate([ initial, current ], current, "sp-palette-row-initial", opts);
-            }
-        }
-        function dragStart() {
-            if (dragHeight <= 0 || dragWidth <= 0 || slideHeight <= 0) {
-                reflow();
-            }
-            isDragging = true;
-            addClass(container, draggingClass);
-            shiftMovementDirection = null;
-            emit(boundElement, "dragstart", {
-                color: get()
             });
-        }
-        function dragStop() {
-            isDragging = false;
-            removeClass(container, draggingClass);
-            emit(boundElement, "dragstop", {
-                color: get()
+            addListener(document, "click", ".clr-field button", event => {
+                if (hasInstance) {
+                    resetVirtualInstance();
+                }
+                event.target.nextElementSibling.dispatchEvent(new Event("click", {
+                    bubbles: true
+                }));
             });
-        }
-        function setFromTextInput(value) {
-            if (abortNextInputChange) {
-                abortNextInputChange = false;
-                return;
-            }
-            if ((value === null || value === "") && allowEmpty) {
-                set("");
-                move();
-                updateOriginalInput();
-            } else {
-                const tiny = tinycolor(value);
-                if (tiny.isValid()) {
-                    set(tiny);
-                    move();
-                    updateOriginalInput();
-                } else {
-                    textInput.classList.add("sp-validation-error");
+            addListener(colorMarker, "keydown", event => {
+                const movements = {
+                    ArrowUp: [ 0, -1 ],
+                    ArrowDown: [ 0, 1 ],
+                    ArrowLeft: [ -1, 0 ],
+                    ArrowRight: [ 1, 0 ]
+                };
+                if (Object.keys(movements).includes(event.key)) {
+                    moveMarkerOnKeydown(...movements[event.key]);
+                    event.preventDefault();
                 }
-            }
-        }
-        function toggle() {
-            if (visible) {
-                hide();
-            } else {
-                show();
-            }
-        }
-        function show() {
-            if (visible) {
-                reflow();
-                return;
-            }
-            const event = emit(boundElement, "beforeShow", {
-                color: get()
             });
-            if (callbacks.beforeShow(event) === false || event.defaultPrevented) {
-                return;
-            }
-            hideAll();
-            visible = true;
-            doc.addEventListener("keydown", onkeydown);
-            doc.addEventListener("click", clickout);
-            window.addEventListener("resize", resize);
-            replacer === null || replacer === void 0 ? void 0 : replacer.classList.add("sp-active");
-            container.classList.remove("sp-hidden");
-            reflow();
-            updateUI();
-            colorOnShow = get();
-            drawInitial();
-            const e = emit(boundElement, "show", {
-                color: colorOnShow
-            });
-            callbacks.show(e);
+            addListener(colorArea, "click", moveMarker);
+            addListener(hueSlider, "input", setHue);
+            addListener(alphaSlider, "input", setAlpha);
         }
-        function onkeydown(e) {
-            if (e.keyCode === 27) {
-                hide();
-            }
+        function getFocusableElements() {
+            const controls = Array.from(picker.querySelectorAll("input, button"));
+            const focusables = controls.filter(node => !!node.offsetWidth);
+            return focusables;
         }
-        function clickout(e) {
-            if (e.button == 2) {
-                return;
-            }
-            if (isDragging) {
-                return;
-            }
-            if (clickoutFiresChange) {
-                updateOriginalInput(true);
-            } else {
-                revert();
-            }
-            hide();
+        function getEl(id) {
+            return document.getElementById(id);
         }
-        function hide() {
-            if (!visible || flat) {
-                return;
-            }
-            visible = false;
-            doc.removeEventListener("keydown", onkeydown);
-            doc.removeEventListener("click", clickout);
-            window.removeEventListener("resize", resize);
-            replacer === null || replacer === void 0 ? void 0 : replacer.classList.remove("sp-active");
-            container.classList.add("sp-hidden");
-            const event = emit(boundElement, "hide", {
-                color: get()
-            });
-            callbacks.hide(event);
-        }
-        function revert() {
-            set(colorOnShow, true);
-            updateOriginalInput(true);
-        }
-        function set(color, ignoreFormatChange = false) {
-            if (tinycolor.equals(color, get())) {
-                updateUI();
-                return;
-            }
-            var newColor, newHsv;
-            if ((!color || color === undefined) && allowEmpty) {
-                isEmpty = true;
-            } else {
-                isEmpty = false;
-                newColor = tinycolor(color);
-                newHsv = newColor.toHsv();
-                currentHue = newHsv.h % 360 / 360;
-                currentSaturation = newHsv.s;
-                currentValue = newHsv.v;
-                currentAlpha = newHsv.a;
-            }
-            updateUI();
-            if (newColor && newColor.isValid() && !ignoreFormatChange) {
-                currentPreferredFormat = opts.preferredFormat || newColor.getFormat();
-            }
-        }
-        function get(opts = {}) {
-            if (allowEmpty && isEmpty) {
-                return "";
-            }
-            return tinycolor.fromRatio({
-                h: currentHue,
-                s: currentSaturation,
-                v: currentValue,
-                a: Math.round(currentAlpha * 1e3) / 1e3
-            }, {
-                format: opts.format || currentPreferredFormat
-            });
-        }
-        function isValid() {
-            return !textInput.classList.contains("sp-validation-error");
-        }
-        function move() {
-            updateUI();
-            const event = emit(boundElement, "move", {
-                color: get()
-            });
-            callbacks.move(event);
-        }
-        function updateUI() {
-            textInput.classList.remove("sp-validation-error");
-            updateHelperLocations();
-            const flatColor = tinycolor.fromRatio({
-                h: currentHue,
-                s: 1,
-                v: 1
-            });
-            dragger.style.backgroundColor = flatColor.toHexString();
-            let format = currentPreferredFormat;
-            if (currentAlpha < 1 && !(currentAlpha === 0 && format === "name")) {
-                if (format === "hex" || format === "hex3" || format === "hex6" || format === "name") {
-                    format = "rgb";
-                }
-            }
-            let realColor = get({
-                format: format
-            }), displayColor = "";
-            if (previewElement) {
-                previewElement.classList.remove("sp-clear-display");
-                previewElement.style.backgroundColor = "transparent";
-            }
-            if (realColor === "") {
-                previewElement === null || previewElement === void 0 ? void 0 : previewElement.classList.add("sp-clear-display");
-            } else {
-                const realHex = realColor.toHexString();
-                const realRgb = realColor.toRgbString();
-                if (previewElement) {
-                    if (realColor.getAlpha() === 1) {
-                        previewElement.style.backgroundColor = realRgb;
-                    } else {
-                        previewElement.style.backgroundColor = "transparent";
-                        previewElement.style.filter = realColor.toFilter();
-                    }
-                }
-                if (opts.showAlpha) {
-                    const rgb = realColor.toRgb();
-                    rgb.a = 0;
-                    const realAlpha = tinycolor(rgb).toRgbString();
-                    alphaSliderInner.style.background = `linear-gradient(to right, ${realAlpha}, ${realHex})`;
-                }
-                displayColor = realColor.toString(format);
-            }
-            if (opts.showInput) {
-                textInput.value = displayColor;
-            }
-            boundElement.value = displayColor;
-            if (opts.type == "text" || opts.type == "component") {
-                const color = realColor;
-                if (color && colorizeElement) {
-                    const textColor = color.isLight() || color.getAlpha() < .4 ? "black" : "white";
-                    colorizeElement.style.backgroundColor = color.toRgbString();
-                    colorizeElement.style.color = textColor;
-                } else if (colorizeElement) {
-                    colorizeElement.style.backgroundColor = colorizeElementInitialBackground;
-                    colorizeElement.style.color = colorizeElementInitialColor;
-                }
-            }
-            if (opts.showPalette) {
-                drawPalette();
-            }
-            drawInitial();
-        }
-        function updateHelperLocations() {
-            if (allowEmpty && isEmpty) {
-                alphaSlideHelper.style.display = "none";
-                slideHelper.style.display = "none";
-                dragHelper.style.display = "none";
-            } else {
-                alphaSlideHelper.style.display = "block";
-                slideHelper.style.display = "block";
-                dragHelper.style.display = "block";
-                let dragX = currentSaturation * dragWidth;
-                let dragY = dragHeight - currentValue * dragHeight;
-                dragX = Math.max(-dragHelperHeight, Math.min(dragWidth - dragHelperHeight, dragX - dragHelperHeight));
-                dragY = Math.max(-dragHelperHeight, Math.min(dragHeight - dragHelperHeight, dragY - dragHelperHeight));
-                dragHelper.style.top = dragY + "px";
-                dragHelper.style.left = dragX + "px";
-                const alphaX = currentAlpha * alphaWidth;
-                alphaSlideHelper.style.left = alphaX - alphaSlideHelperWidth / 2 + "px";
-                const slideY = currentHue * slideHeight;
-                slideHelper.style.top = slideY - slideHelperHeight + "px";
-            }
-        }
-        function updateOriginalInput(fireCallback = false) {
-            let color = get(), hasChanged = !tinycolor.equals(color, colorOnShow);
-            if (color) {
-                color.toString(currentPreferredFormat);
-                addColorToSelectionPalette(color);
-            }
-            if (fireCallback && hasChanged) {
-                abortNextInputChange = true;
-                const event = emit(boundElement, "change", {
-                    color: color
-                });
-                callbacks.change(event);
-            }
-        }
-        function reflow() {
-            if (!visible) {
-                return;
-            }
-            dragWidth = dragger.getBoundingClientRect().width;
-            dragHeight = dragger.getBoundingClientRect().height;
-            dragHelperHeight = dragHelper.getBoundingClientRect().height;
-            slider.getBoundingClientRect().width;
-            slideHeight = slider.getBoundingClientRect().height;
-            slideHelperHeight = slideHelper.getBoundingClientRect().height;
-            alphaWidth = alphaSlider.getBoundingClientRect().width;
-            alphaSlideHelperWidth = alphaSlideHelper.getBoundingClientRect().width;
-            if (!flat) {
-                container.style.position = "absolute";
-                if (opts.offset) {
-                    setElementOffset(container, opts.offset);
-                } else {
-                    setElementOffset(container, getOffset(container, offsetElement));
-                }
-            }
-            updateHelperLocations();
-            if (opts.showPalette) {
-                drawPalette();
-            }
-            emit(boundElement, "reflow");
-        }
-        function destroy() {
-            boundElement.style.display = "";
-            boundElement.classList.remove("spectrum", "with-add-on", "sp-colorize");
-            offsetElement.removeEventListener("click", offsetElementStart);
-            offsetElement.removeEventListener("touchstart", offsetElementStart);
-            container.remove();
-            replacer === null || replacer === void 0 ? void 0 : replacer.remove();
-            if (colorizeElement) {
-                colorizeElement.style.backgroundColor = colorizeElementInitialBackground;
-                colorizeElement.style.color = colorizeElementInitialColor;
-            }
-            const originalInputContainer = boundElement.closest(".sp-original-input-container");
-            if (originalInputContainer) {
-                originalInputContainer.after(boundElement);
-                originalInputContainer.remove();
-            }
-            spectrums[spect.id] = null;
-        }
-        function option(optionName = undefined, optionValue = undefined) {
-            if (optionName === undefined) {
-                return Object.assign({}, opts);
-            }
-            if (optionValue === undefined) {
-                return opts[optionName];
-            }
-            opts[optionName] = optionValue;
-            if (optionName === "preferredFormat") {
-                currentPreferredFormat = opts.preferredFormat;
-            }
-            applyOptions();
-        }
-        function enable() {
-            disabled = false;
-            boundElement.disabled = false;
-            offsetElement.classList.remove("sp-disabled");
-        }
-        function disable() {
-            hide();
-            disabled = true;
-            boundElement.disabled = true;
-            offsetElement.classList.add("sp-disabled");
-        }
-        function setOffset(coord) {
-            opts.offset = coord;
-            reflow();
-        }
-        initialize();
-        let spect = {
-            id: 0,
-            show: show,
-            hide: hide,
-            toggle: toggle,
-            reflow: reflow,
-            option: option,
-            enable: enable,
-            disable: disable,
-            offset: setOffset,
-            set: function(c) {
-                set(c);
-                updateOriginalInput();
-            },
-            get: get,
-            destroy: destroy,
-            container: container
-        };
-        spect.id = spectrums.push(spect) - 1;
-        return spect;
-    }
-    function getOffset(picker, input) {
-        const extraY = 0;
-        const dpWidth = picker.offsetWidth;
-        const dpHeight = picker.offsetHeight;
-        const inputHeight = input.offsetHeight;
-        const doc = picker.ownerDocument;
-        const docElem = doc.documentElement;
-        const viewWidth = docElem.clientWidth + window.pageXOffset;
-        const viewHeight = docElem.clientHeight + window.pageYOffset;
-        const offset = getElementOffset(input);
-        let offsetLeft = offset.left;
-        let offsetTop = offset.top;
-        offsetTop += inputHeight;
-        offsetLeft -= Math.min(offsetLeft, offsetLeft + dpWidth > viewWidth && viewWidth > dpWidth ? Math.abs(offsetLeft + dpWidth - viewWidth) : 0);
-        offsetTop -= Math.min(offsetTop, offsetTop + dpHeight > viewHeight && viewHeight > dpHeight ? Math.abs(dpHeight + inputHeight - extraY) : extraY);
-        return {
-            top: offsetTop,
-            left: offsetLeft
-        };
-    }
-    function noop() {}
-    function bind(func, obj) {
-        const slice = Array.prototype.slice;
-        const args = slice.call(arguments, 2);
-        return function() {
-            return func.apply(obj, args.concat(slice.call(arguments)));
-        };
-    }
-    function draggable(element, onmove, onstart, onstop) {
-        onmove = onmove || noop;
-        onstart = onstart || noop;
-        onstop = onstop || noop;
-        const doc = document;
-        let dragging = false;
-        let offset = {};
-        let maxHeight = 0;
-        let maxWidth = 0;
-        const hasTouch = "ontouchstart" in window;
-        const duringDragEvents = {};
-        duringDragEvents["selectstart"] = prevent;
-        duringDragEvents["dragstart"] = prevent;
-        duringDragEvents["touchmove"] = move;
-        duringDragEvents["mousemove"] = move;
-        duringDragEvents["touchend"] = stop;
-        duringDragEvents["mouseup"] = stop;
-        function prevent(e) {
-            if (e.stopPropagation) {
-                e.stopPropagation();
-            }
-            if (e.preventDefault) {
-                e.preventDefault();
-            }
-            e.returnValue = false;
-        }
-        function move(e) {
-            if (dragging) {
-                const t0 = "touches" in e && e.touches[0];
-                const pageX = t0 && t0.pageX || e.pageX;
-                const pageY = t0 && t0.pageY || e.pageY;
-                const dragX = Math.max(0, Math.min(pageX - offset.left, maxWidth));
-                const dragY = Math.max(0, Math.min(pageY - offset.top, maxHeight));
-                if (hasTouch) {
-                    prevent(e);
-                }
-                onmove.apply(element, [ dragX, dragY, e ]);
-            }
-        }
-        function start(e) {
-            const rightclick = e.which ? e.which == 3 : e.button === 2;
-            if (!rightclick && !dragging) {
-                if (onstart.apply(element, arguments) !== false) {
-                    dragging = true;
-                    maxHeight = element.getBoundingClientRect().height;
-                    maxWidth = element.getBoundingClientRect().width;
-                    offset = getElementOffset(element);
-                    for (const eventName in duringDragEvents) {
-                        doc.addEventListener(eventName, duringDragEvents[eventName]);
-                    }
-                    doc.body.classList.add("sp-dragging");
-                    move(e);
-                    prevent(e);
-                }
-            }
-        }
-        function stop() {
-            if (dragging) {
-                for (const eventName in duringDragEvents) {
-                    doc.removeEventListener(eventName, duringDragEvents[eventName]);
-                }
-                doc.body.classList.remove("sp-dragging");
-                setTimeout(function() {
-                    onstop.apply(element, arguments);
-                }, 0);
-            }
-            dragging = false;
-        }
-        element.addEventListener("touchstart", start);
-        element.addEventListener("mousedown", start);
-    }
-    let Spectrum$1 = class Spectrum {
-        static create(selector, options = {}) {
-            const ele = this.wrap(selector);
-            if (!ele) {
-                let msg = "Unable to find element";
-                if (typeof selector === "string") {
-                    msg += " - Selector: " + selector;
-                }
-                throw Error(msg);
-            }
-            return new this(ele, options);
-        }
-        static createIfExists(selector, options = {}) {
-            const ele = this.wrap(selector);
-            if (!ele) {
-                return null;
-            }
-            return new this(ele, options);
-        }
-        static getInstance(selector, options = {}) {
-            const ele = this.wrap(selector);
-            return ele.__spectrum = ele.__spectrum || this.createIfExists(ele, options);
-        }
-        static hasInstance(selector) {
-            const ele = this.wrap(selector);
-            return ele.__spectrum !== undefined;
-        }
-        static createMultiple(selector, options = {}) {
-            const instances = [];
-            this.wrapList(selector).forEach(ele => {
-                instances.push(this.create(ele, options));
-            });
-            return instances;
-        }
-        static getInstanceMultiple(selector, options = {}) {
-            const instances = [];
-            this.wrapList(selector).forEach(ele => {
-                instances.push(this.getInstance(ele, options));
-            });
-            return instances;
-        }
-        static wrap(selector) {
+        function addListener(context, type, selector, fn) {
+            const matches = Element.prototype.matches || Element.prototype.msMatchesSelector;
             if (typeof selector === "string") {
-                return document.querySelector(selector);
-            } else if (selector.jquery) {
-                return selector[0];
+                context.addEventListener(type, event => {
+                    if (matches.call(event.target, selector)) {
+                        fn.call(event.target, event);
+                    }
+                });
             } else {
-                return selector;
+                fn = selector;
+                context.addEventListener(type, fn);
             }
         }
-        static wrapList(selector) {
-            if (typeof selector === "string") {
-                return Array.from(document.querySelectorAll(selector));
-            } else if (selector.jquery) {
-                return selector.toArray();
+        function DOMReady(fn, args) {
+            args = args !== undefined$1 ? args : [];
+            if (document.readyState !== "loading") {
+                fn(...args);
             } else {
-                return Array.from(selector);
+                document.addEventListener("DOMContentLoaded", () => {
+                    fn(...args);
+                });
             }
         }
-        static locale(locale, localization) {
-            this.localization[locale] = localization;
-            return this;
+        if (NodeList !== undefined$1 && NodeList.prototype && !NodeList.prototype.forEach) {
+            NodeList.prototype.forEach = Array.prototype.forEach;
         }
-        static registerJQuery($) {
-            registerJQueryPlugin($);
-        }
-        constructor(ele, options = {}) {
-            this.eventListeners = {};
-            this.spectrum = spectrum(ele, options);
-            this.ele = ele;
-            this.options = options;
-        }
-        get id() {
-            return this.spectrum.id;
-        }
-        get container() {
-            if (!this.ele.__spectrum) {
-                return this.ele;
+        function setColor(color, target) {
+            currentEl = target;
+            oldColor = currentEl.value;
+            attachVirtualInstance(target);
+            currentFormat = getColorFormatFromStr(color);
+            updatePickerPosition();
+            setColorFromStr(color);
+            pickColor();
+            if (oldColor !== color) {
+                currentEl.dispatchEvent(new Event("change", {
+                    bubbles: true
+                }));
             }
-            return this.spectrum.container;
         }
-        show() {
-            this.spectrum.show();
-            return this;
-        }
-        hide() {
-            this.spectrum.hide();
-            return this;
-        }
-        toggle() {
-            this.spectrum.toggle();
-            return this;
-        }
-        reflow() {
-            this.spectrum.reflow();
-            return this;
-        }
-        option(optionName, optionValue) {
-            return this.spectrum.option(optionName, optionValue);
-        }
-        enable() {
-            this.spectrum.enable();
-            return this;
-        }
-        disable() {
-            this.spectrum.disable();
-            return this;
-        }
-        offset(coord) {
-            this.spectrum.offset(coord);
-            return this;
-        }
-        set(color, ignoreFormatChange = false) {
-            this.spectrum.set(color, ignoreFormatChange);
-            return this;
-        }
-        get() {
-            return this.spectrum.get();
-        }
-        destroy() {
-            this.destroyInnerObject();
-            delete this.ele.__spectrum;
-            return this;
-        }
-        rebuild(options) {
-            this.destroyInnerObject();
-            if (options) {
-                this.options = Object.assign({}, this.options, options);
-            }
-            this.spectrum = spectrum(this.ele, this.options);
-            return this;
-        }
-        destroyInnerObject() {
-            this.spectrum.destroy();
-            this.off();
-        }
-        listeners(eventName) {
-            return this.eventListeners[eventName] || [];
-        }
-        on(eventName, listener, options = undefined) {
-            this.ele.addEventListener(eventName, listener, options);
-            this.eventListeners[eventName] = this.eventListeners[eventName] || [];
-            this.eventListeners[eventName].push(listener);
-            return () => {
-                this.off(eventName, listener);
+        const Coloris = (() => {
+            const methods = {
+                init: init,
+                set: configure,
+                wrap: wrapFields,
+                close: closePicker,
+                setInstance: setVirtualInstance,
+                setColor: setColor,
+                removeInstance: removeVirtualInstance,
+                updatePosition: updatePickerPosition,
+                ready: DOMReady
             };
-        }
-        once(eventName, listener, options = undefined) {
-            const cancel = this.on(eventName, e => {
-                listener(e);
-                cancel();
-            }, options);
-            return cancel;
-        }
-        off(eventName = undefined, listener = undefined) {
-            if (eventName && !this.eventListeners[eventName]) {
-                return;
-            }
-            if (!eventName) {
-                this.eventListeners = {};
-                return;
-            }
-            if (listener) {
-                this.eventListeners[eventName] = this.eventListeners[eventName].filter(l => l === listener);
-                this.ele.removeEventListener(eventName, listener);
-            } else {
-                for (const listener of this.eventListeners[eventName]) {
-                    this.ele.removeEventListener(eventName, listener);
-                }
-                this.eventListeners[eventName] = [];
-            }
-        }
-    };
-    Spectrum$1.defaultOptions = defaultOpts;
-    Spectrum$1.draggable = draggable;
-    Spectrum$1.localization = {};
-    Spectrum$1.palette = [];
-    const jQuery$1 = window.jQuery;
-    if (jQuery$1) {
-        registerJQueryPlugin(jQuery$1);
-    }
-    function registerJQueryPlugin($) {
-        $.fn.spectrum = function(action = undefined, ...args) {
-            if (typeof action === "string") {
-                let returnValue = this;
-                this.each(function() {
-                    const spect = this.__spectrum;
-                    if (spect) {
-                        const method = spect[action];
-                        if (!method) {
-                            throw new Error("Spectrum: no such method: '" + action + "'");
-                        }
-                        if (action === "get") {
-                            returnValue = spect.get();
-                        } else if (action === "container") {
-                            returnValue = $(spect.container);
-                        } else if (action === "option") {
-                            returnValue = spect.option.apply(spect, args);
-                        } else if (action === "destroy") {
-                            spect.destroy();
+            function Coloris(options) {
+                DOMReady(() => {
+                    if (options) {
+                        if (typeof options === "string") {
+                            bindFields(options);
                         } else {
-                            spect[action](...args);
+                            configure(options);
                         }
                     }
                 });
-                return returnValue;
             }
-            return this.each(function() {
-                const options = $.extend({}, $(this).data(), action);
-                if (!$(this).is("input")) {
-                    options.type = "color";
-                } else if (options.type == "flat") {
-                    options.type = "flat";
-                } else if ($(this).attr("type") == "color") {
-                    options.type = "color";
-                } else {
-                    options.type = options.type || "component";
-                }
-                if (Spectrum$1.hasInstance(this)) {
-                    const sp = Spectrum$1.getInstance(this);
-                    sp.options = options;
-                    sp.rebuild();
-                } else {
-                    Spectrum$1.getInstance(this, options);
-                }
-            });
-        };
-        $.fn.spectrum.load = true;
-        $.fn.spectrum.loadOpts = {};
-        $.fn.spectrum.draggable = draggable;
-        $.fn.spectrum.defaults = defaultOpts;
-        $.fn.spectrum.localization = Spectrum$1.localization;
-        $.fn.spectrum.palette = [];
-        $.fn.spectrum.processNativeColorInputs = function() {
-            const colorInputs = $("input[type=color]");
-            if (colorInputs.length) {
-                colorInputs.spectrum({
-                    preferredFormat: "hex6"
+            for (const key in methods) {
+                Coloris[key] = function() {
+                    for (var _len = arguments.length, args = new Array(_len), _key = 0; _key < _len; _key++) {
+                        args[_key] = arguments[_key];
+                    }
+                    DOMReady(methods[key], args);
+                };
+            }
+            DOMReady(() => {
+                window.addEventListener("resize", event => {
+                    Coloris.updatePosition();
                 });
-            }
-        };
-    }
+                window.addEventListener("scroll", event => {
+                    Coloris.updatePosition();
+                });
+            });
+            return Coloris;
+        })();
+        Coloris.coloris = Coloris;
+        return Coloris;
+    })(window, document, Math))();
+    Coloris$1.coloris;
+    Coloris$1.init;
+    Coloris$1.set;
+    Coloris$1.wrap;
+    Coloris$1.close;
+    Coloris$1.setInstance;
+    Coloris$1.removeInstance;
+    Coloris$1.updatePosition;
     var commonjsGlobal = typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : {};
     function getDefaultExportFromCjs(x) {
         return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, "default") ? x["default"] : x;
@@ -9304,7 +8059,7 @@
         window.flatpickr = flatpickr;
     }
     let bsqrcdr;
-    let Spectrum;
+    let Coloris;
     let Croppie;
     let Flatpickr;
     const maxLengthSpan = document.createElement("div");
@@ -9335,34 +8090,18 @@
             sliderval.innerText = sliderinput.value + "%";
         });
     }
-    function colorPicker(colorpicker) {
-        let options = {
-            type: "text",
-            showPalette: false,
-            showAlpha: false,
-            showButtons: false,
-            allowEmpty: false,
-            preferredFormat: "hex",
-            change: function(e) {
-                e.target.dispatchEvent(input_event);
-            }
-        };
-        const sp = Spectrum.getInstance(colorpicker, options);
-        if (colorpicker.hasAttribute("data-qrcdr-transparent")) {
-            const toggler = document.querySelector(colorpicker.dataset.qrcdrTransparent);
-            if (toggler) {
-                toggler.addEventListener("change", function() {
-                    if (toggler.checked) {
-                        sp.set("transparent");
-                        sp.disable();
-                    } else {
-                        sp.set("#FFFFFF");
-                        sp.enable();
-                    }
-                });
-            }
-            options.showAlpha = true;
-        }
+    function initColorPickers() {
+        Coloris.init();
+        Coloris({
+            el: ".qrcolorpicker",
+            theme: "default",
+            themeMode: "light",
+            format: "hex",
+            alpha: false,
+            forceAlpha: false,
+            focusInput: false,
+            selectInput: false
+        });
     }
     function setupQrcdr(obj) {
         let timer_content, timer_style;
@@ -9374,10 +8113,7 @@
         sliders.forEach(slider => {
             rangeSlider(slider);
         });
-        const pickers = obj.querySelectorAll(".qrcolorpicker");
-        pickers.forEach(picker => {
-            colorPicker(picker);
-        });
+        initColorPickers();
         const collapse_controls = obj.querySelectorAll('input[data-qrcdr-toggle="collapse"]');
         collapse_controls.forEach(collapse_control => {
             collapseCheckbox(obj, collapse_control);
@@ -9388,7 +8124,7 @@
                 if (event.defaultPrevented || event.cancelBubble) {
                     return;
                 }
-                updateQr();
+                updateQr(obj);
             });
         });
         const saveBtns = obj.querySelectorAll(".save-qrcode");
@@ -9441,6 +8177,22 @@
         image_croppers.forEach(image_cropper => {
             initCropper(image_cropper);
         });
+        function syncSectionJSON(section_el, hidden_input, section_name = null) {
+            const data = {};
+            const inputs = section_el.querySelectorAll("input:not(.nopreview), textarea:not(.nopreview), select:not(.nopreview)");
+            inputs.forEach(input => {
+                if (!input.name) return;
+                if (input.type === "radio" || input.type === "checkbox") {
+                    if (input.checked) {
+                        data[input.name] = input.value;
+                    }
+                    return;
+                }
+                data[input.name] = input.value;
+            });
+            if (section_name) data.section = section_name;
+            hidden_input.value = JSON.stringify(data);
+        }
         function initCropper(image_cropper) {
             if (!image_cropper) {
                 return false;
@@ -9508,7 +8260,7 @@
         }
         function collapseCheckbox(obj, collapse_control, reverse) {
             const collapses = obj.querySelectorAll(collapse_control.dataset.qrcdrTarget);
-            collapse_control.addEventListener("change", function() {
+            const syncCollapse = () => {
                 collapses.forEach(collapse => {
                     if (collapse_control.checked) {
                         collapse.classList.add("open");
@@ -9516,7 +8268,9 @@
                         collapse.classList.remove("open");
                     }
                 });
-            });
+            };
+            syncCollapse();
+            collapse_control.addEventListener("change", syncCollapse);
         }
         function updateTabs(obj) {
             const features_nav = obj.querySelector(".qrcdr-features");
@@ -9760,21 +8514,21 @@
             });
         }
         function updateQr(obj) {
-            updateBtns.forEach(updateBtn => {
-                updateBtn.disabled = true;
-            });
-            saveBtns.forEach(saveBtn => {
-                saveBtn.disabled = true;
-            });
+            clearTimeout(timer_style);
+            clearTimeout(timer_content);
+            const style_el = obj.querySelector(".qrcdr-options-section");
+            const content_pane = obj.querySelector(".qrcdr-features-section .tab-pane.active");
+            if (style_el) syncSectionJSON(style_el, get_style);
+            if (content_pane) syncSectionJSON(content_pane, get_content, content_pane.dataset.qrcdrSection);
+            updateBtns.forEach(btn => btn.disabled = true);
+            saveBtns.forEach(btn => btn.disabled = true);
             if (get_content && get_style) {
                 preloader.classList.add("qrcdr-active");
                 resultholder.dataset.nopdf = false;
                 linksholder.innerHTML = "";
-                let styleVal = get_style.value;
-                let styleObj = styleVal && styleVal.trim() !== "" ? JSON.parse(styleVal) : {};
-                let localBgImage = null;
-                let localCustomLogo = null;
-                if (styleObj.bg_image && styleObj.bg_image.startsWith("data:")) {
+                let styleObj = JSON.parse(get_style.value);
+                let localBgImage = null, localCustomLogo = null;
+                if (styleObj.bg_image?.startsWith("data:")) {
                     localBgImage = styleObj.bg_image;
                     styleObj.bg_image = "__BG_PLACEHOLDER__";
                 }
@@ -9784,44 +8538,28 @@
                 }
                 var xhttp = new XMLHttpRequest;
                 xhttp.onreadystatechange = function() {
-                    if (xhttp.readyState == 4) {
-                        if (xhttp.status == 200) {
-                            const response = JSON.parse(xhttp.response);
-                            const result = response.data;
-                            if (response.success) {
-                                let svgContent = result.content;
-                                if (localBgImage) {
-                                    svgContent = svgContent.replace('href="__BG_PLACEHOLDER__"', 'href="' + localBgImage + '"');
-                                    styleObj.bg_image = localBgImage;
-                                }
-                                if (localCustomLogo) {
-                                    svgContent = svgContent.replace('href="__LOGO_PLACEHOLDER__"', 'href="' + localCustomLogo + '"');
-                                    styleObj.optionlogo = localCustomLogo;
-                                }
-                                holdresult.value = JSON.stringify({
-                                    basename: result.basename,
-                                    content: svgContent,
-                                    nopdf: result.nopdf
-                                });
-                                resultholder.innerHTML = svgContent;
-                                resultholder.dataset.nopdf = result.nopdf;
-                                saveBtns.forEach(saveBtn => {
-                                    saveBtn.disabled = false;
-                                });
-                            } else {
-                                saveBtns.forEach(saveBtn => {
-                                    saveBtn.disabled = true;
-                                });
-                                alert_placeholder.innerHTML = response.data.error || response.data.message || "An unknown error occurred.";
-                                resultholder.innerHTML = '<img src="' + result.placeholder + '">';
-                                myToast.show();
-                            }
+                    if (xhttp.readyState == 4 && xhttp.status == 200) {
+                        const response = JSON.parse(xhttp.response);
+                        const result = response.data;
+                        if (response.success) {
+                            let svgContent = result.content;
+                            if (localBgImage) svgContent = svgContent.replace('href="__BG_PLACEHOLDER__"', 'href="' + localBgImage + '"');
+                            if (localCustomLogo) svgContent = svgContent.replace('href="__LOGO_PLACEHOLDER__"', 'href="' + localCustomLogo + '"');
+                            holdresult.value = JSON.stringify({
+                                basename: result.basename,
+                                content: svgContent,
+                                nopdf: result.nopdf
+                            });
+                            resultholder.innerHTML = svgContent;
+                            resultholder.dataset.nopdf = result.nopdf;
+                            saveBtns.forEach(btn => btn.disabled = false);
+                        } else {
+                            alert_placeholder.innerHTML = response.data.error || "Error";
+                            resultholder.innerHTML = '<img src="' + result.placeholder + '">';
+                            myToast.show();
                         }
                         preloader.classList.remove("qrcdr-active");
                     }
-                };
-                xhttp.ontimeout = e => {
-                    console.log("Timeout");
                 };
                 const formData = new FormData;
                 formData.append("action", "qrcdr_process");
@@ -9832,79 +8570,34 @@
                 xhttp.send(formData);
             }
         }
-        function getInputs(forminputs) {
-            let content = {};
-            forminputs.forEach(forminput => {
-                if ((forminput.type == "checkbox" || forminput.type == "radio") && !forminput.checked || !forminput.hasAttribute("name")) {
-                    return;
-                }
-                content[forminput.name] = forminput.value;
-            });
-            return content;
-        }
-        function updateContent(forminput) {
-            let content = {};
-            const section_el = forminput.closest(".tab-pane");
-            if (section_el) {
-                const forminputs = section_el.querySelectorAll("input:not(.nopreview), textarea:not(.nopreview), select:not(.nopreview)");
-                content = getInputs(forminputs);
-                content.section = section_el.dataset.qrcdrSection;
-                get_content.value = JSON.stringify(content);
-            }
-        }
         function initContentInputs(obj) {
             const section_el = obj.querySelector(".qrcdr-features-section");
-            const forminputs = section_el.querySelectorAll("input:not(.nopreview), textarea:not(.nopreview), select:not(.nopreview)");
-            forminputs.forEach(forminput => {
-                forminput.addEventListener("input", function() {
-                    updateContent(forminput);
-                    if (typeof window.qrcdrProHasAdvancedButtonsLogic !== "undefined") return;
-                    clearTimeout(timer_content);
-                    timer_content = setTimeout(function() {
-                        get_content.dispatchEvent(change_event);
-                    }, 500);
-                });
+            if (!section_el) return;
+            section_el.addEventListener("input", function(e) {
+                const pane = e.target.closest(".tab-pane");
+                if (!pane) return;
+                syncSectionJSON(pane, get_content, pane.dataset.qrcdrSection);
+                if (typeof window.qrcdrProHasAdvancedButtonsLogic !== "undefined") return;
+                clearTimeout(timer_content);
+                timer_content = setTimeout(function() {
+                    get_content.dispatchEvent(change_event);
+                }, 500);
             });
-        }
-        function updateStyle(changedInput) {
-            if (!changedInput || !changedInput.name) {
-                return;
-            }
-            let styleData = {};
-            try {
-                if (get_style.value) {
-                    styleData = JSON.parse(get_style.value);
-                }
-            } catch (e) {
-                console.error("Impossibile analizzare i dati di stile esistenti. Verrà creato un nuovo oggetto.", e);
-                styleData = {};
-            }
-            const name = changedInput.name;
-            let value;
-            if (changedInput.type === "checkbox") {
-                value = changedInput.checked;
-            } else {
-                value = changedInput.value;
-            }
-            styleData[name] = value;
-            get_style.value = JSON.stringify(styleData);
         }
         function initStyleInputs(obj) {
             const section_el = obj.querySelector(".qrcdr-options-section");
             if (!section_el) return;
-            const forminputs = section_el.querySelectorAll("input:not(.nopreview), textarea:not(.nopreview), select:not(.nopreview)");
-            const handleStyleInput = function(event) {
-                updateStyle(event.target);
+            section_el.addEventListener("input", handleStyleChange);
+            section_el.addEventListener("change", handleStyleChange);
+            function handleStyleChange(e) {
+                if (e.target.classList.contains("nopreview")) return;
+                syncSectionJSON(section_el, get_style);
                 if (typeof window.qrcdrProHasAdvancedButtonsLogic !== "undefined") return;
                 clearTimeout(timer_style);
                 timer_style = setTimeout(function() {
                     get_style.dispatchEvent(change_event);
                 }, 500);
-            };
-            forminputs.forEach(forminput => {
-                const eventType = forminput.type === "color" || forminput.type === "radio" || forminput.type === "checkbox" || forminput.tagName.toLowerCase() === "select" || forminput.classList.contains("qrcolorpicker") ? "change" : "input";
-                forminput.addEventListener(eventType, handleStyleInput);
-            });
+            }
         }
         const upmarkers = obj.querySelectorAll(".qrcdr-upmarker");
         upmarkers.forEach(upmarker => {
@@ -9989,10 +8682,6 @@
         datepickers.forEach(datepicker => {
             const targetInput = obj.querySelector(datepicker.dataset.timestamp);
             if (!targetInput) return;
-            if (typeof Flatpickr !== "function") {
-                console.error("[DEBUG] ERRORE: La variabile Flatpickr non è una funzione!", Flatpickr);
-                return;
-            }
             const fpInstance = Flatpickr(datepicker, {
                 enableTime: true,
                 dateFormat: "m/d/Y H:i",
@@ -10014,7 +8703,6 @@
                     }
                 }
             });
-            console.log("[DEBUG] Istanza di Flatpickr creata con successo per:", datepicker);
             targetInput.addEventListener("change", function() {
                 const timestamp = parseInt(targetInput.value, 10);
                 if (timestamp && !isNaN(timestamp)) {
@@ -10292,7 +8980,7 @@
     }
     const initialize = dependencies => {
         bsqrcdr = dependencies.bsqrcdr;
-        Spectrum = dependencies.Spectrum;
+        Coloris = dependencies.Coloris;
         Croppie = dependencies.Croppie;
         Flatpickr = dependencies.Flatpickr;
         init();
@@ -10316,7 +9004,7 @@
     }
     document.addEventListener("DOMContentLoaded", function() {
         initialize({
-            Spectrum: Spectrum$1,
+            Coloris: Coloris$1,
             bsqrcdr: bsqrcdr$1,
             Croppie: Croppie$1,
             Flatpickr: flatpickr
@@ -10324,7 +9012,7 @@
     });
     window.QRCdr_API = {
         bsqrcdr: bsqrcdr$1,
-        Spectrum: Spectrum$1,
+        Coloris: Coloris$1,
         Croppie: Croppie$1,
         Flatpickr: flatpickr,
         init: initialize
