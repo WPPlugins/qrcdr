@@ -1,15 +1,16 @@
 === QRcdr - Advanced & Custom QR Code Generator ===
 
 Author: Nicola Franchini
-Version: 1.0.4
-Stable tag: 1.0.4
+Version: 1.0.5
+Stable tag: 1.0.5
 Tested up to: 6.9
 Contributors: nicolafranchini
-Tags: qr code, generator, gutenberg block, dynamic qr, logo
+Tags: qr code, qr code generator, qrcode, dynamic qr code, logo
 Requires at least: 5.8
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Donate link: https://www.paypal.com/donate/?hosted_button_id=4HM5UWZTNBNJQ
 
 Add a powerful, fully customizable QR Code generator to your site. Integrates instantly via a Gutenberg block or simple [qrcdr] shortcode.
 
@@ -23,6 +24,9 @@ This plugin is based on the acclaimed and reliable QRcdr script, bringing years 
 
 While this plugin provides an exceptional tool for your visitors, professionals and businesses will soon be able to unlock advanced capabilities with **QRcdr PRO**.
 
+👉[Try the online demo](https://qrcdr.pro/)
+
+
 ---
 
 **🚀 COMING SOON: QRcdr PRO - The Ultimate Marketing Suite**
@@ -35,11 +39,11 @@ Some of the upcoming PRO features:
 *   **Advanced QR Types:** Create Digital Menus for restaurants, time-sensitive Coupons, vCard Plus business cards, and much more.
 *   **User Subscriptions & SaaS Mode:** Build your own QR code service for your clients.
 
-Stay tuned for the launch!
+Learn more and get ready for the launch at **[qrcdr.pro](https://qrcdr.pro/)**!
 
 ---
 
-**✨ ✨ Key Features (Free Version):**
+**✨ Key Features (Free Version):**
 
 *   **Unlimited Static Codes:** Users can create an infinite number of permanent, reliable static QR codes.
 *   **Full Visual Customization:** A complete design suite to create stunning codes.
@@ -122,6 +126,9 @@ This plugin uses OpenStreetMap services to display maps and locate coordinates.
 *   Default maps data provided by: **OpenStreetMap** under [ODbL](https://www.openstreetmap.org/copyright).
 
 == Changelog ==
+
+= 1.0.5 =
+* Update: update scroll navigation icons
 
 = 1.0.4 =
 * Update: replace Spectrum Vanilla with Coloris.

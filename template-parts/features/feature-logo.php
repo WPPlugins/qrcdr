@@ -35,7 +35,9 @@ if ( $qrcdr_allow_upload ) {
 		<div class="d-inline-block-NO" data-bs-toggle="buttons">
 			<div class="qrcdr-scrolling-nav-component">
 				<div class="qrcdr-scrolling-nav-wrapper">
-					<button class="btn btn-primary qrcdr-scroll-btn shadow-sm qrcdr-scroll-btn-left">&#x3C;</button>
+					<button class="btn btn-primary qrcdr-scroll-btn shadow-sm qrcdr-scroll-btn-left">
+						<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-left" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/></svg>
+					</button>
 					<div class="qrcdr-scrolling-nav">
 						<div class="d-flex flex-nowrap">
 							<input type="radio" name="optionlogo" value="none" class="btn-check" id="qrcdr-watermark-delete-<?php echo esc_attr( $form_id ); ?>">
@@ -62,7 +64,9 @@ if ( $qrcdr_allow_upload ) {
 							?>
 						</div>
 					</div>
-					<button class="btn btn-primary qrcdr-scroll-btn shadow-sm qrcdr-scroll-btn-right">&#x3E;</button>
+					<button class="btn btn-primary qrcdr-scroll-btn shadow-sm qrcdr-scroll-btn-right">
+						<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-right" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/></svg>
+					</button>
 				</div>
 			</div>
 		</div>
