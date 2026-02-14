@@ -1,3 +1,4 @@
+@charset "UTF-8";
 .qrcdr-btn-placeholder {
   display: inline-block;
   padding: 0.5rem 1rem;
@@ -71,11 +72,21 @@
 }
 
 /* Draggable items */
+.qrcdr-sortable-container {
+  width: 100%;
+}
+
 .qrcdr-sortable-item {
-  cursor: move;
   background-color: #f8f9f9;
   border: 1px solid #e0e0e0;
   margin: 0;
+  display: flex; /* Permette all'handle di stare a destra */
+  align-items: center; /* Centra verticalmente gli elementi */
+  justify-content: space-between; /* Sposta l'handle a destra */
+}
+
+.qrcdr-sortable-item-content {
+  flex-grow: 1; /* Permette al contenuto di espandersi */
 }
 
 .qrcdr-sortable-item .components-base-control {
@@ -87,15 +98,36 @@
   opacity: 0.3 !important;
 }
 
+.qrcdr-drag-handle {
+  cursor: grab; /* Indica che è trascinabile */
+  padding: 0.8em 1em;
+  color: #a0a5aa; /* Colore dell'icona del handle */
+  display: flex;
+  align-items: center;
+  touch-action: none; /* Impedisce il comportamento di default del browser sul touch */
+}
+
+.qrcdr-drag-handle:active {
+  cursor: grabbing; /* Cambia cursore quando si trascina */
+}
+
+.qrcdr-drag-handle-icon {
+  display: block; /* Assicura che l'SVG sia un blocco */
+}
+
 .qrcdr-drag-ghost {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: -9999px;
   background: #ffffff;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   border-radius: 4px;
   width: 300px; /* Larghezza fissa per un aspetto pulito */
-  z-index: 9999;
+  z-index: 99999; /* Assicurati che sia molto alto per essere sempre visibile */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none; /* <--- AGGIUNGI O MODIFICA QUESTA LINEA */
 }
 
 .qrcdr-drag-ghost .components-base-control {

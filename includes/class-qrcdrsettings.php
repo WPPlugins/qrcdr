@@ -264,7 +264,7 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 
 			add_settings_field(
 				'border_radius', // ID del campo.
-				esc_html__( 'Border Radius', 'qrcdr' ), // Etichetta.
+				esc_html__( 'Border radius', 'qrcdr' ), // Etichetta.
 				array( $this, 'border_radius_callback' ), // Callback che renderà il campo.
 				$this->settings, // Pagina delle impostazioni.
 				'style_panel' // Sezione a cui appartiene il campo.
@@ -272,7 +272,7 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 
 			add_settings_field(
 				'primary_color',
-				esc_html__( 'Primary Color', 'qrcdr' ),
+				esc_html__( 'Primary color', 'qrcdr' ),
 				array( $this, 'primary_color_callback' ),
 				$this->settings,
 				'style_panel'
@@ -290,14 +290,14 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 			);
 			add_settings_field(
 				'qr_color',
-				esc_html__( 'Default Foreground color', 'qrcdr' ),
+				esc_html__( 'Default foreground color', 'qrcdr' ),
 				array( $this, 'qr_color_callback' ),
 				$this->settings,
 				'options_panel'
 			);
 			add_settings_field(
 				'qr_bgcolor',
-				esc_html__( 'Default Background color', 'qrcdr' ),
+				esc_html__( 'Default background color', 'qrcdr' ),
 				array( $this, 'qr_bgcolor_callback' ),
 				$this->settings,
 				'options_panel'

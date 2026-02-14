@@ -430,7 +430,7 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 		public function register_tax() {
 
 			$labels = array(
-				'name' => _x( 'QR Codesn', 'taxonomy general name', 'qrcdr' ),
+				'name' => _x( 'QR Codes', 'taxonomy general name', 'qrcdr' ),
 				'singular_name' => _x( 'QR code', 'taxonomy singular name', 'qrcdr' ),
 				'all_items' => __( 'All QR codes', 'qrcdr' ),
 			);

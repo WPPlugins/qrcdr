@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: QRcdr\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-11-02 14:21+0000\n"
-"PO-Revision-Date: 2025-12-03 11:56+0000\n"
+"PO-Revision-Date: 2026-01-22 16:11+0000\n"
 "Last-Translator: \n"
 "Language-Team: French (France)\n"
 "Language: fr_FR\n"
@@ -15,121 +15,112 @@ msgstr ""
 "X-Loco-Version: 2.8.0; wp-6.9; php-8.2.0\n"
 "X-Domain: qrcdr"
 
-#: includes/class-qrcdrsettings.php:444
+#: includes/class-qrcdrsettings.php:447
 msgid "1 Day"
 msgstr "1 Jour"
 
-#: includes/class-qrcdrsettings.php:448
+#: includes/class-qrcdrsettings.php:451
 msgid "1 Month"
 msgstr "1 Mois"
 
-#: includes/class-qrcdrsettings.php:447
+#: includes/class-qrcdrsettings.php:450
 msgid "1 Week"
 msgstr "1 Semaine"
 
-#: includes/class-qrcdrsettings.php:445
+#: includes/class-qrcdrsettings.php:448
 msgid "2 Days"
 msgstr "2 Jours"
 
-#: includes/class-qrcdrsettings.php:446
+#: includes/class-qrcdrsettings.php:449
 msgid "3 Days"
 msgstr "3 Jours"
 
-#: template-parts/tab-bitcoin.php:23
+#. Description of the plugin
+msgid "A powerful, customizable frontend QR Code generator."
+msgstr "Un puissant générateur de codes QR personnalisable."
+
+#: template-parts/services/tab-bitcoin.php:22
 msgid "Account"
 msgstr "Compte"
 
-#: template-parts/tab-paypal.php:28
+#: template-parts/services/tab-paypal.php:27
 msgid "Add to cart"
 msgstr "Ajouter au panier"
 
-#: template-parts/tab-vcard.php:134
+#: template-parts/services/tab-vcard.php:133
 msgid "Address"
 msgstr "Adresse"
 
-#: includes/class-qrcdr-plugin.php:442
+#: includes/class-qrcdr-plugin.php:435
 msgid "All QR codes"
-msgstr "Tous les QR codes"
+msgstr "Tous les codes QR"
 
-#: template-parts/tab-bitcoin.php:27
+#: template-parts/services/tab-bitcoin.php:26
 msgid "Amount"
 msgstr "Montant"
 
-#: includes/class-qrcdr-plugin.php:1618
+#: includes/class-qrcdr-plugin.php:1696
 msgid "An error occurred while generating the PDF: "
 msgstr "Une erreur est survenue lors de la génération du PDF :"
 
-#: includes/class-qrcdr-plugin.php:1693
-msgid "Are you sure you want to delete this Attachment?"
-msgstr "Êtes-vous sûr de vouloir supprimer cet Attachement?"
-
-#: includes/class-qrcdr-plugin.php:1692
-msgid "Are you sure you want to delete this QR code?"
-msgstr "Êtes-vous sûr de vouloir supprimer ce QR code?"
-
-#: includes/class-qrcdr-plugin.php:390 template-parts/options.php:60
+#: template-parts/features/feature-colors.php:10
 msgid "Background"
 msgstr "Arrière-plan"
 
-#: includes/class-qrcdr-plugin.php:417
+#: includes/class-qrcdr-plugin.php:415
 msgid "Background color"
 msgstr "Couleur d'arrière-plan"
 
-#: template-parts/options.php:99
+#: template-parts/features/feature-colors.php:49
 msgid "Background image"
 msgstr "Image d'arrière-plan"
 
-#: includes/class-qrcdrsettings.php:548 template-parts/options.php:639
+#: includes/class-qrcdrsettings.php:551
+#: template-parts/features/feature-options.php:29
 msgid "Best"
 msgstr "Meilleur"
 
-#: includes/class-qrcdr-plugin.php:371 includes/class-qrcdrsettings.php:578
-#: template-parts/tabnav.php:195 template-parts/tab-bitcoin.php:20
+#: includes/class-qrcdr-plugin.php:373 includes/class-qrcdrsettings.php:581
+#: template-parts/services-nav.php:94
+#: template-parts/services/tab-bitcoin.php:19
 msgid "Bitcoin"
 msgstr "Bitcoin"
 
 #. ID del campo.
-#: includes/class-qrcdrsettings.php:269
-msgid "Border Radius"
-msgstr "Rayon Des Frontières"
-
-#: includes/class-qrcdr-plugin.php:426
+#: includes/class-qrcdr-plugin.php:419 includes/class-qrcdrsettings.php:267
 msgid "Border radius"
-msgstr "Rayon des frontières"
+msgstr "Rayon des bordures"
 
-#: template-parts/options.php:344 template-parts/options.php:352
+#: template-parts/features/feature-design.php:190
+#: template-parts/features/feature-design.php:198
 msgid "Bottom Left"
-msgstr "En Bas À Gauche"
+msgstr "En bas à gauche"
 
-#: includes/class-qrcdr-plugin.php:427
-msgid "Buttons border radius"
-msgstr "Boutons rayon des frontières"
-
-#: template-parts/tab-paypal.php:27
+#: template-parts/services/tab-paypal.php:26
 msgid "Buy now"
 msgstr "Acheter maintenant"
 
-#: template-parts/tab-skype.php:30
+#: template-parts/services/tab-skype.php:29
 msgid "Call"
 msgstr "Appel"
 
-#: template-parts/tab-skype.php:26
+#: template-parts/services/tab-skype.php:25
 msgid "Chat"
 msgstr "Chat"
 
-#: template-parts/tab-vcard.php:142
+#: template-parts/services/tab-vcard.php:141
 msgid "City"
 msgstr "Ville"
 
-#: includes/class-qrcdr-plugin.php:418
+#: includes/class-qrcdr-plugin.php:416
 msgid "Collapse options"
-msgstr "L'effondrement des options"
+msgstr "Réduire les options"
 
-#: includes/class-qrcdr-plugin.php:378 template-parts/options.php:46
+#: includes/class-qrcdr-plugin.php:380 template-parts/features.php:8
 msgid "Colors"
-msgstr "Les couleurs"
+msgstr "Couleurs"
 
-#: template-parts/tab-vcard.php:94
+#: template-parts/services/tab-vcard.php:93
 msgid "Company"
 msgstr "Société"
 
@@ -137,324 +128,339 @@ msgstr "Société"
 msgid "Content"
 msgstr "Contenu"
 
-#: includes/class-qrcdr-plugin.php:1591
+#: includes/class-qrcdr-plugin.php:1669
 msgid "Could not read the SVG file."
 msgstr "Impossible de lire le fichier SVG."
 
-#: template-parts/tab-vcard.php:150
+#: template-parts/services/tab-vcard.php:149
 msgid "Country"
 msgstr "Pays"
 
-#: template-parts/tab-tel.php:31 template-parts/tab-sms.php:30
-#: template-parts/tab-whatsapp.php:30
+#: template-parts/services/tab-tel.php:29
+#: template-parts/services/tab-sms.php:29
+#: template-parts/services/tab-whatsapp.php:28
 msgid "Country code"
-msgstr "Code de pays"
+msgstr "Indicatif du pays"
 
-#: template-parts/tab-paypal.php:62
+#: template-parts/services/tab-paypal.php:61
 msgid "Currency"
-msgstr "Monnaie"
+msgstr "Devise"
 
-#: template-parts/options.php:542
+#: template-parts/features/feature-frame.php:57
 msgid "Custom frame color"
-msgstr "Personnalisé la couleur de la monture"
+msgstr "Couleur de cadre personnalisée"
 
-#: template-parts/options.php:284
+#: template-parts/features/feature-design.php:130
 msgid "Custom marker color"
-msgstr "Marqueur personnalisé couleur"
+msgstr "Couleur de marqueur personnalisée"
 
-#: includes/class-qrcdrsettings.php:302
-msgid "Default Background color"
+#: includes/class-qrcdrsettings.php:300
+#| msgid "Default Background color"
+msgid "Default background color"
 msgstr "Couleur d'arrière-plan par défaut"
 
-#: includes/class-qrcdrsettings.php:534
+#: includes/class-qrcdrsettings.php:537
 msgid "Default background color for new QR codes"
-msgstr "Couleur de fond par défaut pour les nouveaux codes QR"
+msgstr "Couleur d'arrière-plan par défaut pour les nouveaux codes QR"
 
-#: includes/class-qrcdrsettings.php:295
-msgid "Default Foreground color"
+#: includes/class-qrcdrsettings.php:293
+#| msgid "Default Foreground color"
+msgid "Default foreground color"
 msgstr "Couleur de premier plan par défaut"
 
-#: includes/class-qrcdrsettings.php:523
+#: includes/class-qrcdrsettings.php:526
 msgid "Default foreground color for new QR codes"
-msgstr "Par défaut la couleur de premier plan pour les nouveaux codes QR"
+msgstr "Couleur de premier plan par défaut pour les nouveaux codes QR"
 
-#: includes/class-qrcdrsettings.php:346
+#: includes/class-qrcdrsettings.php:344
 msgid "Default map latitude"
-msgstr "Par défaut la carte de latitude"
+msgstr "Latitude de la carte par défaut"
 
-#: includes/class-qrcdrsettings.php:353
+#: includes/class-qrcdrsettings.php:351
 msgid "Default map longitude"
-msgstr "Par défaut la carte de longitude"
+msgstr "Longitude de la carte par défaut"
 
-#: includes/class-qrcdrsettings.php:512
+#: includes/class-qrcdrsettings.php:515
 msgid "Default primary color UI"
-msgstr "Par défaut la couleur primaire de l'INTERFACE utilisateur"
+msgstr "Couleur primaire de l'interface utilisateur par défaut"
 
-#: includes/class-qrcdrsettings.php:310
+#: includes/class-qrcdrsettings.php:308
 msgid "Default tab"
-msgstr "L'onglet par défaut"
+msgstr "Onglet par défaut"
 
-#: includes/class-qrcdrsettings.php:338
+#: includes/class-qrcdrsettings.php:336
 msgid "Delete static QR codes"
-msgstr "Supprimer statique QR codes"
+msgstr "Supprimer les codes QR statiques"
 
-#: template-parts/options.php:155
+#: template-parts/features.php:13
 msgid "Design"
-msgstr "Conception"
+msgstr "Design"
 
-#: template-parts/options.php:332
+#: template-parts/features/feature-design.php:178
 msgid "Different markers colors"
-msgstr "Différents marqueurs de couleurs"
+msgstr "Couleurs de marqueurs différentes"
 
-#: template-parts/tab-paypal.php:29
+#: template-parts/services/tab-paypal.php:28
 msgid "Donations"
-msgstr "Les dons"
+msgstr "Dons"
 
-#: includes/class-qrcdr-plugin.php:423 template-parts/placeholder.php:36
+#: template-parts/placeholder.php:36
 msgid "Download"
 msgstr "Télécharger"
 
-#: includes/class-qrcdr-plugin.php:327 includes/class-qrcdrsettings.php:567
-#: template-parts/tabnav.php:71 template-parts/tab-vcard.php:84
-#: template-parts/tab-email.php:21 template-parts/tab-paypal.php:34
+#: includes/class-qrcdr-plugin.php:329 includes/class-qrcdrsettings.php:570
+#: template-parts/services-nav.php:50 template-parts/services/tab-vcard.php:83
+#: template-parts/services/tab-email.php:20
+#: template-parts/services/tab-paypal.php:33
 msgid "E-mail"
 msgstr "E-mail"
 
-#: template-parts/tab-paypal.php:36
+#: template-parts/services/tab-paypal.php:35
 msgid "Email address to receive payments"
-msgstr "Adresse de courriel pour recevoir des paiements"
+msgstr "Adresse e-mail pour recevoir les paiements"
 
-#: template-parts/tab-event.php:38
+#: template-parts/services/tab-event.php:40
 msgid "End time"
 msgstr "Heure de fin"
 
 #. %s is the plugin name
-#: includes/class-qrcdrsettings.php:716
+#: includes/class-qrcdrsettings.php:719
 #, php-format
 msgid ""
 "Enjoying %s? Please consider leaving a 5-star review ⭐⭐⭐⭐⭐. It helps us grow "
 "and support the plugin!"
 msgstr ""
+"Vous appréciez %s ? Veuillez considérer laisser un avis 5 étoiles ⭐⭐⭐⭐⭐. "
+"Cela nous aide à grandir et à soutenir le plugin !"
 
-#: includes/class-qrcdr-plugin.php:363 includes/class-qrcdrsettings.php:576
-#: template-parts/tabnav.php:175 template-parts/tab-event.php:21
+#: includes/class-qrcdr-plugin.php:365 includes/class-qrcdrsettings.php:579
+#: template-parts/services-nav.php:86 template-parts/services/tab-event.php:22
 msgid "Event"
-msgstr "L'événement"
+msgstr "Événement"
 
-#: template-parts/tab-event.php:24
+#: template-parts/services/tab-event.php:25
 msgid "Event title"
-msgstr "Titre de l'évènement"
+msgstr "Titre de l'événement"
 
-#: includes/class-qrcdr-plugin.php:560
+#: includes/class-qrcdr-plugin.php:553
 msgid "Failed to fetch image from URL"
-msgstr "Impossible de récupérer l'image à partir de l'URL"
+msgstr "Échec de la récupération de l'image depuis l'URL"
 
-#: template-parts/tab-vcard.php:119
+#: template-parts/services/tab-vcard.php:118
 msgid "fax"
-msgstr "fax"
+msgstr "Fax"
 
-#: includes/class-qrcdr-plugin.php:412 includes/class-qrcdr-plugin.php:422
+#: includes/class-qrcdr-plugin.php:412
 msgid "Features"
-msgstr "Caractéristiques"
+msgstr "Fonctionnalités"
 
 #: includes/class-qrcdr-plugin.php:410
 msgid "Features accordion"
-msgstr "Caractéristiques de l'accordéon"
+msgstr "Accordéon des fonctionnalités"
 
-#: includes/class-qrcdr-plugin.php:1582
+#: includes/class-qrcdr-plugin.php:1660
 msgid "File Not Found"
-msgstr "Fichier Non Trouvé"
+msgstr "Fichier introuvable"
 
-#: includes/class-qrcdr-plugin.php:578
+#: includes/class-qrcdr-plugin.php:571
 msgid "File retrieval failed (invalid data or path)"
-msgstr "Récupération de fichiers a échoué (données non valides ou le chemin)"
+msgstr "Échec de la récupération du fichier (données ou chemin invalides)"
 
-#: includes/class-qrcdr-plugin.php:1859
+#: includes/class-qrcdr-plugin.php:1910
 msgid "Filter by QR Codes"
-msgstr "Filtrer par des Codes QR"
+msgstr "Filtrer par codes QR"
 
-#: template-parts/tab-vcard.php:47
+#: template-parts/services/tab-vcard.php:46
 msgid "First name"
 msgstr "Prénom"
 
-#: template-parts/options.php:556
+#: template-parts/features/feature-frame.php:71
 msgid "Font"
-msgstr "La police"
+msgstr "Police"
 
-#: includes/class-qrcdr-plugin.php:1563
-msgid "Forbidden"
-msgstr "Interdit"
-
-#: template-parts/options.php:72
+#: template-parts/features/feature-colors.php:22
 msgid "Foreground"
-msgstr "Au premier plan"
+msgstr "Premier plan"
 
-#: includes/class-qrcdr-plugin.php:394 template-parts/options.php:486
+#: includes/class-qrcdr-plugin.php:392 template-parts/features.php:23
 msgid "Frame"
 msgstr "Cadre"
 
-#: template-parts/options.php:552
+#: template-parts/features/feature-frame.php:67
 msgid "Frame label"
-msgstr "Étiquette d'image"
+msgstr "Étiquette de cadre"
 
-#: includes/class-qrcdr-plugin.php:457
+#: includes/class-qrcdr-plugin.php:450
 msgid "Generated Downloads"
-msgstr "Généré Téléchargements"
+msgstr "Téléchargements générés"
 
-#: template-parts/options.php:79
+#: template-parts/features/feature-colors.php:29
 msgid "Gradient"
 msgstr "Dégradé"
 
-#: template-parts/tab-wifi.php:45
+#: template-parts/services/tab-wifi.php:44
 msgid "Hidden"
-msgstr "Caché"
+msgstr "Masqué"
 
-#: includes/class-qrcdrsettings.php:547 template-parts/options.php:638
+#: includes/class-qrcdrsettings.php:550
+#: template-parts/features/feature-options.php:28
 msgid "High"
-msgstr "Haute"
+msgstr "Élevée"
 
-#: template-parts/tab-event.php:51
+#: template-parts/services/tab-event.php:54
 msgid "Hour"
 msgstr "Heure"
 
-#: template-parts/tab-event.php:52 template-parts/tab-event.php:53
-#: template-parts/tab-event.php:54 template-parts/tab-event.php:55
-#: template-parts/tab-event.php:56 template-parts/tab-event.php:57
-#: template-parts/tab-event.php:58 template-parts/tab-event.php:59
+#: template-parts/services/tab-event.php:55
+#: template-parts/services/tab-event.php:56
+#: template-parts/services/tab-event.php:57
+#: template-parts/services/tab-event.php:58
+#: template-parts/services/tab-event.php:59
+#: template-parts/services/tab-event.php:60
+#: template-parts/services/tab-event.php:61
+#: template-parts/services/tab-event.php:62
 msgid "Hours"
 msgstr "Heures"
 
+#. URI of the plugin
+msgid "https://qrcdr.pro"
+msgstr "https://qrcdr.pro"
+
 #. Author URI of the plugin
 msgid "https://veno.es"
-msgstr ""
+msgstr "https://veno.es"
 
-#. URI of the plugin
-msgid "https://veno.es/qrcdr/"
-msgstr ""
-
-#: includes/class-qrcdrsettings.php:729
+#: includes/class-qrcdrsettings.php:732
 msgid "I Already Rated It"
-msgstr "J'Ai Déjà Noté Qu'Il"
+msgstr "J'ai déjà noté"
 
-#: includes/class-qrcdr-plugin.php:1032
+#: includes/class-qrcdr-plugin.php:1090
 msgid "Invalid data format."
-msgstr "Format de données invalide"
+msgstr "Format de données invalide."
 
-#: template-parts/tab-paypal.php:47
+#: includes/class-qrcdr-plugin.php:654
+msgid "Invalid image data."
+msgstr "Données d'image invalides."
+
+#: template-parts/services/tab-paypal.php:46
 msgid "Item ID"
-msgstr "L'ID de l'élément"
+msgstr "ID de l'article"
 
-#: template-parts/tab-bitcoin.php:36 template-parts/tab-paypal.php:42
+#: template-parts/services/tab-bitcoin.php:35
+#: template-parts/services/tab-paypal.php:41
 msgid "Item name"
-msgstr "Nom de l'élément"
+msgstr "Nom de l'article"
 
-#: template-parts/tab-vcard.php:99
+#: template-parts/services/tab-vcard.php:98
 msgid "job title"
-msgstr "titre de l'emploi"
+msgstr "Titre du poste"
 
-#: template-parts/options.php:413
+#: template-parts/features/feature-logo.php:26
 msgid "JPG, PNG or SVG"
 msgstr "JPG, PNG ou SVG"
 
-#: template-parts/options.php:576
+#: template-parts/features/feature-frame.php:91
 msgid "Label text color"
-msgstr "Le texte de l'étiquette de la couleur"
+msgstr "Couleur du texte de l'étiquette"
 
-#: template-parts/tab-vcard.php:51
+#: template-parts/services/tab-vcard.php:50
 msgid "Last name"
 msgstr "Nom de famille"
 
-#: template-parts/tab-location.php:35
+#: template-parts/services/tab-location.php:34
 msgid "Latitude"
 msgstr "Latitude"
 
-#: includes/class-qrcdr-plugin.php:413
-msgid "Layout"
-msgstr "Mise en page"
-
-#: includes/class-qrcdr-plugin.php:319 includes/class-qrcdrsettings.php:565
-#: template-parts/tabnav.php:49 template-parts/tab-link.php:21
-#: template-parts/tab-event.php:64
+#: includes/class-qrcdr-plugin.php:321 includes/class-qrcdrsettings.php:568
+#: template-parts/services-nav.php:42 template-parts/services/tab-link.php:20
+#: template-parts/services/tab-event.php:67
 msgid "Link"
 msgstr "Lien"
 
-#: includes/class-qrcdr-plugin.php:331 includes/class-qrcdrsettings.php:568
-#: template-parts/tabnav.php:83 template-parts/tab-event.php:28
-#: template-parts/tab-location.php:21
+#: includes/class-qrcdr-plugin.php:333 includes/class-qrcdrsettings.php:571
+#: template-parts/services-nav.php:54 template-parts/services/tab-event.php:29
+#: template-parts/services/tab-location.php:20
 msgid "Location"
-msgstr "Emplacement"
+msgstr "Localisation"
 
-#: includes/class-qrcdr-plugin.php:386 template-parts/options.php:382
+#: includes/class-qrcdr-plugin.php:388 template-parts/features.php:18
 msgid "Logo"
 msgstr "Logo"
 
-#: template-parts/options.php:464
+#: template-parts/features/feature-logo.php:79
 msgid "Logo size"
-msgstr "Taille du Logo"
+msgstr "Taille du logo"
 
-#: template-parts/tab-location.php:38
+#: template-parts/services/tab-location.php:37
 msgid "Longitude"
 msgstr "Longitude"
 
-#: template-parts/options.php:207 template-parts/options.php:294
+#: template-parts/features/feature-design.php:48
+#: template-parts/features/feature-design.php:140
 msgid "Marker border"
-msgstr "Marqueur de frontière"
+msgstr "Bordure du marqueur"
 
-#: template-parts/options.php:241 template-parts/options.php:301
+#: template-parts/features/feature-design.php:84
+#: template-parts/features/feature-design.php:147
 msgid "Marker center"
-msgstr "Marqueur centre"
+msgstr "Centre du marqueur"
 
-#: template-parts/options.php:121
+#: template-parts/features/feature-colors.php:71
 msgid "Masked"
 msgstr "Masqué"
 
-#: includes/class-qrcdrsettings.php:726
+#: includes/class-qrcdrsettings.php:729
 msgid "Maybe Later"
-msgstr "Peut-Être Plus Tard"
+msgstr "Peut-être plus tard"
 
-#: includes/class-qrcdrsettings.php:546 template-parts/options.php:637
+#: includes/class-qrcdrsettings.php:549
+#: template-parts/features/feature-options.php:27
 msgid "Medium"
-msgstr "Moyen"
+msgstr "Moyenne"
 
-#: template-parts/tab-zoom.php:24
+#: template-parts/services/tab-zoom.php:23
 msgid "Meeting ID"
-msgstr "ID de réunion"
+msgstr "ID de la réunion"
 
-#: template-parts/tab-text.php:24 template-parts/tab-sms.php:40
-#: template-parts/tab-bitcoin.php:40 template-parts/tab-whatsapp.php:42
+#: template-parts/services/tab-text.php:23
+#: template-parts/services/tab-sms.php:39
+#: template-parts/services/tab-bitcoin.php:39
+#: template-parts/services/tab-whatsapp.php:40
 msgid "Message"
 msgstr "Message"
 
-#: template-parts/tab-event.php:47 template-parts/tab-event.php:48
-#: template-parts/tab-event.php:49 template-parts/tab-event.php:50
+#: template-parts/services/tab-event.php:50
+#: template-parts/services/tab-event.php:51
+#: template-parts/services/tab-event.php:52
+#: template-parts/services/tab-event.php:53
 msgid "Minutes"
 msgstr "Minutes"
 
-#: includes/class-qrcdr-plugin.php:1003
+#: includes/class-qrcdr-plugin.php:1061
 msgid "Missing content or filename"
-msgstr "Le contenu manquant ou un nom de fichier"
+msgstr "Contenu ou nom de fichier manquant"
 
-#: includes/class-qrcdr-plugin.php:643
+#: includes/class-qrcdr-plugin.php:636
 msgid "Missing data."
-msgstr "Données manquantes"
+msgstr "Données manquantes."
 
-#: includes/class-qrcdr-plugin.php:628
+#: includes/class-qrcdr-plugin.php:621
 msgid "Missing image data or filename"
-msgstr "Image manquante de données ou d'un fichier"
+msgstr "Données d'image ou nom de fichier manquant"
 
-#: template-parts/tab-vcard.php:70
+#: template-parts/services/tab-vcard.php:69
 msgid "Mobile"
 msgstr "Mobile"
 
-#: template-parts/tab-wifi.php:24
+#: template-parts/services/tab-wifi.php:23
 msgid "Network name"
-msgstr "Nom de réseau"
+msgstr "Nom du réseau"
 
-#: template-parts/tab-wifi.php:28
+#: template-parts/services/tab-wifi.php:27
 msgid "Network type"
 msgstr "Type de réseau"
 
-#: includes/class-qrcdrsettings.php:449
+#: includes/class-qrcdrsettings.php:452
 msgid "Never"
 msgstr "Jamais"
 
@@ -462,81 +468,83 @@ msgstr "Jamais"
 msgid "Nicola Franchini"
 msgstr "Nicola Franchini"
 
-#: template-parts/tab-wifi.php:32
+#: template-parts/services/tab-wifi.php:31
 msgid "No encryption"
 msgstr "Pas de chiffrement"
 
-#: template-parts/tab-event.php:68
+#: template-parts/services/tab-event.php:71
 msgid "Notes"
 msgstr "Notes"
 
-#: includes/class-qrcdr-plugin.php:398 includes/class-qrcdr-plugin.php:421
-#: includes/class-qrcdrsettings.php:201 includes/class-qrcdrsettings.php:285
-#: template-parts/options.php:601
+#: includes/class-qrcdr-plugin.php:396 includes/class-qrcdrsettings.php:198
+#: includes/class-qrcdrsettings.php:283 template-parts/features.php:28
 msgid "Options"
 msgstr "Options"
 
-#: template-parts/tab-wifi.php:36 template-parts/tab-zoom.php:28
+#: template-parts/services/tab-wifi.php:35
+#: template-parts/services/tab-zoom.php:27
 msgid "Password"
 msgstr "Mot de passe"
 
-#: template-parts/options.php:171
+#: template-parts/features/feature-design.php:11
 msgid "Pattern"
-msgstr "Modèle"
+msgstr "Motif"
 
-#: includes/class-qrcdr-plugin.php:382
+#: includes/class-qrcdr-plugin.php:384
 msgid "Patterns"
-msgstr "Modèles"
+msgstr "Motifs"
 
-#: includes/class-qrcdr-plugin.php:367 includes/class-qrcdrsettings.php:577
-#: template-parts/tabnav.php:184 template-parts/tab-paypal.php:21
+#: includes/class-qrcdr-plugin.php:369 includes/class-qrcdrsettings.php:580
+#: template-parts/services-nav.php:90 template-parts/services/tab-paypal.php:20
 msgid "PayPal"
 msgstr "PayPal"
 
-#: includes/class-qrcdr-plugin.php:1619
+#: includes/class-qrcdr-plugin.php:1697
 msgid "PDF Error"
-msgstr "PDF Erreur"
+msgstr "Erreur PDF"
 
-#: includes/class-qrcdr-plugin.php:335 includes/class-qrcdrsettings.php:569
-#: template-parts/tabnav.php:94 template-parts/tab-tel.php:27
+#: includes/class-qrcdr-plugin.php:337 includes/class-qrcdrsettings.php:572
+#: template-parts/services-nav.php:58 template-parts/services/tab-tel.php:25
 msgid "Phone"
 msgstr "Téléphone"
 
-#: template-parts/tab-vcard.php:56
+#: template-parts/services/tab-vcard.php:55
 msgid "Phone (home)"
-msgstr "Téléphone (accueil)"
+msgstr "Téléphone (domicile)"
 
-#: template-parts/tab-vcard.php:104
+#: template-parts/services/tab-vcard.php:103
 msgid "Phone (office)"
 msgstr "Téléphone (bureau)"
 
-#: template-parts/tab-tel.php:39 template-parts/tab-sms.php:36
-#: template-parts/tab-whatsapp.php:37
+#: template-parts/services/tab-tel.php:37
+#: template-parts/services/tab-sms.php:35
+#: template-parts/services/tab-whatsapp.php:35
 msgid "Phone number"
 msgstr "Numéro de téléphone"
 
-#: includes/class-qrcdrsettings.php:261
+#: includes/class-qrcdrsettings.php:259
 msgid "Placeholder"
 msgstr "Espace réservé"
 
-#: includes/class-qrcdrsettings.php:468
+#: includes/class-qrcdrsettings.php:471
 msgid "Placeholder Image"
-msgstr "Image D'Espace Réservé"
+msgstr "Image d'espace réservé"
 
-#: includes/class-qrcdr-plugin.php:1346
+#: includes/class-qrcdr-plugin.php:1409
 msgid "Please provide more data"
 msgstr "Veuillez fournir plus de données"
 
-#: includes/class-qrcdr-plugin.php:1715
+#: includes/class-qrcdr-plugin.php:1784
 msgid "Please select at least one service for the QR code generator"
 msgstr ""
 "Veuillez sélectionner au moins un service pour le générateur de code QR"
 
-#: template-parts/tab-vcard.php:138
+#: template-parts/services/tab-vcard.php:137
 msgid "Post code"
 msgstr "Code postal"
 
-#: includes/class-qrcdrsettings.php:317 template-parts/options.php:631
+#: includes/class-qrcdrsettings.php:315
+#: template-parts/features/feature-options.php:21
 msgid "Precision"
 msgstr "Précision"
 
@@ -544,278 +552,261 @@ msgstr "Précision"
 msgid "Preview"
 msgstr "Aperçu"
 
-#: template-parts/tab-paypal.php:54
+#: template-parts/services/tab-paypal.php:53
 msgid "Price"
 msgstr "Prix"
 
-#: includes/class-qrcdrsettings.php:277
-msgid "Primary Color"
-msgstr "Couleur Primaire"
-
-#: includes/class-qrcdr-plugin.php:416
+#: includes/class-qrcdr-plugin.php:414 includes/class-qrcdrsettings.php:275
 msgid "Primary color"
 msgstr "Couleur primaire"
 
-#. Description of the plugin
-msgid "QR Code generator"
-msgstr "Générateur de Code QR"
-
 #. $page_title.
 #. Name of the plugin
-#: includes/class-qrcdrsettings.php:172
+#: includes/class-qrcdrsettings.php:168
 msgid "QRcdr"
 msgstr "QRcdr"
 
-#: includes/class-qrcdrsettings.php:171
+#: includes/class-qrcdrsettings.php:167
 msgid "QRcdr Settings"
-msgstr "QRcdr Paramètres"
+msgstr "Paramètres QRcdr"
 
-#: template-parts/options.php:89
+#: template-parts/features/feature-colors.php:39
 msgid "Radial"
 msgstr "Radial"
 
-#: template-parts/tab-event.php:43
+#: template-parts/services/tab-event.php:46
 msgid "Reminder before event"
 msgstr "Rappel avant l'événement"
 
-#: template-parts/options.php:468
+#: template-parts/features/feature-logo.php:83
 msgid "Remove pattern behind logo"
-msgstr "Supprimer motif derrière le logo"
+msgstr "Supprimer le motif derrière le logo"
 
-#: includes/class-qrcdr-plugin.php:697
+#: includes/class-qrcdr-plugin.php:707
 msgid "Required data is missing."
-msgstr "De données requis est manquant."
+msgstr "Données requises manquantes."
 
-#: includes/class-qrcdrsettings.php:472
+#: includes/class-qrcdrsettings.php:475
 msgid "Reset"
 msgstr "Réinitialiser"
 
-#: template-parts/options.php:553
+#: template-parts/features/feature-frame.php:68
 msgid "Scan Me"
-msgstr "Scannez-Moi"
+msgstr "Scannez-moi"
 
-#: template-parts/tab-location.php:30
+#: template-parts/services/tab-location.php:29
 msgid "Search"
-msgstr "Recherche"
+msgstr "Rechercher"
 
-#: template-parts/tab-location.php:26
+#: template-parts/services/tab-location.php:25
 msgid ""
 "Search an address or drag the marker to adjust the position and get the "
 "coordinates"
 msgstr ""
-"Recherche d'une adresse ou faites glisser le marqueur pour ajuster la "
+"Recherchez une adresse ou faites glisser le marqueur pour ajuster la "
 "position et obtenir les coordonnées"
 
-#: template-parts/options.php:84
+#: template-parts/features/feature-colors.php:34
 msgid "Second color"
 msgstr "Deuxième couleur"
 
-#: includes/class-qrcdr-plugin.php:1016
+#: includes/class-qrcdr-plugin.php:1074
 msgid "Security check failed."
-msgstr "Vérification de sécurité a échoué."
+msgstr "La vérification de sécurité a échoué."
 
-#: includes/class-qrcdr-plugin.php:1562
-msgid "Security check failed. Please try again."
-msgstr "Vérification de sécurité a échoué. Merci d'essayer de nouveau."
-
-#: includes/class-qrcdrsettings.php:471
+#: includes/class-qrcdrsettings.php:474
 msgid "Select placeholder"
-msgstr "Sélectionnez l'espace réservé"
+msgstr "Sélectionner un espace réservé"
 
-#: includes/class-qrcdrsettings.php:501
+#: includes/class-qrcdrsettings.php:504
 msgid "Select watermarks"
-msgstr "Sélectionnez les filigranes"
+msgstr "Sélectionner des filigranes"
 
-#: template-parts/tab-email.php:24
+#: template-parts/services/tab-email.php:23
 msgid "Send to"
 msgstr "Envoyer à"
 
-#: includes/class-qrcdr-plugin.php:1592
+#: includes/class-qrcdr-plugin.php:1670
 msgid "Server Error"
-msgstr "Erreur De Serveur"
+msgstr "Erreur du serveur"
 
 #: includes/class-qrcdr-plugin.php:411
 msgid "Services"
 msgstr "Services"
 
-#: template-parts/options.php:132
+#: template-parts/features/feature-colors.php:82
 msgid "Set background"
-msgstr "Ensemble d'arrière-plan"
+msgstr "Définir l'arrière-plan"
 
-#: includes/class-qrcdrsettings.php:375
-msgid "Set the border radius for general buttons."
-msgstr "Définir le rayon des frontières générale boutons."
+#: includes/class-qrcdrsettings.php:390
+msgid "Set the border radius for buttons and inputs."
+msgstr ""
+"Définir le rayon des bordures pour les boutons et les champs de saisie."
 
-#: includes/class-qrcdrsettings.php:457
+#: includes/class-qrcdrsettings.php:460
 msgid "Set the expiration time for static QR codes created by guests"
 msgstr ""
-"Définir le délai d'expiration pour les statiques des QR codes créés par les "
-"clients"
+"Définir le temps d'expiration pour les codes QR statiques créés par les "
+"invités"
 
-#: includes/class-qrcdrsettings.php:161
+#: includes/class-qrcdrsettings.php:157
 msgid "Settings"
 msgstr "Paramètres"
 
-#: template-parts/tab-paypal.php:95
+#: template-parts/services/tab-paypal.php:94
 msgid "Shipping"
-msgstr "Expédition"
+msgstr "Livraison"
 
-#: includes/class-qrcdr-plugin.php:414
+#: includes/class-qrcdr-plugin.php:413
 msgid "Sidebar"
 msgstr "Barre latérale"
 
-#: includes/class-qrcdr-plugin.php:419
+#: includes/class-qrcdr-plugin.php:417
 msgid "Single option open"
-msgstr "Seule option ouverte"
+msgstr "Option unique ouverte"
 
-#: includes/class-qrcdrsettings.php:324 template-parts/options.php:619
+#: includes/class-qrcdrsettings.php:322
+#: template-parts/features/feature-options.php:9
 msgid "Size"
 msgstr "Taille"
 
-#: includes/class-qrcdr-plugin.php:347 includes/class-qrcdrsettings.php:572
+#: includes/class-qrcdr-plugin.php:349 includes/class-qrcdrsettings.php:575
+#: template-parts/services-nav.php:70
 msgid "Skype"
 msgstr "Skype"
 
-#: includes/class-qrcdrsettings.php:545 template-parts/options.php:636
+#: includes/class-qrcdrsettings.php:548
+#: template-parts/features/feature-options.php:26
 msgid "Smallest"
-msgstr "Plus petit"
+msgstr "Le plus petit"
 
-#: includes/class-qrcdr-plugin.php:339 includes/class-qrcdrsettings.php:570
-#: template-parts/tabnav.php:106 template-parts/tab-sms.php:27
+#: includes/class-qrcdr-plugin.php:341 includes/class-qrcdrsettings.php:573
+#: template-parts/services-nav.php:62 template-parts/services/tab-sms.php:26
 msgid "SMS"
 msgstr "SMS"
 
-#: template-parts/tab-event.php:32
+#: template-parts/services/tab-event.php:35
 msgid "Start time"
 msgstr "Heure de début"
 
-#: template-parts/tab-vcard.php:146
+#: template-parts/services/tab-vcard.php:145
 msgid "State"
 msgstr "État"
 
-#: includes/class-qrcdrsettings.php:198 includes/class-qrcdrsettings.php:251
-#: template-parts/generator.php:38
+#: includes/class-qrcdrsettings.php:195 includes/class-qrcdrsettings.php:249
+#: template-parts/generator.php:37
 msgid "Style"
 msgstr "Style"
 
-#: template-parts/tab-email.php:28
+#: template-parts/services/tab-email.php:27
 msgid "Subject"
-msgstr "Sujet"
+msgstr "Objet"
 
-#: includes/class-qrcdrsettings.php:723
+#: includes/class-qrcdrsettings.php:726
 msgid "Sure, I’d love to!"
-msgstr "Bien sûr, j'adorerais!"
+msgstr "Bien sûr, j'adorerais !"
 
-#: includes/class-qrcdr-plugin.php:420
-msgid "Tabnav"
-msgstr "Tabnav"
-
-#: includes/class-qrcdr-plugin.php:415
-msgid "Tabs"
-msgstr "Onglets"
-
-#: template-parts/tab-paypal.php:102
+#: template-parts/services/tab-paypal.php:101
 msgid "Tax rate"
-msgstr "Taux d'imposition"
+msgstr "Taux de taxe"
 
-#: includes/class-qrcdr-plugin.php:440
+#: includes/class-qrcdr-plugin.php:433
 msgctxt "taxonomy general name"
-msgid "QR Codesn"
-msgstr "QR Codesn"
+msgid "QR Codes"
+msgstr "Codes QR"
 
-#: includes/class-qrcdr-plugin.php:441
+#: includes/class-qrcdr-plugin.php:434
 msgctxt "taxonomy singular name"
 msgid "QR code"
-msgstr "QR code"
+msgstr "Code QR"
 
-#: includes/class-qrcdr-plugin.php:323 includes/class-qrcdrsettings.php:566
-#: template-parts/tabnav.php:60 template-parts/tab-text.php:21
-#: template-parts/tab-email.php:32
+#: includes/class-qrcdr-plugin.php:325 includes/class-qrcdrsettings.php:569
+#: template-parts/services-nav.php:46 template-parts/services/tab-text.php:20
+#: template-parts/services/tab-email.php:31
 msgid "Text"
 msgstr "Texte"
 
-#: template-parts/options.php:583
+#: template-parts/features/feature-frame.php:98
 msgid "Text size"
-msgstr "La taille du texte"
+msgstr "Taille du texte"
 
-#: includes/class-qrcdr-plugin.php:1600
+#: includes/class-qrcdr-plugin.php:1678
 msgid "The PDF library is not installed correctly."
-msgstr "Le PDF de la bibliothèque n'est pas installé correctement."
+msgstr "La bibliothèque PDF n'est pas installée correctement."
 
-#: includes/class-qrcdr-plugin.php:1581
+#: includes/class-qrcdr-plugin.php:1659
 msgid "The requested file was not found."
 msgstr "Le fichier demandé n'a pas été trouvé."
 
-#: template-parts/tab-vcard.php:43
+#: template-parts/services/tab-vcard.php:42
 msgid "Title"
 msgstr "Titre"
 
-#: template-parts/options.php:313 template-parts/options.php:320
+#: template-parts/features/feature-design.php:159
+#: template-parts/features/feature-design.php:166
 msgid "Top Right"
-msgstr "En Haut À Droite"
+msgstr "En haut à droite"
 
-#: template-parts/options.php:66
+#: template-parts/features/feature-colors.php:16
 msgid "Transparent background"
-msgstr "Arrière-plan Transparent"
+msgstr "Arrière-plan transparent"
 
-#: template-parts/tab-paypal.php:25
+#: template-parts/services/tab-paypal.php:24
 msgid "Type"
 msgstr "Type"
 
-#: includes/class-qrcdr-plugin.php:425
-msgid "Unit"
-msgstr "Unité"
-
-#: template-parts/options.php:405
+#: template-parts/features/feature-logo.php:18
 msgid "Upload your logo"
-msgstr "Télécharger votre logo"
+msgstr "Téléchargez votre logo"
 
-#: template-parts/tab-skype.php:34
+#: template-parts/services/tab-skype.php:33
 msgid "Username"
 msgstr "Nom d'utilisateur"
 
-#: includes/class-qrcdr-plugin.php:359 includes/class-qrcdrsettings.php:575
-#: template-parts/tabnav.php:163 template-parts/tab-vcard.php:29
+#: includes/class-qrcdr-plugin.php:361 includes/class-qrcdrsettings.php:578
+#: template-parts/services-nav.php:82 template-parts/services/tab-vcard.php:28
 msgid "V-card"
 msgstr "V-card"
 
-#: includes/class-qrcdr-plugin.php:424
+#: includes/class-qrcdr-plugin.php:418
 msgid "Value (px)"
 msgstr "Valeur (px)"
 
-#: template-parts/tab-vcard.php:32
+#: template-parts/services/tab-vcard.php:31
 msgid "Version"
 msgstr "Version"
 
-#: includes/class-qrcdrsettings.php:331
+#: includes/class-qrcdrsettings.php:329
 msgid "Watermarks"
 msgstr "Filigranes"
 
-#: template-parts/tab-vcard.php:89
+#: template-parts/services/tab-vcard.php:88
 msgid "Website (URL)"
 msgstr "Site web (URL)"
 
-#: template-parts/tab-event.php:60
+#: template-parts/services/tab-event.php:63
 msgid "Week"
 msgstr "Semaine"
 
-#: includes/class-qrcdr-plugin.php:343 includes/class-qrcdrsettings.php:571
+#: includes/class-qrcdr-plugin.php:345 includes/class-qrcdrsettings.php:574
+#: template-parts/services-nav.php:66
 msgid "WhatsApp"
 msgstr "WhatsApp"
 
-#: template-parts/tab-event.php:46
+#: template-parts/services/tab-event.php:49
 msgid "When the event starts"
-msgstr "Lors du démarrage de l'événement"
+msgstr "Quand l'événement commence"
 
-#: template-parts/tab-wifi.php:21
+#: template-parts/services/tab-wifi.php:20
 msgid "WI-FI"
 msgstr "WI-FI"
 
-#: includes/class-qrcdr-plugin.php:355 includes/class-qrcdrsettings.php:574
-#: template-parts/tabnav.php:151
+#: includes/class-qrcdr-plugin.php:357 includes/class-qrcdrsettings.php:577
+#: template-parts/services-nav.php:78
 msgid "WiFi"
 msgstr "WiFi"
 
-#: includes/class-qrcdr-plugin.php:351 includes/class-qrcdrsettings.php:573
+#: includes/class-qrcdr-plugin.php:353 includes/class-qrcdrsettings.php:576
+#: template-parts/services-nav.php:74
 msgid "Zoom"
 msgstr "Zoom"

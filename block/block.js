@@ -8,6 +8,9 @@
 
 	const iconSvg ="M6.2,2.6H2.7v3.5h3.5V2.6z M5,5H3.9V3.8H5V5z M13.2,2.6H9.7v3.5h3.5V2.6z M12,5h-1.2V3.8H12V5z M6.2,9.7H2.7v3.5h3.5V9.7z M5,12H3.9v-1.2H5V12z M15.2,0H0v15.2L4.8,20H20V4.9L15.2,0z M7.3,14.3H1.5V8.5h5.8V14.3z M7.3,7.3H1.5V1.4h5.8V7.3z M14.3,12h-1.2 v1.2h1.2v1.2h-1.2v-1.2H12v1.2h-1.2v-1.2H9.7v1.2H8.5v-1.2h1.2V12H8.5V8.5h1.2v1.2h1.2v3.5H12V9.7h1.2V8.5h1.2V12z M14.3,7.3H8.5 V1.4h5.8V7.3z";
 	const iconEl = el('svg', { width: 20, height: 20, fill: '#555d66' }, el('path', { d: iconSvg }));
+	const dragHandleIcon = el('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'currentColor', className: 'qrcdr-drag-handle-icon' },
+		el('path', { d: 'M3 15h18v-2H3v2zm0 4h18v-2H3v2zm0-8h18V9H3v2zm0-6v2h18V6H3z' })
+	);
 
 	const selectSidebar = [ { label: 'Left', value: 'left' }, { label: 'Right', value: 'right' } ];
 
@@ -34,7 +37,7 @@
 			// Utilizziamo useEffect per eseguire questo controllo solo una volta quando il blocco viene caricato nell'editor.
 			// Questo previene loop infiniti di aggiornamento.
 			element.useEffect(() => {
-				
+
 				// 1. Prendi le liste aggiornate delle opzioni disponibili dall'oggetto localizzato.
 				const availableTabs = QRCDRblock.tabs;
 				const availableFeatures = QRCDRblock.features;
@@ -47,7 +50,7 @@
 				// Creiamo una mappa delle opzioni salvate per una ricerca più veloce.
 				const savedTabsMap = new Map(savedTabs.map(t => [t.id, t]));
 				const savedFeaturesMap = new Map(savedFeatures.map(f => [f.id, f]));
-				
+
 				// Creiamo la nuova lista di tab sincronizzata.
 				const synchronizedTabs = Object.keys(availableTabs).map(key => {
 					const availableTab = {
@@ -76,10 +79,10 @@
 
 				// 4. Aggiorna gli attributi solo se necessario.
 				// Confrontiamo la lunghezza delle liste per vedere se sono state aggiunte nuove opzioni.
-				if (savedTabs.length !== synchronizedTabs.length) {
+				if (savedTabs.length !== synchronizedTabs.length || JSON.stringify(savedTabs) !== JSON.stringify(synchronizedTabs)) {
 					setAttributes({ qrcdr_tabs: synchronizedTabs });
 				}
-				if (savedFeatures.length !== synchronizedFeatures.length) {
+				if (savedFeatures.length !== synchronizedFeatures.length || JSON.stringify(savedFeatures) !== JSON.stringify(synchronizedFeatures)) {
 					setAttributes({ qrcdr_features: synchronizedFeatures });
 				}
 
@@ -90,42 +93,76 @@
 		    let draggedItemIndex = null;
 		    let dragContainer = null;
 
-		    const reorderArray = (list, startIndex, endIndex) => {
+			let dragGhost = null; // Elemento fantasma per il touch
+			let initialTouchY = 0; // Posizione Y iniziale del touch (non usata direttamente ma utile per debugging o logica più complessa)
+			let currentTouchElement = null; // Elemento sotto il touch corrente
+			let initialGhostOffsetX = 0; // Store initial touch offset for consistent drag
+		    let initialGhostOffsetY = 0;
+
+			const reorderArray = (list, startIndex, endIndex) => {
 		        const result = Array.from(list);
 		        const [removed] = result.splice(startIndex, 1);
 		        const finalIndex = startIndex < endIndex ? endIndex - 1 : endIndex;
 		        result.splice(finalIndex, 0, removed);
 		        return result;
 		    };
-		    
-		    const onDragStart = (event, index) => {
+
+			const startDrag = (event, index, originalElement) => {
 		        draggedItemIndex = index;
-		        event.dataTransfer.setData('text/plain', index);
-		        event.dataTransfer.effectAllowed = 'move';
-		        
-		        dragContainer = event.currentTarget.closest('.qrcdr-sortable-container');
+
+		        dragContainer = originalElement.closest('.qrcdr-sortable-container');
 		        if (dragContainer) {
 		            dragContainer.classList.add('is-dragging-active');
 		        }
 
-		        const originalElement = event.currentTarget;
-		        const clone = originalElement.cloneNode(true);
-		        clone.classList.add('qrcdr-drag-ghost');
-		        document.body.appendChild(clone);
-		        
-		        // Calcoliamo dove si trova il mouse RELATIVAMENTE all'angolo in alto a sinistra dell'elemento.
-		        const rect = originalElement.getBoundingClientRect();
-		        const offsetX = event.clientX - rect.left;
-		        const offsetY = event.clientY - rect.top;
+		        originalElement.classList.add('is-dragging');
 
-		        // Usiamo questo offset dinamico per posizionare il fantasma.
-		        event.dataTransfer.setDragImage(clone, offsetX, offsetY);
+		        // Crea e gestisci il nostro custom dragGhost SOLO per eventi touch
+		        if (event.touches && event.touches.length > 0) {
+		            const clone = originalElement.cloneNode(true);
+		            clone.classList.add('qrcdr-drag-ghost');
+		            document.body.appendChild(clone);
+		            dragGhost = clone;
 
-		        setTimeout(() => {
-		            originalElement.classList.add('is-dragging');
-		            document.body.removeChild(clone);
-		        }, 0);
+		            const rect = originalElement.getBoundingClientRect();
+		            const touch = event.touches[0];
+
+		            // Calcola l'offset iniziale dal punto di tocco all'angolo in alto a sinistra dell'elemento originale
+		            initialGhostOffsetX = touch.clientX - rect.left;
+		            initialGhostOffsetY = touch.clientY - rect.top;
+
+		            // Imposta la posizione iniziale del fantasma
+		            dragGhost.style.left = `${touch.clientX - initialGhostOffsetX}px`;
+		            dragGhost.style.top = `${touch.clientY - initialGhostOffsetY}px`;
+					dragGhost.style.width = `${rect.width}px`;
+
+		        } else if (event.dataTransfer) { // Evento drag del mouse (il browser gestisce l'immagine di trascinamento)
+                    // Nessun dragGhost personalizzato creato qui, il browser lo gestisce.
+                    // handleDragStart si occupa già dell'immagine di trascinamento del browser.
+                }
 		    };
+
+			const handleDragStart = (event, index) => { // Questa è per il drag-and-drop nativo del desktop (mouse)
+				event.dataTransfer.effectAllowed = 'move';
+
+                const originalElement = event.currentTarget.closest('.qrcdr-sortable-item');
+                // Crea un clone temporaneo per l'immagine di trascinamento del browser (questo è separato dal nostro 'dragGhost')
+                const tempClone = originalElement.cloneNode(true);
+                tempClone.classList.add('qrcdr-drag-ghost'); // Applica stili rilevanti all'immagine di trascinamento del browser
+                document.body.appendChild(tempClone); // Appende temporaneamente per setDragImage
+
+                const rect = originalElement.getBoundingClientRect();
+                const offsetX = event.clientX - rect.left;
+                const offsetY = event.clientY - rect.top;
+                event.dataTransfer.setDragImage(tempClone, offsetX, offsetY);
+
+                setTimeout(() => {
+                    document.body.removeChild(tempClone); // Rimuovi l'elemento temporaneo dopo che il browser ha acquisito l'immagine
+                }, 0);
+
+                // Chiama la funzione unificata startDrag per inizializzare lo stato interno, ma non creerà un `dragGhost` per il desktop.
+                startDrag(event, index, originalElement);
+			};
 
 		    const onDropZoneDragEnter = (event) => { event.currentTarget.classList.add('is-active'); };
 		    const onDropZoneDragLeave = (event) => { event.currentTarget.classList.remove('is-active'); };
@@ -133,24 +170,89 @@
 		    const onDropZoneDrop = (event, dropIndex, listName) => {
 		        event.preventDefault();
 		        if (draggedItemIndex === null) return;
-		        
+
 		        const currentList = attributes[listName];
 		        const reorderedList = reorderArray(currentList, draggedItemIndex, dropIndex);
-		        
+
 		        const update = {};
 		        update[listName] = reorderedList;
 		        setAttributes(update);
 		    };
-		    
-		    const onDragEnd = () => {
+
+			const endDrag = () => {
 		        if (dragContainer) {
 		            dragContainer.classList.remove('is-dragging-active');
 		        }
+                // Rimuovi dragGhost solo se è stato creato (cioè per eventi touch) E se è ancora nel DOM
+				if (dragGhost && document.body.contains(dragGhost)) {
+					document.body.removeChild(dragGhost);
+				}
+				dragGhost = null; // Resetta sempre il riferimento a dragGhost
 		        draggedItemIndex = null;
 		        dragContainer = null;
+				currentTouchElement = null;
 		        document.querySelectorAll('.is-dragging').forEach(el => el.classList.remove('is-dragging'));
 		        document.querySelectorAll('.qrcdr-drop-zone.is-active').forEach(el => el.classList.remove('is-active'));
 		    };
+
+		    const onDragEnd = () => {
+				endDrag();
+		    };
+
+			// Touch Event Handlers
+			const handleTouchStart = (event, index) => {
+				if (event.touches.length !== 1) return; // Solo un touch alla volta
+				event.preventDefault(); // Impedisce il default per iniziare il drag
+
+				initialTouchY = event.touches[0].clientY; // Non usata direttamente, ma utile per contesto
+				startDrag(event, index, event.currentTarget.closest('.qrcdr-sortable-item')); // Chiama la nuova startDrag
+			};
+
+			const handleTouchMove = (event) => {
+				if (draggedItemIndex === null || !dragGhost) return;
+				event.preventDefault(); // Impedisce lo scrolling mentre si trascina
+
+				const touch = event.touches[0];
+
+				// Usa l'offset iniziale memorizzato per un follow coerente
+				dragGhost.style.left = `${touch.clientX - initialGhostOffsetX}px`;
+				dragGhost.style.top = `${touch.clientY - initialGhostOffsetY}px`;
+				// Simula drag over per le drop zone
+				const targetElement = document.elementFromPoint(touch.clientX, touch.clientY);
+				if (targetElement) {
+					// Rimuovi 'is-active' da tutte le drop zone
+					document.querySelectorAll('.qrcdr-drop-zone.is-active').forEach(el => el.classList.remove('is-active'));
+
+					// Se il target è una drop zone, aggiungi 'is-active'
+					const dropZone = targetElement.closest('.qrcdr-drop-zone');
+					if (dropZone) {
+						dropZone.classList.add('is-active');
+						currentTouchElement = dropZone;
+					} else {
+						currentTouchElement = null;
+					}
+				}
+			};
+
+			const handleTouchEnd = (event, listName) => {
+				if (draggedItemIndex === null) return;
+				event.preventDefault(); // Impedisce l'evento click dopo il drag
+
+				let dropIndex = draggedItemIndex; // Se non c'è una dropzone valida, rimane nella posizione originale
+
+				if (currentTouchElement && currentTouchElement.classList.contains('qrcdr-drop-zone')) {
+					// Trova l'indice della drop zone
+					const dropZones = Array.from(dragContainer.querySelectorAll('.qrcdr-drop-zone'));
+					dropIndex = dropZones.indexOf(currentTouchElement);
+				}
+
+				// Chiama la logica di drop
+				if (dropIndex !== -1) {
+					onDropZoneDrop(event, dropIndex, listName);
+				}
+
+				endDrag();
+			};
 
 		    const onChange_qrcdr_sidebar = (value) => { setAttributes({qrcdr_sidebar: value}); };
 		    const onChange_qrcdr_border_radius_value = (value) => { setAttributes({qrcdr_border_radius_value: value}); };
@@ -163,31 +265,41 @@
 		    const reactiveStyles = { borderRadius: `${qrcdr_border_radius_value}px` };
 		    const buttonStyles = { backgroundColor: qrcdr_color, color: textColor, ...reactiveStyles };
 
-		    const createSortableList = (items, listName) => {
+			const createSortableList = (items, listName) => {
 		    	if (!Array.isArray(items)) {
 					return null;
 				}
 		        const elements = items.reduce((acc, item, index) => {
 		            acc.push(el('div', { key: `dropzone-${index}`, className: 'qrcdr-drop-zone', onDragOver: onDropZoneDragOver, onDragEnter: onDropZoneDragEnter, onDragLeave: onDropZoneDragLeave, onDrop: (e) => onDropZoneDrop(e, index, listName) }));
-		            
+
 		            acc.push(el('div', {
 		                key: item.id,
 		                className: `qrcdr-sortable-item ${item.className}`,
-		                draggable: true,
-		                onDragStart: (e) => onDragStart(e, index),
-		                onDragEnd: onDragEnd,
 		            },
-		                el(ToggleControl, {
-		                    label: item.label,
-		                    checked: item.enabled,
-		                    onChange: (isEnabled) => listName === 'qrcdr_tabs' ? onToggleTab(item.id, isEnabled) : onToggleFeature(item.id, isEnabled)
-		                })
+						el('div', { className: 'qrcdr-sortable-item-content' },
+							el(ToggleControl, {
+								label: item.label,
+								checked: item.enabled,
+								onChange: (isEnabled) => listName === 'qrcdr_tabs' ? onToggleTab(item.id, isEnabled) : onToggleFeature(item.id, isEnabled)
+							})
+						),
+		                el('div', { // Drag Handle
+		                    className: 'qrcdr-drag-handle',
+		                    draggable: true, // Questo sarà solo per il mouse
+		                    onDragStart: (e) => handleDragStart(e, index),
+		                    onDragEnd: onDragEnd,
+							// Touch events per il drag handle
+							onTouchStart: (e) => handleTouchStart(e, index),
+							onTouchMove: handleTouchMove,
+							onTouchEnd: (e) => handleTouchEnd(e, listName),
+							onTouchCancel: endDrag,
+		                }, dragHandleIcon)
 		            ));
 		            return acc;
 		        }, []);
-		        
+
 		        elements.push(el('div', { key: `dropzone-${items.length}`, className: 'qrcdr-drop-zone', onDragOver: onDropZoneDragOver, onDragEnter: onDropZoneDragEnter, onDragLeave: onDropZoneDragLeave, onDrop: (e) => onDropZoneDrop(e, items.length, listName) }));
-		        
+
 		        return el('div', { className: 'qrcdr-sortable-container' }, elements);
 		    };
 			const tabsCheckboxes = createSortableList(qrcdr_tabs, 'qrcdr_tabs');

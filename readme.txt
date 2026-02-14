@@ -1,8 +1,8 @@
-=== QRcdr - Advanced & Custom QR Code Generator ===
+=== QRcdr - Advanced QR Code Generator ===
 
 Author: Nicola Franchini
-Version: 1.0.5
-Stable tag: 1.0.5
+Version: 1.0.6
+Stable tag: 1.0.6
 Tested up to: 6.9
 Contributors: nicolafranchini
 Tags: qr code, qr code generator, qrcode, dynamic qr code, logo
@@ -11,97 +11,95 @@ Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://www.paypal.com/donate/?hosted_button_id=4HM5UWZTNBNJQ
-
-Add a powerful, fully customizable QR Code generator to your site. Integrates instantly via a Gutenberg block or simple [qrcdr] shortcode.
+Professional frontend QR code generator for your visitors. Custom logos, colors, patterns, and SVG/PDF downloads. Dynamic QR codes in the PRO version.
 
 == Description ==
 
-**Instantly Add Value to Your Website with a Professional QR Code Generator.**
+**QRcdr** integrates a complete, intuitive QR code generator into your WordPress site’s frontend. It enables your visitors to create, customize, and download their own static QR codes without leaving your page, turning your website into a practical digital utility.
 
-Transform your WordPress site into a powerful and engaging tool for your audience. QRcdr allows you to effortlessly embed a complete, feature-rich QR code generator directly into any page or post. Built for both simplicity and power, it integrates seamlessly via a native **Gutenberg block** or a **versatile shortcode `[qrcdr]`**.
+The plugin is designed for seamless configuration using a **native Gutenberg block**. From the editor, you can decide which services to offer (URL, Wi-Fi, vCard, etc.), set default colors, and manage the generator's layout to match your site's brand identity.
 
-This plugin is based on the acclaimed and reliable QRcdr script, bringing years of development into a user-friendly WordPress package. Give your visitors a top-tier tool to create unique, high-quality static QR codes for any purpose—directly from the frontend of your site.
+While the free version provides a powerful tool for generating high-quality static codes, **QRcdr PRO** unlocks advanced marketing features such as dynamic QR codes, scan analytics, and a full subscription system (SaaS).
 
-While this plugin provides an exceptional tool for your visitors, professionals and businesses will soon be able to unlock advanced capabilities with **QRcdr PRO**.
-
-👉[Try the online demo](https://qrcdr.pro/)
-
+👉 [Try the online demo and see it in action!](https://qrcdr.pro/)
 
 ---
 
-**🚀 COMING SOON: QRcdr PRO - The Ultimate Marketing Suite**
+### ✨ Key Features (Free Version)
 
-Take your marketing to the next level. QRcdr PRO will transform your QR codes into powerful, trackable, and dynamic assets.
-Some of the upcoming PRO features:
-
-*   **Dynamic QR Codes:** Change the destination link or content anytime, without reprinting the code.
-*   **Scan Analytics:** Track every scan and get valuable insights on location, time, and device.
-*   **Advanced QR Types:** Create Digital Menus for restaurants, time-sensitive Coupons, vCard Plus business cards, and much more.
-*   **User Subscriptions & SaaS Mode:** Build your own QR code service for your clients.
-
-Learn more and get ready for the launch at **[qrcdr.pro](https://qrcdr.pro/)**!
+* **Frontend User Generator:** A clean, interactive interface available to all your website visitors.
+* **Intuitive Gutenberg Block:** Easily insert the generator into any page or post. Configure active services, default styles, and colors directly from the editor sidebar.
+* **Advanced Design Customization:**
+  * **Colors & Gradients:** Choose solid colors or professional linear/radial gradients.
+  * **Custom Patterns:** Select from various body shapes, including dots and different geometric patterns.
+  * **Custom Eyes:** Personalize the corner "eye" styles (both frame and eyeball) for a unique look.
+  * **Designer Frames:** Add frames with customizable "Scan Me" text labels to increase engagement.
+  * **Logo Upload:** Allow users to center their own brand logo within the QR code.
+* **14+ Supported Data Types:**
+  * Websites (URL), Plain Text, Email Addresses.
+  * Location (Google Maps), Phone Numbers, SMS, WhatsApp, Skype.
+  * Zoom Meetings, Wi-Fi Network Credentials.
+  * vCard (Digital Business Card), Events (iCalendar).
+  * PayPal Checkout and Bitcoin addresses.
+* **High-Resolution Downloads:** Immediate export in **PNG, SVG, and PDF** formats, ready for digital use or professional printing.
 
 ---
 
-**✨ Key Features (Free Version):**
+### 🚀 Scale Your Business with QRcdr PRO
 
-*   **Unlimited Static Codes:** Users can create an infinite number of permanent, reliable static QR codes.
-*   **Full Visual Customization:** A complete design suite to create stunning codes.
-    *   **Colors:** Solid, gradient, and custom colors for every element.
-    *   **Patterns:** Modify the shape and style of the QR code body and markers.
-    *   **Logo Upload:** Users can easily embed their own logo in the center for a branded look.
-    *   **Custom Frames:** Choose from ready-made frames and add custom text to make QR codes stand out.
-*   **14+ Supported Data Types:** The generator supports a huge range of content types:
-    *   Link
-    *   Text
-    *   E-mail
-    *   Location (Map)
-    *   Phone
-    *   SMS
-    *   WhatsApp
-    *   Skype
-    *   Zoom meeting
-    *   Wi-Fi credentials
-    *   V-Card (digital business card)
-    *   Event (iCalendar)
-    *   PayPal checkout
-    *   Bitcoin transaction
-*   **High-Resolution, Print-Ready Downloads:** Codes can be exported in **PNG, SVG, and PDF** formats, ensuring perfect quality for any digital or print application.
+The PRO version transforms the generator into a data-driven marketing platform:
+
+* **Dynamic QR Codes:** Change the destination URL or content at any time, even after the code has been printed.
+* **Advanced Analytics:** Track performance with detailed statistics on scans, geographic location, and device types.
+* **Professional Templates:** Access exclusive business types such as Digital Menus, Coupons, Feedback forms, and vCard Plus.
+* **SaaS & Monetization:** Build your own business by offering paid plans. Manage subscriptions, recurring payments, and generation limits directly from your WordPress dashboard.
+* **User Dashboard:** A private area where registered users can save, edit, and monitor their dynamic QR codes over time.
+
+Learn more at **[qrcdr.pro](https://qrcdr.pro/)**
 
 == Installation ==
 
-1.  Upload the `qrcdr` folder to the `/wp-content/plugins/` directory.
-2.  Activate the plugin through the 'Plugins' menu in WordPress.
-3.  Edit the page or post where you want to display the generator.
-4.  Click the '+' icon to add a new block and search for **'QRcdr'**. Add the block to your page and customize its options.
-5.  Alternatively, you can paste the `[qrcdr]` shortcode into any text area or widget.
+1. Upload the `qrcdr` folder to the `/wp-content/plugins/` directory.
+2. Activate the plugin through the 'Plugins' menu in WordPress.
+3. Insert the **'QRcdr'** block into any page or post using the Gutenberg editor.
+4. Use the block settings sidebar to configure the appearance and active features for the frontend user.
 
 == Screenshots ==
 
-1. QRcdr content interface
-2. QRcdr style interface
-3. Block editor
-4. General settings
+1. The clean and modern generator interface on the frontend.
+2. Advanced customization example with gradients, logos, and custom eyes.
+3. The QRcdr block within the Gutenberg editor showing configuration options.
+4. General settings panel in the WordPress backend.
 
 == Frequently Asked Questions ==
 
-**Q: Why should I add a QR code generator to my site?**
-A: By providing a high-quality, free tool, you increase your site's value to visitors, boost engagement, and encourage them to return. It can turn a simple blog or company website into a useful daily utility for your audience.
+**Why should I add a QR code generator to my site?**
+Providing a free, useful tool like a **QRcdr** increases your site's value, encourages repeat visits, and boosts user engagement. It is ideal for marketing agencies, service providers, or tech blogs.
 
-**Q: What is a static QR Code?**
-A: A static QR code embeds the destination data (like a URL) directly into its pattern. This means the link is permanent and cannot be changed after the code is created. It's extremely reliable and ideal for information that won't change.
+**What is a static QR Code?**
+A static QR code encodes information directly into the graphic pattern. Once generated, the content cannot be changed. These codes are permanent, reliable, and perfect for information that does not require future updates.
 
-**Q: Can I create dynamic or trackable QR Codes?**
-A: This free version is focused on creating the best possible **static** QR codes. The ability to create **dynamic (editable) QR codes**, track scan statistics, and access advanced business-oriented types like **Digital Menus, Coupons, and Feedback Forms** is the core of our upcoming **QRcdr PRO** plugin. Keep an eye on our official website for the launch announcement: **https://qrcdr.pro**
+**Can I create dynamic or trackable QR Codes?**
+Yes, but this requires **QRcdr PRO**. The PRO version allows you to edit destination links in real-time and track scan statistics, turning every code into a measurable marketing asset.
 
-**Q: Is the generator easy for my visitors to use?**
-A: Absolutely. The user interface is clean, intuitive, and designed to guide users seamlessly through the creation and customization process.
+**Is the generator user-friendly for my visitors?**
+Absolutely. The QRcdr interface is clean, responsive, and guides users step-by-step through the customization and download process in seconds.
 
-**Q: Do my visitors need an account to create QR codes?**
-A: No, the generator is available to all public visitors on the page where you place it.
+**Do visitors need an account to download a QR code?**
+No. In the free version, the generator is accessible to anyone visiting the page where you placed the block. No login or registration is required.
 
-**Q: What download formats are available?**
-A: The QR codes can be downloaded in high-resolution PNG, SVG, and PDF formats, ensuring excellent quality for both digital and print media.
+**What download formats are supported?**
+Users can download codes in **PNG** (web), **SVG** (vector format for designers), and **PDF** (best for printing), ensuring maximum clarity at any size. Note: The PDF format does not support gradient colors.
+
+**How can I use the generator in the Classic Editor or a Page Builder (like Elementor)?**
+While optimized for Gutenberg, you can use the generator anywhere via shortcode. To get the exact configuration you want:
+1. Create a draft page using the Block Editor (Gutenberg).
+2. Insert the QRcdr block and configure the styles/settings.
+3. Click the three dots (options) on the block and select "Edit as HTML".
+4. Copy the generated shortcode (e.g., `[qrcdr color="#000000" ... ]`) and paste it into the Classic Editor, Elementor, or a widget.
+
+**Can I limit the available services?**
+Yes. Within the Gutenberg block settings, you can individually toggle which QR code types (services) are visible to the end-user on the frontend.
 
 == External Services ==
 
@@ -111,21 +109,23 @@ This plugin uses OpenStreetMap services to display maps and locate coordinates.
 *   **Service:** Provides the graphical map tiles used in the "Location" tab.
 *   **Used for:** Displaying the map so users can pick a location.
 *   **Data sent:** When the map loads, the user's browser makes requests to OpenStreetMap servers. This transmits standard request data (IP address, User Agent) to retrieve the map images.
-*   **Privacy Policy:** https://wiki.openstreetmap.org/wiki/Privacy_Policy
-*   **Terms:** https://www.openstreetmap.org/copyright
+*   [Privacy Policy](https://wiki.openstreetmap.org/wiki/Privacy_Policy) - [Terms](https://www.openstreetmap.org/copyright)
 
 **Nominatim (Address Search)**
 *   **Service:** OpenStreetMap's geocoding service.
 *   **Used for:** Converting the text address entered by the user into geographic coordinates (Latitude/Longitude).
 *   **Data sent:** The address string typed by the user is sent to Nominatim servers via an API request.
-*   **Privacy Policy:** https://osmfoundation.org/wiki/Privacy_Policy
-*   **Usage Policy:** https://operations.osmfoundation.org/policies/nominatim/
+*   [Privacy Policy](https://osmfoundation.org/wiki/Privacy_Policy) - [Usage Policy](https://operations.osmfoundation.org/policies/nominatim/)
 
 == Copyright ==
 
 *   Default maps data provided by: **OpenStreetMap** under [ODbL](https://www.openstreetmap.org/copyright).
 
 == Changelog ==
+
+= 1.0.6 =
+* Update: Block option draggable items improved
+* Update: translations update
 
 = 1.0.5 =
 * Update: update scroll navigation icons
