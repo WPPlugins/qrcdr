@@ -71,7 +71,7 @@ require dirname( dirname( __DIR__ ) ) . '/lib/frames.php';
 			<label><?php esc_html_e( 'Font', 'qrcdr' ); ?></label>
 			<select name="label_font" class="form-select">
 				<?php
-				$qrcdr_fontdir = dirname( __DIR__ ) . '/lib/fonts';
+				$qrcdr_fontdir = dirname( dirname( __DIR__ ) ) . '/lib/fonts';
 				$qrcdr_getfonts = glob( $qrcdr_fontdir . '/*.svg' );
 				foreach ( $qrcdr_getfonts as $qrcdr_font ) {
 					?>

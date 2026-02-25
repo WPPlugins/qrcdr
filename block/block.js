@@ -14,6 +14,7 @@
 
 	const selectSidebar = [ { label: 'Left', value: 'left' }, { label: 'Right', value: 'right' } ];
 
+	// Queste sono solo per l'inizializzazione, l'ordine effettivo sarà gestito dalla logica useEffect
 	const initialTabs = Object.keys(QRCDRblock.tabs).map(key => ({ id: key, label: QRCDRblock.tabs[key].label, className: QRCDRblock.tabs[key].className || '', enabled: false }));
 	const initialFeatures = Object.keys(QRCDRblock.features).map(key => ({ id: key, label: QRCDRblock.features[key].label, className: QRCDRblock.features[key].className || '', enabled: false }));
 
@@ -21,6 +22,7 @@
 		icon: iconEl,
 		attributes: {
 			qrcdr_sidebar: { type: 'string', default: 'right' },
+			// L'inizializzazione qui non è critica quanto la logica in useEffect
 			qrcdr_tabs: { type: 'array', default: initialTabs },
 			qrcdr_features: { type: 'array', default: initialFeatures },
 			qrcdr_color: { type: 'string', default: QRCDRblock.main_color },
@@ -34,59 +36,57 @@
 		    const blockProps = useBlockProps();
 		    const { attributes, setAttributes } = props;
 
-			// Utilizziamo useEffect per eseguire questo controllo solo una volta quando il blocco viene caricato nell'editor.
-			// Questo previene loop infiniti di aggiornamento.
 			element.useEffect(() => {
-
-				// 1. Prendi le liste aggiornate delle opzioni disponibili dall'oggetto localizzato.
 				const availableTabs = QRCDRblock.tabs;
 				const availableFeatures = QRCDRblock.features;
-
-				// 2. Prendi le liste salvate negli attributi del blocco.
 				const savedTabs = attributes.qrcdr_tabs;
 				const savedFeatures = attributes.qrcdr_features;
 
-				// 3. Sincronizza le liste.
-				// Creiamo una mappa delle opzioni salvate per una ricerca più veloce.
-				const savedTabsMap = new Map(savedTabs.map(t => [t.id, t]));
-				const savedFeaturesMap = new Map(savedFeatures.map(f => [f.id, f]));
+				// Funzione helper per sincronizzare le liste mantenendo l'ordine salvato
+				const synchronizeList = (savedItems, availableItems) => {
+					// Se savedItems non è un array, crea un array vuoto per evitare errori
+					const currentSavedItems = Array.isArray(savedItems) ? savedItems : [];
+					const savedItemsMap = new Map(currentSavedItems.map(item => [item.id, item]));
+					const synchronizedList = [];
 
-				// Creiamo la nuova lista di tab sincronizzata.
-				const synchronizedTabs = Object.keys(availableTabs).map(key => {
-					const availableTab = {
-						id: key,
-						label: availableTabs[key].label,
-						className: availableTabs[key].className || ''
-					};
-					// Se il tab esisteva già, manteniamo il suo stato salvato (es. 'enabled').
-					// Altrimenti, è un nuovo tab e lo aggiungiamo con lo stato di default ('enabled: false').
-					return savedTabsMap.has(key)
-						? { ...availableTab, enabled: savedTabsMap.get(key).enabled }
-						: { ...availableTab, enabled: false };
-				});
+					// 1. Aggiungi gli elementi salvati nell'ordine salvato
+					currentSavedItems.forEach(savedItem => {
+						if (availableItems.hasOwnProperty(savedItem.id)) {
+							synchronizedList.push({
+								id: savedItem.id,
+								label: availableItems[savedItem.id].label,
+								className: availableItems[savedItem.id].className || '',
+								enabled: savedItem.enabled // Mantiene lo stato 'enabled' salvato
+							});
+						}
+					});
 
-				// Facciamo lo stesso per le features.
-				const synchronizedFeatures = Object.keys(availableFeatures).map(key => {
-					const availableFeature = {
-						id: key,
-						label: availableFeatures[key].label,
-						className: availableFeatures[key].className || ''
-					};
-					return savedFeaturesMap.has(key)
-						? { ...availableFeature, enabled: savedFeaturesMap.get(key).enabled }
-						: { ...availableFeature, enabled: false };
-				});
+					// 2. Aggiungi eventuali nuovi elementi disponibili che non erano salvati
+					Object.keys(availableItems).forEach(key => {
+						if (!savedItemsMap.has(key)) {
+							synchronizedList.push({
+								id: key,
+								label: availableItems[key].label,
+								className: availableItems[key].className || '',
+								enabled: false // Nuovo elemento, di default disabilitato
+							});
+						}
+					});
+					return synchronizedList;
+				};
 
-				// 4. Aggiorna gli attributi solo se necessario.
-				// Confrontiamo la lunghezza delle liste per vedere se sono state aggiunte nuove opzioni.
-				if (savedTabs.length !== synchronizedTabs.length || JSON.stringify(savedTabs) !== JSON.stringify(synchronizedTabs)) {
+				const synchronizedTabs = synchronizeList(savedTabs, availableTabs);
+				const synchronizedFeatures = synchronizeList(savedFeatures, availableFeatures);
+
+				// Aggiorna gli attributi solo se c'è stato un cambiamento effettivo (inclusi nuovi elementi o cambiamenti di ordine)
+				if (JSON.stringify(savedTabs) !== JSON.stringify(synchronizedTabs)) {
 					setAttributes({ qrcdr_tabs: synchronizedTabs });
 				}
-				if (savedFeatures.length !== synchronizedFeatures.length || JSON.stringify(savedFeatures) !== JSON.stringify(synchronizedFeatures)) {
+				if (JSON.stringify(savedFeatures) !== JSON.stringify(synchronizedFeatures)) {
 					setAttributes({ qrcdr_features: synchronizedFeatures });
 				}
 
-			}, []); // L'array vuoto [] assicura che questo "effetto" venga eseguito solo al montaggio del componente.
+			}, [attributes.qrcdr_tabs, attributes.qrcdr_features]); // Aggiungi gli attributi alle dipendenze per assicurare la re-esecuzione quando cambiano.
 
 		    const { qrcdr_sidebar, qrcdr_tabs, qrcdr_color, qrcdr_collapse, qrcdr_single, qrcdr_features, qrcdr_border_radius_value, qrcdr_text_field } = attributes;
 
@@ -102,7 +102,8 @@
 			const reorderArray = (list, startIndex, endIndex) => {
 		        const result = Array.from(list);
 		        const [removed] = result.splice(startIndex, 1);
-		        const finalIndex = startIndex < endIndex ? endIndex - 1 : endIndex;
+		        // Calcolo corretto per inserire l'elemento nella nuova posizione
+		        const finalIndex = startIndex < endIndex ? endIndex : endIndex; // L'indice finale è quello della destinazione
 		        result.splice(finalIndex, 0, removed);
 		        return result;
 		    };
@@ -177,6 +178,9 @@
 		        const update = {};
 		        update[listName] = reorderedList;
 		        setAttributes(update);
+
+		        // Resetta lo stato dopo il drop effettivo
+		        endDrag();
 		    };
 
 			const endDrag = () => {
@@ -249,15 +253,22 @@
 				// Chiama la logica di drop
 				if (dropIndex !== -1) {
 					onDropZoneDrop(event, dropIndex, listName);
+				} else {
+					// Se non c'è una dropZone valida, assicura che il drag termini correttamente
+					endDrag();
 				}
-
-				endDrag();
 			};
 
 		    const onChange_qrcdr_sidebar = (value) => { setAttributes({qrcdr_sidebar: value}); };
 		    const onChange_qrcdr_border_radius_value = (value) => { setAttributes({qrcdr_border_radius_value: value}); };
-		    const onToggleTab = (tabId, isEnabled) => { const newTabs = qrcdr_tabs.map(tab => (tab.id === tabId) ? { ...tab, enabled: isEnabled } : tab); setAttributes({ qrcdr_tabs: newTabs }); };
-		    const onToggleFeature = (featureId, isEnabled) => { const newFeatures = qrcdr_features.map(feature => (feature.id === featureId) ? { ...feature, enabled: isEnabled } : feature); setAttributes({ qrcdr_features: newFeatures }); };
+		    const onToggleTab = (tabId, isEnabled) => {
+				const newTabs = qrcdr_tabs.map(tab => (tab.id === tabId) ? { ...tab, enabled: isEnabled } : tab);
+				setAttributes({ qrcdr_tabs: newTabs });
+			};
+		    const onToggleFeature = (featureId, isEnabled) => {
+				const newFeatures = qrcdr_features.map(feature => (feature.id === featureId) ? { ...feature, enabled: isEnabled } : feature);
+				setAttributes({ qrcdr_features: newFeatures });
+			};
 		    
 		    const hexToRgb = (hex) => {if (!hex || typeof hex !== 'string') return { r: 0, g: 0, b: 0 };let r = 0, g = 0, b = 0;if (hex.length === 4) {r = parseInt(hex[1] + hex[1], 16);g = parseInt(hex[2] + hex[2], 16);b = parseInt(hex[3] + hex[3], 16);} else if (hex.length === 7) {r = parseInt(hex.substring(1, 3), 16);g = parseInt(hex.substring(3, 5), 16);b = parseInt(hex.substring(5, 7), 16);}return { r, g, b };};
 		    const getContrastTextColor = (bgColor) => {const { r, g, b } = hexToRgb(bgColor);const brightness = (r * 299 + g * 587 + b * 114) / 1000;return brightness > 128 ? '#1E1E1E' : '#F6F6F6';};
@@ -270,10 +281,11 @@
 					return null;
 				}
 		        const elements = items.reduce((acc, item, index) => {
-		            acc.push(el('div', { key: `dropzone-${index}`, className: 'qrcdr-drop-zone', onDragOver: onDropZoneDragOver, onDragEnter: onDropZoneDragEnter, onDragLeave: onDropZoneDragLeave, onDrop: (e) => onDropZoneDrop(e, index, listName) }));
+		            // Dropzone prima dell'elemento per posizionare l'elemento SOPRA la dropzone
+		            acc.push(el('div', { key: `dropzone-${item.id}-${index}`, className: 'qrcdr-drop-zone', onDragOver: onDropZoneDragOver, onDragEnter: onDropZoneDragEnter, onDragLeave: onDropZoneDragLeave, onDrop: (e) => onDropZoneDrop(e, index, listName) }));
 
 		            acc.push(el('div', {
-		                key: item.id,
+		                key: item.id, // Usare item.id come chiave unica
 		                className: `qrcdr-sortable-item ${item.className}`,
 		            },
 						el('div', { className: 'qrcdr-sortable-item-content' },
@@ -298,12 +310,19 @@
 		            return acc;
 		        }, []);
 
-		        elements.push(el('div', { key: `dropzone-${items.length}`, className: 'qrcdr-drop-zone', onDragOver: onDropZoneDragOver, onDragEnter: onDropZoneDragEnter, onDragLeave: onDropZoneDragLeave, onDrop: (e) => onDropZoneDrop(e, items.length, listName) }));
+		        // Dropzone finale alla fine della lista
+		        elements.push(el('div', { key: `dropzone-end-${items.length}`, className: 'qrcdr-drop-zone', onDragOver: onDropZoneDragOver, onDragEnter: onDropZoneDragEnter, onDragLeave: onDropZoneDragLeave, onDrop: (e) => onDropZoneDrop(e, items.length, listName) }));
 
 		        return el('div', { className: 'qrcdr-sortable-container' }, elements);
 		    };
-			const tabsCheckboxes = createSortableList(qrcdr_tabs, 'qrcdr_tabs');
-			const featuresCheckboxes = createSortableList(qrcdr_features, 'qrcdr_features');
+
+            // Assicurati che qrcdr_tabs e qrcdr_features siano sempre array prima di passarli a createSortableList
+            // Questo previene errori se gli attributi non sono inizializzati correttamente.
+            const currentTabs = Array.isArray(qrcdr_tabs) ? qrcdr_tabs : [];
+            const currentFeatures = Array.isArray(qrcdr_features) ? qrcdr_features : [];
+
+			const tabsCheckboxes = createSortableList(currentTabs, 'qrcdr_tabs');
+			const featuresCheckboxes = createSortableList(currentFeatures, 'qrcdr_features');
 			
 			return [
 				el( InspectorControls, { key: 'inspector' },
@@ -325,7 +344,7 @@
 						el( 'div', { key: 'placeholder-content' },
 							el( 'div', { key: 'color-group', className: 'qrcdr-form-group' },
 								el( 'div', {}, el( 'p', {}, QRCDRblock.i18n.primary_color ), el( ColorPalette, { value: qrcdr_color, onChange: (value) => setAttributes({qrcdr_color: value}), clearable: false } ) ),
-								el( 'div', {}, el( 'p', { className: 'components-base-control__label' }, QRCDRblock.i18n.border_radius ), el( 'div', {}, el( RangeControl, { label: QRCDRblock.i18n.value, value: qrcdr_border_radius_value, onChange: onChange_qrcdr_border_radius_value, min: 0, max: 30, step: 1 } ) ) ), // Anche questa riga ora funziona
+								el( 'div', {}, el( 'p', { className: 'components-base-control__label' }, QRCDRblock.i18n.border_radius ), el( 'div', {}, el( RangeControl, { label: QRCDRblock.i18n.value, value: qrcdr_border_radius_value, onChange: onChange_qrcdr_border_radius_value, min: 0, max: 30, step: 1 } ) ) ),
 								el( 'div', {}, el( 'div', {}, el( 'div', { className: 'qrcdr-btn-placeholder', style: buttonStyles }, 'Button' ), el('textarea', { className: 'qrcdr-input-placeholder components-text-control__input', style: reactiveStyles, value: qrcdr_text_field, disabled: true, onChange: ( event ) => setAttributes( { qrcdr_text_field: event.target.value } ) }) ) ),
 							)
 						)

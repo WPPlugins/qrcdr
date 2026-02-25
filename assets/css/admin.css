@@ -155,7 +155,11 @@ table.media .column-title .media-icon img {
    QRCDR ADMIN UI - Stili Generali e Wrapper
    ========================================================================== */
 .qrcdr-admin-ui {
-  max-width: 1200px;
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: flex-start;
 }
 
 .qrcdr-admin-ui #qrcdr-plans-editor {
@@ -352,4 +356,208 @@ table.media .column-title .media-icon img {
 /* Quando si sta trascinando, il cursore cambia */
 .ui-sortable-helper .qrcdr-drag-handle {
   cursor: grabbing;
+}
+
+.qrcdr-pro-teaser-card {
+  background: #fff;
+  border: 1px solid #ccd0d4;
+  border-left: 4px solid #f0b90b; /* Colore "Gold" per la versione Pro */
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+  margin: 20px 0;
+  padding: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 4px;
+  max-width: 1000px;
+}
+
+.qrcdr-pro-teaser-content {
+  flex: 1;
+  padding-right: 40px;
+}
+
+.qrcdr-badge {
+  background: #f0b90b;
+  color: #000;
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: bold;
+  border-radius: 3px;
+  letter-spacing: 0.5px;
+}
+
+.qrcdr-pro-teaser-content h2 {
+  margin: 15px 0 10px 0;
+  font-size: 24px;
+  color: #1d2327;
+}
+
+.qrcdr-pro-teaser-content p {
+  font-size: 15px;
+  color: #50575e;
+}
+
+.qrcdr-pro-features-list {
+  margin: 25px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.qrcdr-pro-features-list li {
+  display: flex;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 14px;
+  color: #3c434a;
+}
+
+.qrcdr-pro-features-list li .dashicons {
+  margin-right: 10px;
+  color: #f0b90b;
+  font-size: 20px;
+}
+
+.qrcdr-pro-cta-wrapper {
+  margin-top: 30px;
+}
+
+.qrcdr-pro-cta-wrapper .button-hero {
+  background: #f0b90b !important;
+  border-color: #d3a309 !important;
+  color: #000 !important;
+  text-shadow: none !important;
+  font-weight: 600 !important;
+  padding: 0 30px !important;
+}
+
+.qrcdr-pro-cta-wrapper .button-hero:hover {
+  background: #d3a309 !important;
+}
+
+.qrcdr-guarantee {
+  font-size: 12px !important;
+  color: #8c8f94 !important;
+  margin-top: 15px !important;
+  display: flex;
+  align-items: center;
+}
+
+.qrcdr-guarantee .dashicons {
+  font-size: 16px;
+  margin-right: 5px;
+}
+
+.qrcdr-pro-teaser-visual .dashicons-awards {
+  font-size: 120px;
+  width: 120px;
+  height: 120px;
+  color: #f0f0f1;
+}
+
+.qrcdr-sidebar {
+  max-width: 40%;
+  padding: 1rem;
+  box-sizing: border-box;
+}
+
+/* Lista Link */
+.qrcdr-sidebar-links {
+  margin: 20px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qrcdr-sidebar-links li {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f1;
+  font-size: 13px;
+}
+
+.qrcdr-sidebar-links li:last-child {
+  border-bottom: none;
+}
+
+.qrcdr-sidebar-links li .dashicons {
+  margin-right: 10px;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+/* Stato Disabilitato (Link Bloccati) */
+.link-disabled {
+  opacity: 0.6;
+  color: #8c8f94;
+  cursor: not-allowed;
+  position: relative;
+}
+
+.link-disabled small {
+  background: #f0f0f1;
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-size: 10px;
+  margin-left: auto;
+}
+
+.link-disabled .dashicons {
+  color: #c3c4c7 !important; /* Icone grigie se bloccato */
+}
+
+/* Sezione CTA Upsell */
+.qrcdr-upsell-cta {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 2px dashed #f0f0f1;
+  text-align: center;
+}
+
+.qrcdr-upsell-cta p {
+  font-size: 12px;
+  color: #646970;
+  margin-bottom: 15px;
+}
+
+.qrcdr-upsell-cta .button-hero {
+  width: 100%;
+  background: #f0b90b !important;
+  border-color: #d3a309 !important;
+  color: #000 !important;
+  font-weight: 600 !important;
+}
+
+.qrcdr-pro-main-block {
+  max-width: 60%;
+  width: 100%;
+}
+
+.qrcdr-range-value {
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .qrcdr-pro-teaser-card {
+    flex-direction: column;
+    text-align: center;
+  }
+  .qrcdr-pro-teaser-content {
+    padding-right: 0;
+  }
+  .qrcdr-pro-features-list {
+    grid-template-columns: 1fr;
+  }
+  .qrcdr-pro-teaser-visual {
+    display: none;
+  }
+  .qrcdr-pro-main-block {
+    max-width: unset;
+    width: 100%;
+  }
+  .qrcdr-sidebar {
+    max-width: unset;
+  }
 }

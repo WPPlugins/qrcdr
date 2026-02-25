@@ -189,22 +189,105 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 			<div class="wrap qrcdr-tab-nav">
 				<h1><?php echo esc_attr( get_admin_page_title() ); ?></h1>
 				<div class="qrcdr-admin-ui">
-				<form method="post" action="options.php">
-					<nav class="nav-tab-wrapper">
-						<a href="#" data-tab-id="style" class="nav-tab <?php echo 'style' === $active_tab ? 'nav-tab-active' : ''; ?>">
-							<?php esc_attr_e( 'Style', 'qrcdr' ); ?>
-						</a>
-						<a href="#" data-tab-id="options" class="nav-tab <?php echo 'options' === $active_tab ? 'nav-tab-active' : ''; ?>">
-							<?php esc_attr_e( 'Options', 'qrcdr' ); ?>
-						</a>
-					</nav>
-				<?php
-					// This prints out all hidden setting fields.
-					settings_fields( $this->settings_group );
-					do_settings_sections( $this->settings );
-					submit_button();
-				?>
-				</form>
+					<div class="qrcdr-pro-main-block">
+						<form method="post" action="options.php">
+							<nav class="nav-tab-wrapper">
+								<a href="#" data-tab-id="style" class="nav-tab <?php echo 'style' === $active_tab ? 'nav-tab-active' : ''; ?>">
+									<?php esc_attr_e( 'Style', 'qrcdr' ); ?>
+								</a>
+								<a href="#" data-tab-id="options" class="nav-tab <?php echo 'options' === $active_tab ? 'nav-tab-active' : ''; ?>">
+									<?php esc_attr_e( 'Options', 'qrcdr' ); ?>
+								</a>
+							</nav>
+						<?php
+							// This prints out all hidden setting fields.
+							settings_fields( $this->settings_group );
+							do_settings_sections( $this->settings );
+							submit_button();
+						?>
+						</form>
+					</div>
+
+					<?php
+					// Assicuriamoci che la funzione is_plugin_active sia disponibile.
+					if ( ! function_exists( 'is_plugin_active' ) ) {
+						include_once ABSPATH . 'wp-admin/includes/plugin.php';
+					}
+
+					$is_pro_active = is_plugin_active( 'qrcdr-pro/qrcdr-pro.php' );
+					$is_templates_active = is_plugin_active( 'qrcdr-templates/qrcdr-templates.php' );
+					?>
+
+<?php
+/*
+					<aside class="qrcdr-sidebar" style="display: block;">
+						<div class="qrcdr-pro-teaser-sidebar <?php echo ! $is_pro_active ? 'is-locked' : ''; ?>">
+
+							<span class="qrcdr-badge">PRO Features</span>        
+							<?php if ( ! $is_pro_active ) : ?>
+								<h3>Download QRcdr PRO to unlock more features</h3>
+							<?php endif; ?>
+
+							<ul class="qrcdr-sidebar-links">
+								<!-- Link condizionali per QRcdr PRO -->
+								<li class="<?php echo ! $is_pro_active ? 'link-disabled' : ''; ?>">
+									<span class="dashicons dashicons-cart"></span>
+									<?php if ( $is_pro_active ) : ?>
+										<a href="admin.php?page=qrcdr-payment-gateways">Payment Gateways</a>
+									<?php else : ?>
+										<span>Payment Gateways <small>(Pro)</small></span>
+									<?php endif; ?>
+								</li>
+
+								<li class="<?php echo ! $is_pro_active ? 'link-disabled' : ''; ?>">
+									<span class="dashicons dashicons-calendar-alt"></span>
+									<?php if ( $is_pro_active ) : ?>
+										<a href="admin.php?page=qrcdr-subscription-plans">Subscription Plans</a>
+									<?php else : ?>
+										<span>Subscription Plans <small>(Pro)</small></span>
+									<?php endif; ?>
+								</li>
+
+								<li class="<?php echo ! $is_pro_active ? 'link-disabled' : ''; ?>">
+									<span class="dashicons dashicons-admin-users"></span>
+									<?php if ( $is_pro_active ) : ?>
+										<a href="admin.php?page=qrcdr-subscribed-users">Subscribed Users</a>
+									<?php else : ?>
+										<span>Subscribed Users <small>(Pro)</small></span>
+									<?php endif; ?>
+								</li>
+
+								<li class="<?php echo ! $is_pro_active ? 'link-disabled' : ''; ?>">
+									<span class="dashicons dashicons-admin-settings"></span>
+									<?php if ( $is_pro_active ) : ?>
+										<a href="admin.php?page=qrcdr-registration-account-settings">Registration & Accounts</a>
+									<?php else : ?>
+										<span>Registration & Accounts <small>(Pro)</small></span>
+									<?php endif; ?>
+								</li>
+
+								<!-- Link condizionale per QRcdr Templates -->
+								<li class="<?php echo ! $is_templates_active ? 'link-disabled' : ''; ?>">
+									<span class="dashicons dashicons-layout"></span>
+									<?php if ( $is_templates_active ) : ?>
+										<a href="admin.php?page=qrcdr-settings-templates">QR Code Templates</a>
+									<?php else : ?>
+										<span>QR Code Templates <small>(QRcdr Templates)</small></span>
+									<?php endif; ?>
+								</li>
+							</ul>
+
+							<?php if ( ! $is_pro_active ) : ?>
+								<div class="qrcdr-upsell-cta">
+									<p>Unlock dynamic codes, analytics and SaaS mode.</p>
+									<a href="https://qrcdr.pro/" target="_blank" class="button button-primary button-hero">
+										Upgrade to PRO</span>
+									</a>
+								</div>
+							<?php endif; ?>
+						</div>
+					</aside>
+*/ ?>
 				</div>
 			</div>
 			<?php
@@ -683,19 +766,24 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 		 * @return void
 		 */
 		public function display_review_notice() {
+			// Verifica se siamo in una pagina di admin e se il parametro 'page' inizia con 'qrcdr-'
+			if ( ! isset( $_GET['page'] ) || strpos( $_GET['page'], 'qrcdr-' ) !== 0 ) {
+				return;
+			}
+
 			// Only show notice to users who can manage options.
 			if ( ! current_user_can( 'manage_options' ) ) {
 				return;
 			}
 
 			$dismissed_option = $this->slug . '_review_notice_dismissed';
-			$activation_option = $this->slug . '_activation_date';
 
 			// Check if the notice has been dismissed.
 			if ( get_option( $dismissed_option ) ) {
 				return;
 			}
 
+			$activation_option = $this->slug . '_activation_date';
 			$activation_date = get_option( $activation_option );
 
 			// Show notice only after 14 days of usage.

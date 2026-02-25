@@ -820,6 +820,7 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 					'fill'     => true,
 					'xmlns'    => true,
 					'points'   => true,
+					'class' => true,
 				),
 				'path'    => array(
 					'd'    => true,
@@ -1096,7 +1097,6 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 			// A questo punto, non è più necessaria la sanificazione ricorsiva,
 			// perché la potenziale minaccia (codice HTML/JS) è già stata rimossa dalla stringa JSON.
 			// L'integrità dei dati all'interno del JSON è un problema di validazione, non di sanificazione XSS.
-
 			$result = $this->generate_qr_code( $get_content, $get_data );
 
 			if ( isset( $result['error'] ) ) {
@@ -1105,6 +1105,7 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 				wp_send_json_success( $result );
 			}
 		}
+
 		/**
 		 * Main QR generator
 		 *
@@ -1795,7 +1796,8 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 			$wrapper = '<div class="qrcdr-wrapper' . $wrapper_class . '" 
 			data-qrcdr-features="' . esc_attr( $args['features'] ) . '" 
 			data-qrcdr-collapse="' . $collapse . '" 
-			data-qrcdr-single="' . $single . '" ';
+			data-qrcdr-single="' . $single . '" 
+			data-qrcdr-formid="' . $form_id . '" ';
 			$wrapper .= 'style="--qrcdr-primary: ' . $get_colors['primary'] . '; --qrcdr-primary-rgb: ' . $get_colors['primary-rgb'] . '; --qrcdr-primary-dark: ' . $get_colors['primary-dark'] . '; --qrcdr-text: ' . $get_colors['text'] . '; --qrcdr-link: ' . $get_colors['link'] . '; --qrcdr-border-radius: ' . $border_radius . ';"';
 			$wrapper .= '>';
 

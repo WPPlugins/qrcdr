@@ -3,9 +3,9 @@ msgstr ""
 "Project-Id-Version: QRcdr\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-11-02 14:21+0000\n"
-"PO-Revision-Date: 2026-01-22 16:10+0000\n"
+"PO-Revision-Date: 2026-01-23 23:20+0000\n"
 "Last-Translator: \n"
-"Language-Team: Italian\n"
+"Language-Team: Italiano\n"
 "Language: it_IT\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "MIME-Version: 1.0\n"
@@ -34,10 +34,6 @@ msgstr "2 Giorni"
 #: includes/class-qrcdrsettings.php:449
 msgid "3 Days"
 msgstr "3 Giorni"
-
-#. Description of the plugin
-msgid "A powerful, customizable frontend QR Code generator."
-msgstr "Un potente generatore di QR code personalizzabile."
 
 #: template-parts/services/tab-bitcoin.php:22
 msgid "Account"
@@ -266,7 +262,7 @@ msgstr "File Non Trovato"
 msgid "File retrieval failed (invalid data or path)"
 msgstr "Recupero del file non riuscito (dati o percorso non validi)"
 
-#: includes/class-qrcdr-plugin.php:1910
+#: includes/class-qrcdr-plugin.php:1911
 msgid "Filter by QR Codes"
 msgstr "Filtra per QR Code"
 
@@ -542,6 +538,14 @@ msgstr ""
 #: template-parts/services/tab-vcard.php:137
 msgid "Post code"
 msgstr "Codice postale"
+
+#. Description of the plugin
+msgid ""
+"Powerful, customizable frontend QR Code generator. Integrate via Gutenberg "
+"block or shortcode."
+msgstr ""
+"Potente e personalizzabile generatore di codici QR per il frontend. "
+"Integrabile tramite blocco Gutenberg o shortcode."
 
 #: includes/class-qrcdrsettings.php:315
 #: template-parts/features/feature-options.php:21

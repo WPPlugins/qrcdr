@@ -1,8 +1,8 @@
-=== QRcdr - Advanced QR Code Generator ===
+=== QRcdr - Custom & Dynamic QR Code Generator (Frontend) ===
 
 Author: Nicola Franchini
-Version: 1.0.6
-Stable tag: 1.0.6
+Version: 1.0.7
+Stable tag: 1.0.7
 Tested up to: 6.9
 Contributors: nicolafranchini
 Tags: qr code, qr code generator, qrcode, dynamic qr code, logo
@@ -11,7 +11,8 @@ Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://www.paypal.com/donate/?hosted_button_id=4HM5UWZTNBNJQ
-Professional frontend QR code generator for your visitors. Custom logos, colors, patterns, and SVG/PDF downloads. Dynamic QR codes in the PRO version.
+
+Frontend QR code generator for visitors. Create custom static & dynamic codes with logos and SVG/PDF downloads. Gutenberg block & Shortcode included.
 
 == Description ==
 
@@ -106,22 +107,28 @@ Yes. Within the Gutenberg block settings, you can individually toggle which QR c
 This plugin uses OpenStreetMap services to display maps and locate coordinates.
 
 **OpenStreetMap (Map Tiles)**
-*   **Service:** Provides the graphical map tiles used in the "Location" tab.
-*   **Used for:** Displaying the map so users can pick a location.
-*   **Data sent:** When the map loads, the user's browser makes requests to OpenStreetMap servers. This transmits standard request data (IP address, User Agent) to retrieve the map images.
-*   [Privacy Policy](https://wiki.openstreetmap.org/wiki/Privacy_Policy) - [Terms](https://www.openstreetmap.org/copyright)
+
+* **Service:** Provides the graphical map tiles used in the "Location" tab.
+* **Used for:** Displaying the map so users can pick a location.
+* **Data sent:** When the map loads, the user's browser makes requests to OpenStreetMap servers. This transmits standard request data (IP address, User Agent) to retrieve the map images.
+* [Privacy Policy](https://wiki.openstreetmap.org/wiki/Privacy_Policy) - [Terms](https://www.openstreetmap.org/copyright)
 
 **Nominatim (Address Search)**
-*   **Service:** OpenStreetMap's geocoding service.
-*   **Used for:** Converting the text address entered by the user into geographic coordinates (Latitude/Longitude).
-*   **Data sent:** The address string typed by the user is sent to Nominatim servers via an API request.
-*   [Privacy Policy](https://osmfoundation.org/wiki/Privacy_Policy) - [Usage Policy](https://operations.osmfoundation.org/policies/nominatim/)
+
+* **Service:** OpenStreetMap's geocoding service.
+* **Used for:** Converting the text address entered by the user into geographic coordinates (Latitude/Longitude).
+* **Data sent:** The address string typed by the user is sent to Nominatim servers via an API request.
+* [Privacy Policy](https://osmfoundation.org/wiki/Privacy_Policy) - [Usage Policy](https://operations.osmfoundation.org/policies/nominatim/)
 
 == Copyright ==
 
-*   Default maps data provided by: **OpenStreetMap** under [ODbL](https://www.openstreetmap.org/copyright).
+* Default maps data provided by: **OpenStreetMap** under [ODbL](https://www.openstreetmap.org/copyright).
 
 == Changelog ==
+
+= 1.0.7 =
+* Fix: Show frame fonts
+* Update: Discrete plugin review notice
 
 = 1.0.6 =
 * Update: Block option draggable items improved

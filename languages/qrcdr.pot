@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: QRcdr\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-01-22 16:08+0000\n"
+"POT-Creation-Date: 2026-01-23 23:19+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: \n"
@@ -34,10 +34,6 @@ msgstr ""
 
 #: includes/class-qrcdrsettings.php:449
 msgid "3 Days"
-msgstr ""
-
-#. Description of the plugin
-msgid "A powerful, customizable frontend QR Code generator."
 msgstr ""
 
 #: template-parts/services/tab-bitcoin.php:22
@@ -263,7 +259,7 @@ msgstr ""
 msgid "File retrieval failed (invalid data or path)"
 msgstr ""
 
-#: includes/class-qrcdr-plugin.php:1910
+#: includes/class-qrcdr-plugin.php:1911
 msgid "Filter by QR Codes"
 msgstr ""
 
@@ -537,6 +533,12 @@ msgstr ""
 
 #: template-parts/services/tab-vcard.php:137
 msgid "Post code"
+msgstr ""
+
+#. Description of the plugin
+msgid ""
+"Powerful, customizable frontend QR Code generator. Integrate via Gutenberg "
+"block or shortcode."
 msgstr ""
 
 #: includes/class-qrcdrsettings.php:315
