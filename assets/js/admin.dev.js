@@ -2,8 +2,8 @@
     "use strict";
     (function(element, components) {
         const el = element.createElement;
-        const {useState: useState, createRoot: createRoot} = element;
-        const {ColorPicker: ColorPicker} = components;
+        const {useState: useState, createRoot: createRoot, Fragment: Fragment} = element;
+        const {ColorPicker: ColorPicker, Panel: Panel, PanelBody: PanelBody, PanelRow: PanelRow} = components;
         function QrcdrColorPicker({initialColor: initialColor, inputName: inputName}) {
             const [color, setColor] = useState(initialColor);
             const wrapperStyle = {
@@ -23,6 +23,89 @@
                 type: "hidden",
                 name: inputName,
                 value: color
+            }));
+        }
+        function ColorSettingsPanel({initialQrColor: initialQrColor, initialBgColor: initialBgColor, nameQrColor: nameQrColor, nameBgColor: nameBgColor}) {
+            const [qrColor, setQrColor] = useState(initialQrColor);
+            const [bgColor, setBgColor] = useState(initialBgColor);
+            const placeholderContainerStyle = {
+                marginBottom: "20px",
+                maxWidth: "240px"
+            };
+            const placeholderOuterStyle = {
+                backgroundColor: bgColor,
+                width: "200px",
+                height: "200px",
+                padding: "10px",
+                boxSizing: "border-box",
+                transition: "background-color 0.3s ease",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center"
+            };
+            const colorPickersContainerStyle = {
+                display: "flex",
+                gap: "30px"
+            };
+            return el(Fragment, {}, el("div", {
+                style: placeholderContainerStyle
+            }, el("div", {
+                style: placeholderOuterStyle
+            }, el("svg", {
+                width: "100%",
+                height: "100%",
+                viewBox: "0 0 16 16",
+                fill: qrColor,
+                xmlns: "http://www.w3.org/2000/svg",
+                "aria-hidden": "true",
+                focusable: "false",
+                style: {
+                    transition: "fill 0.3s ease"
+                }
+            }, el("path", {
+                d: "M2 2h2v2H2z"
+            }), el("path", {
+                d: "M6 0v6H0V0zM5 1H1v4h4zM4 12H2v2h2z"
+            }), el("path", {
+                d: "M6 10v6H0v-6zm-5 1v4h4v-4zm11-9h2v2h-2z"
+            }), el("path", {
+                d: "M10 0v6h6V0zm5 1v4h-4V1zM8 1V0h1v2H8v2H7V1zm0 5V4h1v2zM6 8V7h1V6h1v2h1V7h5v1h-4v1H7V8zm0 0v1H2V8H1v1H0V7h3v1zm10 1h-1V7h1zm-1 0h-1v2h2v-1h-1zm-4 0h2v1h-1v1h-1zm2 3v-1h-1v1h-1v1H9v1h3v-2zm0 0h3v1h-2v1h-1zm-4-1v1h1v-2H7v1z"
+            }), el("path", {
+                d: "M7 12h1v3h4v1H7zm9 2v2h-3v-1h2v-1z"
+            })))), el("div", {
+                style: colorPickersContainerStyle
+            }, el("div", {}, el(ColorPicker, {
+                color: qrColor,
+                onChangeComplete: newColor => setQrColor(newColor.hex),
+                disableAlpha: true
+            }), el("input", {
+                type: "hidden",
+                name: nameQrColor,
+                value: qrColor
+            }), el("p", {
+                className: "description"
+            }, qrcdrAdminVars.i18n.fgColor)), el("div", {}, el(ColorPicker, {
+                color: bgColor,
+                onChangeComplete: newColor => setBgColor(newColor.hex),
+                disableAlpha: true
+            }), el("input", {
+                type: "hidden",
+                name: nameBgColor,
+                value: bgColor
+            }), el("p", {
+                className: "description"
+            }, qrcdrAdminVars.i18n.bgColor))));
+        }
+        function initializeColorSettingsPanel() {
+            const rootElement = document.getElementById("qrcdr-color-settings-root");
+            if (!rootElement) return;
+            const {qrColor: qrColor, qrBgcolor: qrBgcolor, nameQrColor: nameQrColor, nameQrBgcolor: nameQrBgcolor} = rootElement.dataset;
+            const root = createRoot(rootElement);
+            root.render(el(ColorSettingsPanel, {
+                initialQrColor: qrColor,
+                initialBgColor: qrBgcolor,
+                nameQrColor: nameQrColor,
+                nameBgColor: nameQrBgcolor
             }));
         }
         function initializeRangeSliders() {
@@ -84,9 +167,9 @@
                 placeholderUploadBtn.addEventListener("click", e => {
                     e.preventDefault();
                     mediaUploader = wp.media({
-                        title: "Choose Placeholder",
+                        title: qrcdrAdminVars.i18n.choosePlaceholder,
                         button: {
-                            text: "Choose Image"
+                            text: qrcdrAdminVars.i18n.chooseImage
                         },
                         multiple: false
                     });
@@ -112,9 +195,9 @@
                 watermarksUploadBtn.addEventListener("click", e => {
                     e.preventDefault();
                     mediaUploader = wp.media({
-                        title: "Choose Watermarks",
+                        title: qrcdrAdminVars.i18n.chooseWatermarks,
                         button: {
-                            text: "Choose Watermarks"
+                            text: qrcdrAdminVars.i18n.chooseWatermarks
                         },
                         multiple: "add"
                     });
@@ -154,6 +237,7 @@
             initializeTabs();
             initializeMediaUploader();
             initializeRangeSliders();
+            initializeColorSettingsPanel();
         });
     })(window.wp.element, window.wp.components);
 })();

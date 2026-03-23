@@ -2,11 +2,11 @@
 /**
  * Plugin Name: QRcdr
  * Plugin URI: https://qrcdr.pro
- * Description: Frontend QR code generator for visitors. Create custom static & dynamic codes with logos and SVG/PDF downloads. Gutenberg block & Shortcode included.
+ * Description: Give your visitors a frontend QR code generator. Custom colors, logos, 14+ data types, PNG, SVG and PDF export. Dynamic codes and analytics with PRO.
  * Author: Nicola Franchini
  * Text Domain: qrcdr
  * Domain Path: /languages
- * Version: 1.0.7
+ * Version: 1.0.8
  * Author URI: https://veno.es
  * License:       GPLv2 or later
  * License URI:   https://www.gnu.org/licenses/gpl-2.0.html
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QRCDR_VERSION', '1.0.7' );
+define( 'QRCDR_VERSION', '1.0.8' );
 define( 'QRCDR_PLUGIN_FILE', __FILE__ );
 
 /**
@@ -50,3 +50,6 @@ function qrcdr_settings() {
 function qrcdr_plugin() {
 	return QrCdr_Plugin::get_instance();
 }
+
+// Hook di disattivazione.
+register_deactivation_hook( QRCDR_PLUGIN_FILE, array( 'QrCdr_Plugin', 'deactivate' ) );

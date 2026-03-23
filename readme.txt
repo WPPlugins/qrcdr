@@ -1,18 +1,18 @@
-=== QRcdr - Custom & Dynamic QR Code Generator (Frontend) ===
+=== QRcdr – Frontend Generator for Custom and Dynamic QR Codes ===
 
 Author: Nicola Franchini
-Version: 1.0.7
-Stable tag: 1.0.7
+Version: 1.0.8
 Tested up to: 6.9
+Stable tag: 1.0.8
 Contributors: nicolafranchini
-Tags: qr code, qr code generator, qrcode, dynamic qr code, logo
+Tags: qr, qr code, qr code generator, dynamic qr code, qrcode
 Requires at least: 5.8
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://www.paypal.com/donate/?hosted_button_id=4HM5UWZTNBNJQ
 
-Frontend QR code generator for visitors. Create custom static & dynamic codes with logos and SVG/PDF downloads. Gutenberg block & Shortcode included.
+Give your visitors a frontend QR code generator. Custom colors, logos, 14+ data types, PNG, SVG and PDF export. Dynamic codes and analytics with PRO.
 
 == Description ==
 
@@ -22,7 +22,7 @@ The plugin is designed for seamless configuration using a **native Gutenberg blo
 
 While the free version provides a powerful tool for generating high-quality static codes, **QRcdr PRO** unlocks advanced marketing features such as dynamic QR codes, scan analytics, and a full subscription system (SaaS).
 
-👉 [Try the online demo and see it in action!](https://qrcdr.pro/)
+👉 [Try the online demo and see it in action!](https://qrcdr.pro/demo/)
 
 ---
 
@@ -38,7 +38,7 @@ While the free version provides a powerful tool for generating high-quality stat
   * **Logo Upload:** Allow users to center their own brand logo within the QR code.
 * **14+ Supported Data Types:**
   * Websites (URL), Plain Text, Email Addresses.
-  * Location (Google Maps), Phone Numbers, SMS, WhatsApp, Skype.
+  * Location (OpenStreetMap), Phone Numbers, SMS, WhatsApp, Skype.
   * Zoom Meetings, Wi-Fi Network Credentials.
   * vCard (Digital Business Card), Events (iCalendar).
   * PayPal Checkout and Bitcoin addresses.
@@ -126,6 +126,14 @@ This plugin uses OpenStreetMap services to display maps and locate coordinates.
 
 == Changelog ==
 
+= 1.0.8 =
+* Update: First Service tab active
+* Update: Option default tab removed
+* Update: Admin defaults preview
+* Update: Features accordion options improved
+* Fix: Schedule event to remove expired static QR codes
+* Fix: Set default border radius on new blocks
+
 = 1.0.7 =
 * Fix: Show frame fonts
 * Update: Discrete plugin review notice
@@ -138,12 +146,12 @@ This plugin uses OpenStreetMap services to display maps and locate coordinates.
 * Update: update scroll navigation icons
 
 = 1.0.4 =
-* Update: replace Spectrum Vanilla with Coloris.
+* Update: replace Spectrum Vanilla with Coloris
 * Fix: options feature icon
 * Update remove background feature
 
 = 1.0.3 =
-* Update: replace tempusdominus with flatpickr.
+* Update: replace tempusdominus with flatpickr
 * Update: export qrcdr_plugin()->utils
 * Fix: update block features when new ones are added to the plugin
 * Fix: keep openlayers css

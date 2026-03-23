@@ -169,6 +169,7 @@ table.media .column-title .media-icon img {
 .qrcdr-admin-ui .tablenav {
   height: auto;
   margin-bottom: 1em;
+  width: 100%;
 }
 
 .qrcdr-admin-ui .widefat td,
@@ -203,9 +204,8 @@ table.media .column-title .media-icon img {
 }
 
 .qrcdr-admin-ui .postbox.qrcdr-plan-box .handlediv {
-  pointer-events: none;
   margin-left: auto;
-  margin-right: 1em;
+  margin-right: 0;
 }
 
 .qrcdr-admin-ui .postbox.qrcdr-plan-box .handlediv:focus {
@@ -240,6 +240,7 @@ table.media .column-title .media-icon img {
 }
 
 .qrcdr-admin-ui input[type=text],
+.qrcdr-admin-ui input[type=url],
 .qrcdr-admin-ui input[type=number],
 .qrcdr-admin-ui input[type=password],
 .qrcdr-admin-ui input[type=search],
@@ -256,7 +257,10 @@ table.media .column-title .media-icon img {
 }
 
 .qrcdr-admin-ui input[type=text]:focus,
+.qrcdr-admin-ui input[type=url]:focus,
 .qrcdr-admin-ui input[type=number]:focus,
+.qrcdr-admin-ui input[type=password]:focus,
+.qrcdr-admin-ui input[type=search]:focus,
 .qrcdr-admin-ui textarea:focus {
   border-color: #2563eb !important;
   box-shadow: 0 0 0 1px #2563eb !important;
@@ -305,13 +309,15 @@ table.media .column-title .media-icon img {
 .qrcdr-admin-ui .postbox.qrcdr-plan-box .toggle-indicator::before {
   /* Proprietà FONDAMENTALI per visualizzare l'icona */
   font-family: "Dashicons";
-  content: "\f142"; /* Icona "freccia su" per lo stato aperto */
+  content: "\f142"; /* Icona "freccia su" per lo stato aperto 
+/*content: '\f460'; /* Icona "freccia su" per lo stato aperto */
   font-size: 20px;
   line-height: 1;
   font-weight: normal;
   font-style: normal;
   display: block;
-  left: 50%;
+  left: 0;
+  position: relative;
   color: #50575e;
   transition: transform 0.2s ease-in-out;
   -webkit-font-smoothing: antialiased;
@@ -324,7 +330,8 @@ table.media .column-title .media-icon img {
 
 /* 5. Cambia l'icona quando il pannello è chiuso */
 .qrcdr-admin-ui .postbox.qrcdr-plan-box.closed .toggle-indicator::before {
-  content: "\f140"; /* Icona "freccia giù" */
+  content: "\f140"; /* Icona "freccia giù" 
+/*content: '\f132';*/
 }
 
 .qrcdr-status-success {
@@ -460,6 +467,7 @@ table.media .column-title .media-icon img {
   max-width: 40%;
   padding: 1rem;
   box-sizing: border-box;
+  min-width: 400px;
 }
 
 /* Lista Link */
@@ -472,9 +480,19 @@ table.media .column-title .media-icon img {
 .qrcdr-sidebar-links li {
   display: flex;
   align-items: center;
-  padding: 8px 0;
+  padding: 8px 12px;
   border-bottom: 1px solid #f0f0f1;
   font-size: 13px;
+  font-weight: bold;
+  background: #fff;
+  border-radius: 4px;
+}
+
+.qrcdr-sidebar-links li > a,
+.qrcdr-sidebar-links li > span {
+  display: block;
+  padding: 8px;
+  text-decoration: none;
 }
 
 .qrcdr-sidebar-links li:last-child {
@@ -482,7 +500,6 @@ table.media .column-title .media-icon img {
 }
 
 .qrcdr-sidebar-links li .dashicons {
-  margin-right: 10px;
   font-size: 18px;
   width: 18px;
   height: 18px;

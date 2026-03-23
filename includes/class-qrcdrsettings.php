@@ -146,6 +146,20 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 				$style_dependencies,
 				$style_version
 			);
+
+			wp_localize_script(
+				'qrcdr-admin',
+				'qrcdrAdminVars',
+				array(
+					'i18n' => array(
+						'fgColor'    => esc_html__( 'Foreground color', 'qrcdr-pro' ),
+						'bgColor'    => esc_html__( 'Background color', 'qrcdr-pro' ),
+						'choosePlaceholder' => esc_html__( 'Choose Placeholder', 'qrcdr-pro' ),
+						'chooseImage'       => esc_html__( 'Choose Image', 'qrcdr-pro' ),
+						'chooseWatermarks'  => esc_html__( 'Choose Watermarks', 'qrcdr-pro' ),
+					),
+				)
+			);
 		}
 
 		/**
@@ -174,6 +188,30 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 		}
 
 		/**
+		 * Controlla se un plugin specifico è installato e attivo.
+		 * Presuppone che il codice venga eseguito nell'area di amministrazione.
+		 *
+		 * @param string $plugin_path Il percorso del plugin (es. 'qrcdr-pro/qrcdr-pro.php').
+		 * @return bool True se il plugin è installato E attivo, false altrimenti.
+		 */
+		function is_plugin_installed( $plugin_path ) {
+			// Essendo nell'area di amministrazione, le funzioni get_plugins() e is_plugin_active()
+			// sono già disponibili e non necessitano di require_once.
+
+			$all_installed_plugins = get_plugins(); // Recupera la lista di TUTTI i plugin installati.
+
+			// Primo check: Il plugin è installato?
+			if ( array_key_exists( $plugin_path, $all_installed_plugins ) ) {
+				// Se è installato, facciamo il secondo check: È attivo?
+				// is_plugin_active() è molto efficiente e controlla un'opzione nel database.
+				return is_plugin_active( $plugin_path );
+			}
+
+			// Se non è nemmeno installato, non può essere attivo.
+			return false;
+		}
+
+		/**
 		 * Options page callback
 		 */
 		public function create_admin_page() {
@@ -183,7 +221,7 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 			}
 			settings_errors();
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$active_tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'style';
+			$active_tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'options';
 
 			?>
 			<div class="wrap qrcdr-tab-nav">
@@ -192,11 +230,14 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 					<div class="qrcdr-pro-main-block">
 						<form method="post" action="options.php">
 							<nav class="nav-tab-wrapper">
-								<a href="#" data-tab-id="style" class="nav-tab <?php echo 'style' === $active_tab ? 'nav-tab-active' : ''; ?>">
-									<?php esc_attr_e( 'Style', 'qrcdr' ); ?>
-								</a>
 								<a href="#" data-tab-id="options" class="nav-tab <?php echo 'options' === $active_tab ? 'nav-tab-active' : ''; ?>">
-									<?php esc_attr_e( 'Options', 'qrcdr' ); ?>
+									<?php esc_attr_e( 'QR Code Options', 'qrcdr' ); ?>
+								</a>
+								<a href="#" data-tab-id="style" class="nav-tab <?php echo 'style' === $active_tab ? 'nav-tab-active' : ''; ?>">
+									<?php esc_attr_e( 'Generator Style', 'qrcdr' ); ?>
+								</a>
+								<a href="#" data-tab-id="logos" class="nav-tab <?php echo 'logos' === $active_tab ? 'nav-tab-active' : ''; ?>">
+									<?php esc_attr_e( 'Logos', 'qrcdr' ); ?>
 								</a>
 							</nav>
 						<?php
@@ -214,55 +255,56 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 						include_once ABSPATH . 'wp-admin/includes/plugin.php';
 					}
 
-					$is_pro_active = is_plugin_active( 'qrcdr-pro/qrcdr-pro.php' );
-					$is_templates_active = is_plugin_active( 'qrcdr-templates/qrcdr-templates.php' );
+					$pro_plugin_path = 'qrcdr-pro/qrcdr-pro.php';
+					$templates_plugin_path = 'qrcdr-templates/qrcdr-templates.php';
+
+					$is_pro_installed = $this->is_plugin_installed( $pro_plugin_path );
+					$is_templates_installed = $this->is_plugin_installed( $templates_plugin_path );
+
+					$is_pro_active = is_plugin_active( $pro_plugin_path );
+					$is_templates_active = is_plugin_active( $templates_plugin_path );
 					?>
 
-<?php
-/*
 					<aside class="qrcdr-sidebar" style="display: block;">
 						<div class="qrcdr-pro-teaser-sidebar <?php echo ! $is_pro_active ? 'is-locked' : ''; ?>">
 
-							<span class="qrcdr-badge">PRO Features</span>        
-							<?php if ( ! $is_pro_active ) : ?>
-								<h3>Download QRcdr PRO to unlock more features</h3>
-							<?php endif; ?>
+							<span class="qrcdr-badge"><?php esc_html_e( 'PRO Features', 'qrcdr' ); ?></span>        
 
 							<ul class="qrcdr-sidebar-links">
 								<!-- Link condizionali per QRcdr PRO -->
 								<li class="<?php echo ! $is_pro_active ? 'link-disabled' : ''; ?>">
 									<span class="dashicons dashicons-cart"></span>
 									<?php if ( $is_pro_active ) : ?>
-										<a href="admin.php?page=qrcdr-payment-gateways">Payment Gateways</a>
+										<a href="admin.php?page=qrcdr-payment-gateways"><?php esc_html_e( 'Payments', 'qrcdr' ); ?></a>
 									<?php else : ?>
-										<span>Payment Gateways <small>(Pro)</small></span>
+										<span><?php esc_html_e( 'Payments', 'qrcdr' ); ?> <small>(QRcdr Pro)</small></span>
 									<?php endif; ?>
 								</li>
 
 								<li class="<?php echo ! $is_pro_active ? 'link-disabled' : ''; ?>">
 									<span class="dashicons dashicons-calendar-alt"></span>
 									<?php if ( $is_pro_active ) : ?>
-										<a href="admin.php?page=qrcdr-subscription-plans">Subscription Plans</a>
+										<a href="admin.php?page=qrcdr-subscription-plans"><?php esc_html_e( 'Subscription Plans', 'qrcdr' ); ?></a>
 									<?php else : ?>
-										<span>Subscription Plans <small>(Pro)</small></span>
+										<span><?php esc_html_e( 'Subscription Plans', 'qrcdr' ); ?> <small>(QRcdr Pro)</small></span>
 									<?php endif; ?>
 								</li>
 
 								<li class="<?php echo ! $is_pro_active ? 'link-disabled' : ''; ?>">
 									<span class="dashicons dashicons-admin-users"></span>
 									<?php if ( $is_pro_active ) : ?>
-										<a href="admin.php?page=qrcdr-subscribed-users">Subscribed Users</a>
+										<a href="admin.php?page=qrcdr-subscribed-users"><?php esc_html_e( 'Customers', 'qrcdr' ); ?></a>
 									<?php else : ?>
-										<span>Subscribed Users <small>(Pro)</small></span>
+										<span><?php esc_html_e( 'Customers', 'qrcdr' ); ?> <small>(QRcdr Pro)</small></span>
 									<?php endif; ?>
 								</li>
 
 								<li class="<?php echo ! $is_pro_active ? 'link-disabled' : ''; ?>">
 									<span class="dashicons dashicons-admin-settings"></span>
 									<?php if ( $is_pro_active ) : ?>
-										<a href="admin.php?page=qrcdr-registration-account-settings">Registration & Accounts</a>
+										<a href="admin.php?page=qrcdr-settings-pages"><?php esc_html_e( 'Pages', 'qrcdr' ); ?></a>
 									<?php else : ?>
-										<span>Registration & Accounts <small>(Pro)</small></span>
+										<span><?php esc_html_e( 'Pages', 'qrcdr' ); ?> <small>(QRcdr Pro)</small></span>
 									<?php endif; ?>
 								</li>
 
@@ -270,24 +312,23 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 								<li class="<?php echo ! $is_templates_active ? 'link-disabled' : ''; ?>">
 									<span class="dashicons dashicons-layout"></span>
 									<?php if ( $is_templates_active ) : ?>
-										<a href="admin.php?page=qrcdr-settings-templates">QR Code Templates</a>
+										<a href="admin.php?page=qrcdr-settings-templates"><?php esc_html_e( 'Templates', 'qrcdr' ); ?></a>
 									<?php else : ?>
-										<span>QR Code Templates <small>(QRcdr Templates)</small></span>
+										<span><?php esc_html_e( 'Templates', 'qrcdr' ); ?> <small>(QRcdr Templates)</small></span>
 									<?php endif; ?>
 								</li>
 							</ul>
 
 							<?php if ( ! $is_pro_active ) : ?>
 								<div class="qrcdr-upsell-cta">
-									<p>Unlock dynamic codes, analytics and SaaS mode.</p>
-									<a href="https://qrcdr.pro/" target="_blank" class="button button-primary button-hero">
-										Upgrade to PRO</span>
+									<p><?php esc_html_e( 'Unlock dynamic codes, analytics and SaaS mode.', 'qrcdr' ); ?></p>
+									<a href="https://qrcdr.pro/landing" target="_blank" class="button button-primary button-hero">
+										<?php esc_html_e( 'Upgrade to PRO', 'qrcdr' ); ?></span>
 									</a>
 								</div>
 							<?php endif; ?>
 						</div>
 					</aside>
-*/ ?>
 				</div>
 			</div>
 			<?php
@@ -306,9 +347,9 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 
 			// Il contenitore che il nostro JS troverà. Nota la classe comune.
 			echo '<div class="qrcdr-color-picker-component" 
-					   data-initial-color="' . esc_attr( $option_value ) . '"
-					   data-input-name="' . esc_attr( $input_name ) . '"></div>';
-			echo '<p class="description">' . esc_html( $description ) . '</p>';
+				data-initial-color="' . esc_attr( $option_value ) . '"
+				data-input-name="' . esc_attr( $input_name ) . '"></div>
+				<p class="description">' . esc_html( $description ) . '</p>';
 		}
 
 		/**
@@ -317,7 +358,7 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 		public function page_init() {
 
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$active_tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'style';
+			$active_tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'options';
 
 			register_setting(
 				$this->settings_group, // Option group.
@@ -328,8 +369,65 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 			);
 
 			add_settings_section(
+				'options_panel',
+				esc_html__( 'Default Options', 'qrcdr' ),
+				array( $this, 'print_section_info' ),
+				$this->settings,
+				array(
+					'before_section' => '<div class="tabs-content ' . ( 'options' === $active_tab ? 'active' : '' ) . '" id="qrcdr-tab-options">',
+					'after_section' => '</div>',
+				)
+			);
+
+			add_settings_field(
+				'delete_old',
+				esc_html__( 'Delete static QR codes', 'qrcdr' ),
+				array( $this, 'delete_old_callback' ),
+				$this->settings,
+				'options_panel'
+			);
+
+			add_settings_field(
+				'qr_colors',
+				esc_html__( 'Default QR code colors', 'qrcdr' ),
+				array( $this, 'qr_colors_callback' ), // Nuova funzione di callback.
+				$this->settings,
+				'options_panel'
+			);
+
+			add_settings_field(
+				'precision',
+				esc_html__( 'Precision', 'qrcdr' ),
+				array( $this, 'precision_callback' ),
+				$this->settings,
+				'options_panel'
+			);
+			add_settings_field(
+				'size',
+				esc_html__( 'Size', 'qrcdr' ),
+				array( $this, 'size_callback' ),
+				$this->settings,
+				'options_panel'
+			);
+
+			add_settings_field(
+				'lat',
+				esc_html__( 'Initial map latitude', 'qrcdr' ),
+				array( $this, 'lat_callback' ),
+				$this->settings,
+				'options_panel'
+			);
+			add_settings_field(
+				'lng',
+				esc_html__( 'Initial map longitude', 'qrcdr' ),
+				array( $this, 'lng_callback' ),
+				$this->settings,
+				'options_panel'
+			);
+
+			add_settings_section(
 				'style_panel',
-				esc_html__( 'Style', 'qrcdr' ),
+				esc_html__( 'Default Generator UI Style', 'qrcdr' ),
 				array( $this, 'print_section_info' ),
 				$this->settings,
 				array(
@@ -362,79 +460,22 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 			);
 
 			add_settings_section(
-				'options_panel',
-				esc_html__( 'Options', 'qrcdr' ),
+				'logos_panel',
+				esc_html__( 'Available Logos', 'qrcdr' ),
 				array( $this, 'print_section_info' ),
 				$this->settings,
 				array(
-					'before_section' => '<div class="tabs-content ' . ( 'options' === $active_tab ? 'active' : '' ) . '" id="qrcdr-tab-options">',
+					'before_section' => '<div class="tabs-content ' . ( 'logos' === $active_tab ? 'active' : '' ) . '" id="qrcdr-tab-logos">',
 					'after_section' => '</div>',
 				)
 			);
-			add_settings_field(
-				'qr_color',
-				esc_html__( 'Default foreground color', 'qrcdr' ),
-				array( $this, 'qr_color_callback' ),
-				$this->settings,
-				'options_panel'
-			);
-			add_settings_field(
-				'qr_bgcolor',
-				esc_html__( 'Default background color', 'qrcdr' ),
-				array( $this, 'qr_bgcolor_callback' ),
-				$this->settings,
-				'options_panel'
-			);
 
-			add_settings_field(
-				'default_tab',
-				esc_html__( 'Default tab', 'qrcdr' ),
-				array( $this, 'default_tab_callback' ),
-				$this->settings,
-				'options_panel'
-			);
-			add_settings_field(
-				'precision',
-				esc_html__( 'Precision', 'qrcdr' ),
-				array( $this, 'precision_callback' ),
-				$this->settings,
-				'options_panel'
-			);
-			add_settings_field(
-				'size',
-				esc_html__( 'Size', 'qrcdr' ),
-				array( $this, 'size_callback' ),
-				$this->settings,
-				'options_panel'
-			);
 			add_settings_field(
 				'watermarks',
 				esc_html__( 'Watermarks', 'qrcdr' ),
 				array( $this, 'watermarks_callback' ),
 				$this->settings,
-				'options_panel'
-			);
-			add_settings_field(
-				'delete_old',
-				esc_html__( 'Delete static QR codes', 'qrcdr' ),
-				array( $this, 'delete_old_callback' ),
-				$this->settings,
-				'options_panel'
-			);
-
-			add_settings_field(
-				'lat',
-				esc_html__( 'Default map latitude', 'qrcdr' ),
-				array( $this, 'lat_callback' ),
-				$this->settings,
-				'options_panel'
-			);
-			add_settings_field(
-				'lng',
-				esc_html__( 'Default map longitude', 'qrcdr' ),
-				array( $this, 'lng_callback' ),
-				$this->settings,
-				'options_panel'
+				'logos_panel'
 			);
 		}
 
@@ -600,25 +641,21 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 		}
 
 		/**
-		 * Foreground color
+		 * QR code colors
 		 */
-		public function qr_color_callback() {
-			$this->render_color_picker_field(
-				'qr_color',
-				'#000000',
-				__( 'Default foreground color for new QR codes', 'qrcdr' )
-			);
-		}
-
-		/**
-		 * BG color
-		 */
-		public function qr_bgcolor_callback() {
-			$this->render_color_picker_field(
-				'qr_bgcolor',
-				'#FFFFFF',
-				__( 'Default background color for new QR codes', 'qrcdr' )
-			);
+		public function qr_colors_callback() {
+			$qr_color   = $this->get_option( 'qr_color', '#000000' );
+			$qr_bgcolor = $this->get_option( 'qr_bgcolor', '#FFFFFF' );
+			?>
+			<div id="qrcdr-color-settings-root" 
+				 data-qr-color="<?php echo esc_attr( $qr_color ); ?>"
+				 data-qr-bgcolor="<?php echo esc_attr( $qr_bgcolor ); ?>"
+				 data-name-qr-color="<?php echo esc_attr( $this->options_name . '[qr_color]' ); ?>"
+				 data-name-qr-bgcolor="<?php echo esc_attr( $this->options_name . '[qr_bgcolor]' ); ?>"
+			>
+			<!-- React monterà qui il componente -->
+			</div>
+			<?php
 		}
 
 		/**
@@ -639,39 +676,6 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 				printf( '<option value="' . esc_attr( $key ) . '" ' . selected( $optionprecision, $key, false ) . '>%s</option>', esc_html( $value ) );
 			}
 			echo '</select>';
-		}
-
-		/**
-		 * Default Tab
-		 */
-		public function default_tab_callback() {
-			$optiontab = $this->get_option( 'default_tab', '.qrcdr-link' );
-
-			$tab_options = array(
-				'.qrcdr-link' => __( 'Link', 'qrcdr' ),
-				'.qrcdr-text' => __( 'Text', 'qrcdr' ),
-				'.qrcdr-email' => __( 'E-mail', 'qrcdr' ),
-				'.qrcdr-location' => __( 'Location', 'qrcdr' ),
-				'.qrcdr-tel' => __( 'Phone', 'qrcdr' ),
-				'.qrcdr-sms' => __( 'SMS', 'qrcdr' ),
-				'.qrcdr-whatsapp' => __( 'WhatsApp', 'qrcdr' ),
-				'.qrcdr-skype' => __( 'Skype', 'qrcdr' ),
-				'.qrcdr-zoom' => __( 'Zoom', 'qrcdr' ),
-				'.qrcdr-wifi' => __( 'WiFi', 'qrcdr' ),
-				'.qrcdr-vcard' => __( 'V-card', 'qrcdr' ),
-				'.qrcdr-event' => __( 'Event', 'qrcdr' ),
-				'.qrcdr-paypal' => __( 'PayPal', 'qrcdr' ),
-				'.qrcdr-bitcoin' => __( 'Bitcoin', 'qrcdr' ),
-			);
-			?>
-		<select name="<?php echo esc_attr( $this->options_name ); ?>[default_tab]">
-			<?php
-			foreach ( $tab_options as $key => $option ) {
-				printf( '<option value="' . esc_attr( $key ) . '" ' . selected( $optiontab, $key, false ) . '>%s</option>', esc_html( $option ) );
-			}
-			?>
-		</select>
-			<?php
 		}
 
 		/**
@@ -766,8 +770,8 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 		 * @return void
 		 */
 		public function display_review_notice() {
-			// Verifica se siamo in una pagina di admin e se il parametro 'page' inizia con 'qrcdr-'
-			if ( ! isset( $_GET['page'] ) || strpos( $_GET['page'], 'qrcdr-' ) !== 0 ) {
+			// Verifica se siamo in una pagina di admin e se il parametro 'page' inizia con 'qrcdr-'.
+			if ( ! isset( $_GET['page'] ) || strpos( sanitize_text_field( wp_unslash( $_GET['page'] ) ), 'qrcdr-' ) !== 0 ) {
 				return;
 			}
 

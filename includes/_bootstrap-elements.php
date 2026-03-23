@@ -17,6 +17,7 @@ badge
 bg-light
 bg-dark
 bg-primary
+bg-white
 collapse
 collapsed
 accordion-collapse

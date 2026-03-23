@@ -34,13 +34,17 @@ $qrcdr_feature_data = array(
 ?>
 <div class="accordion qrcdr-options-collapse" id="QRCDRcollapseSettings-<?php echo esc_attr( $form_id ); ?>">
 	<?php
-	foreach ( $qrcdr_features as $qrcdr_feature ) :
+	$feature_count = 0;
+	foreach ( $qrcdr_features as $feature_key => $qrcdr_feature ) :
 
 		if ( ! isset( $qrcdr_feature_data[ $qrcdr_feature ] ) ) {
 			continue;
 		}
 		$qrcdr_current_feature = $qrcdr_feature_data[ $qrcdr_feature ];
 		$qrcdr_collapse_id = 'collapse' . ucfirst( $qrcdr_feature ) . '-' . esc_attr( $form_id );
+
+		$feature_count++;
+		$collapsed = $single && 1 !== $feature_count ? '' : $collapsed;
 		?>
 		<div class="accordion-item" data-qrcdr-feature="<?php echo esc_attr( $qrcdr_feature ); ?>">
 			<div class="d-grid">

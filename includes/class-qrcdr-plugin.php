@@ -128,17 +128,24 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 			add_action( 'wp_ajax_qrcdr_png', array( $this, 'ajax_png' ) );
 			add_action( 'wp_ajax_nopriv_qrcdr_png', array( $this, 'ajax_png' ) );
 
-			add_action( 'qrcdr_cron_hook', array( $this, 'delete_old_qrcodes' ) );
 			add_shortcode( 'qrcdr', array( $this, 'do_shortcode' ) );
 
 			add_action( 'pre_get_posts', array( $this, 'hide_qrcdr_media_from_library' ) );
-
 			add_action( 'restrict_manage_posts', array( $this, 'add_media_taxonomy_filter' ) );
 
+			// Download PDF.
 			add_action( 'init', array( $this, 'register_download_rewrite_rule' ) );
 			add_filter( 'query_vars', array( $this, 'register_download_query_var' ) );
 			add_action( 'wp_ajax_qrcdr_download_pdf', array( $this, 'handle_pdf' ) );
 			add_action( 'wp_ajax_nopriv_qrcdr_download_pdf', array( $this, 'handle_pdf' ) );
+
+			add_action( 'qrcdr_cron_hook', array( $this, 'delete_old_qrcodes' ) );
+
+			// Controllo di sicurezza per aggiornamenti o se il cron salta per qualche motivo.
+			if ( is_admin() && ! wp_next_scheduled( 'qrcdr_cron_hook' ) ) {
+				wp_schedule_event( time(), 'daily', 'qrcdr_cron_hook' );
+			}
+
 			if ( ! is_admin() ) {
 				add_action( 'template_redirect', array( $this, 'intercept_pdf_download' ) );
 			}
@@ -236,10 +243,25 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 		}
 
 		/**
+		 * Operazioni da eseguire alla disattivazione (pulizia)
+		 */
+		public static function deactivate() {
+			$timestamp = wp_next_scheduled( 'qrcdr_cron_hook' );
+			if ( $timestamp ) {
+				wp_unschedule_event( $timestamp, 'qrcdr_cron_hook' );
+			}
+		}
+
+		/**
 		 * Delete old qrcodes
 		 */
 		public function delete_old_qrcodes() {
 			$lifetime = qrcdr_settings()->get_option( 'delete_old', '1 day ago' );
+
+			if ( empty( $lifetime ) ) {
+				$lifetime = '1 day ago';
+			}
+
 			$batch_size = 200; // Elimina 200 allegati per ciclo. Un valore sicuro.
 
 			$args = array(
@@ -406,6 +428,7 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 				'tabs'     => (object) $tabs,
 				'features' => (object) $features,
 				'main_color' => qrcdr_settings()->get_option( 'primary_color', '#671AFF' ),
+				'border_radius' => qrcdr_settings()->get_option( 'border_radius', 0 ),
 				'i18n' => array(
 					'features_accordion' => __( 'Features accordion', 'qrcdr' ),
 					'services' => __( 'Services', 'qrcdr' ),
@@ -1778,16 +1801,15 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 			$qrcdr_sidebar = esc_attr( $args['sidebar'] );
 			$qrcdr_tabs = array_filter( explode( ',', esc_attr( $args['tabs'] ) ) );
 			$qrcdr_features = array_filter( explode( ',', esc_attr( $args['features'] ) ) );
-			$collapse = (bool) $args['collapse'];
-			$single = (bool) $args['single'];
+			$collapse = wp_validate_boolean( $args['collapse'] );
+			$single = wp_validate_boolean( $args['single'] );
 
 			if ( empty( $qrcdr_tabs ) ) {
 				return __( 'Please select at least one service for the QR code generator', 'qrcdr' );
 			}
 
-			$getsection = qrcdr_settings()->get_option( 'default_tab', '.qrcdr-link' );
-			$drysection = explode( '.qrcdr-', $getsection );
-			$getsection = in_array( $drysection[1], $qrcdr_tabs ) ? $getsection : '.qrcdr-' . $qrcdr_tabs[0];
+			// First section as default.
+			$getsection = '.qrcdr-' . $qrcdr_tabs[0];
 
 			$wrapper_class = ' qrcdr-dynamic';
 			$accordion_parent = $single ? '#QRCDRcollapseSettings-' . $form_id : '';
