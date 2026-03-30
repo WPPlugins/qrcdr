@@ -8099,7 +8099,7 @@
             format: "hex",
             alpha: false,
             forceAlpha: false,
-            focusInput: false,
+            focusInput: true,
             selectInput: false
         });
     }
@@ -8315,23 +8315,6 @@
                                         input.value = getinputs[key];
                                     }
                                 });
-                            }
-                        }
-                        if (tab.dataset.qrcdrSection == "location") {
-                            if (resizemap_btn) {
-                                resizemap_btn.click();
-                            }
-                        }
-                        if (tab.dataset.qrcdrSection == "pdf") {
-                            const pdf_info_btn = obj.querySelector(".qrcdr-pdf-info");
-                            if (pdf_info_btn) {
-                                pdf_info_btn.click();
-                            }
-                        }
-                        if (tab.dataset.qrcdrSection == "mp3") {
-                            const mp3_info_btn = obj.querySelector(".qrcdr-mp3-info");
-                            if (mp3_info_btn) {
-                                mp3_info_btn.click();
                             }
                         }
                     }

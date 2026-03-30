@@ -13142,6 +13142,10 @@ a > .qrcdr-wrapper code {
   color: var(--qrcdr-primary);
 }
 
+.qrcdr-wrapper .nav-tabs .nav-link:focus, .qrcdr-wrapper .nav-tabs .nav-link:hover {
+  border-color: transparent !important;
+}
+
 .qrcdr-wrapper .table > :not(caption) > * > * {
   color: inherit;
 }
@@ -13977,6 +13981,7 @@ input[type=range].qrcdr-slider-input:focus::-ms-fill-upper {
   white-space: nowrap;
   -ms-overflow-style: none;
   scrollbar-width: none;
+  margin: 0 20px;
 }
 
 .qrcdr-scrolling-nav::-webkit-scrollbar {
@@ -14039,10 +14044,13 @@ input[type=range].qrcdr-slider-input:focus::-ms-fill-upper {
   border-radius: var(--qrcdr-border-radius);
   overflow: hidden;
   width: 100%;
+  -webkit-box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
 }
 
 .clr-field button {
-  width: 2.2rem;
+  width: 100%;
 }
 
 .clr-field button::after {
@@ -14051,4 +14059,20 @@ input[type=range].qrcdr-slider-input:focus::-ms-fill-upper {
 
 .qrcdr-wrapper .tab-content > .active {
   opacity: 1;
+}
+
+.qrcdr-wrapper .btn-glass {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: var(--qrcdr-border-radius);
+  outline: none;
+  background-color: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 60%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+  color: inherit;
+  font-size: 16px;
 }

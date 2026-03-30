@@ -1741,7 +1741,8 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 			$brightness = ( $rgb_array['r'] * 299 + $rgb_array['g'] * 587 + $rgb_array['b'] * 114 ) / 1000;
 
 			$maintext = ( $brightness > 128 ) ? '#1E1E1E' : '#F6F6F6';
-			$linkcolor = ( $brightness > 128 ) ? '#1E1E1E' : $maincolor;
+			// $linkcolor = ( $brightness > 128 ) ? '#1E1E1E' : $maincolor;
+			$linkcolor = $maincolor;
 
 			return array(
 				'primary'      => $maincolor,

@@ -1,9 +1,9 @@
 === QRcdr – Frontend Generator for Custom and Dynamic QR Codes ===
 
 Author: Nicola Franchini
-Version: 1.0.8
+Version: 1.0.9
 Tested up to: 6.9
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 Contributors: nicolafranchini
 Tags: qr, qr code, qr code generator, dynamic qr code, qrcode
 Requires at least: 5.8
@@ -43,6 +43,15 @@ While the free version provides a powerful tool for generating high-quality stat
   * vCard (Digital Business Card), Events (iCalendar).
   * PayPal Checkout and Bitcoin addresses.
 * **High-Resolution Downloads:** Immediate export in **PNG, SVG, and PDF** formats, ready for digital use or professional printing.
+
+### 🔒 Privacy & Performance: The Self-Hosted Advantage
+
+Unlike many QR generators that rely on external cloud APIs, **QRcdr runs entirely on your own server**. This provides a professional, high-performance foundation for your site:
+
+* **100% Private & GDPR Ready:** Since all generation happens locally, sensitive user data (such as Wi-Fi passwords or contact details) never leaves your server.
+* **Optimal Speed:** Benefit from instant QR code generation. By processing requests on-site, you eliminate the latency of third-party API calls, ensuring a snappier experience for your visitors.
+* **Total Autonomy:** The generation engine is fully integrated into the plugin. Your tool remains available and under your direct control at all times, independent of external service status.
+* **Data Sovereignty:** No third-party tracking pixels or external scripts are involved in the process. You maintain full ownership of your site’s data and your users' privacy.
 
 ---
 
@@ -125,6 +134,12 @@ This plugin uses OpenStreetMap services to display maps and locate coordinates.
 * Default maps data provided by: **OpenStreetMap** under [ODbL](https://www.openstreetmap.org/copyright).
 
 == Changelog ==
+
+= 1.0.9 =
+* New: Liquid glass scroll buttons
+* Update: New UI for colorpickers
+* Update: UI improvements
+* Update: Code optimization
 
 = 1.0.8 =
 * Update: First Service tab active

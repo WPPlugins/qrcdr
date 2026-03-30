@@ -31,7 +31,7 @@ if ( 'vertical' == $qrcdr_layout ) {
 <div class="<?php echo esc_attr( $qrcdr_wrapperclass ); ?>">
 	<div class="qrcdr-scrolling-nav-component">
 		<div class="qrcdr-scrolling-nav-wrapper">
-			<button class="btn btn-primary qrcdr-scroll-btn shadow-sm qrcdr-scroll-btn-left">
+			<button class="btn btn-glass qrcdr-scroll-btn qrcdr-scroll-btn-left">
 				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-left" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/></svg>
 			</button>
 			<div class="qrcdr-scrolling-nav">
@@ -139,7 +139,7 @@ do_action( 'qrcdr_wp_after_nav_services', $hook_data );
 ?>
 				</ul>
 			</div>
-			<button class="btn btn-primary qrcdr-scroll-btn shadow-sm qrcdr-scroll-btn-right">
+			<button class="btn btn-glass qrcdr-scroll-btn qrcdr-scroll-btn-right">
 				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-right" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/></svg>
 			</button>
 		</div>

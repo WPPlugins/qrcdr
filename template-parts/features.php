@@ -46,9 +46,9 @@ $qrcdr_feature_data = array(
 		$feature_count++;
 		$collapsed = $single && 1 !== $feature_count ? '' : $collapsed;
 		?>
-		<div class="accordion-item" data-qrcdr-feature="<?php echo esc_attr( $qrcdr_feature ); ?>">
+		<div class="accordion-item mb-2" data-qrcdr-feature="<?php echo esc_attr( $qrcdr_feature ); ?>">
 			<div class="d-grid">
-				<button class="btn btn-outline-primary btn-lg btn-block text-start text-left mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#<?php echo esc_attr( $qrcdr_collapse_id ); ?>">
+				<button class="btn btn-outline-primary btn-lg btn-block text-start text-left" type="button" data-bs-toggle="collapse" data-bs-target="#<?php echo esc_attr( $qrcdr_collapse_id ); ?>">
 					<?php echo wp_kses( $qrcdr_current_feature['svg'], $qrcdr_allowed_pattern_tags ); ?>
 					<span class="vertical-middle"><?php echo esc_html( $qrcdr_current_feature['label'] ); ?></span>
 				</button>
