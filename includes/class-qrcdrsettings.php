@@ -268,6 +268,32 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 					<aside class="qrcdr-sidebar" style="display: block;">
 						<div class="qrcdr-pro-teaser-sidebar <?php echo ! $is_pro_active ? 'is-locked' : ''; ?>">
 
+
+							<?php if ( ! $is_pro_active ) :
+								/*
+								?>
+								<div class="qrcdr-upsell-cta">
+									<p><?php esc_html_e( 'Unlock dynamic codes, analytics and SaaS mode.', 'qrcdr' ); ?></p>
+									<a href="https://qrcdr.pro/landing" target="_blank" class="button button-primary button-hero">
+										<?php esc_html_e( 'Upgrade to PRO', 'qrcdr' ); ?>
+									</a>
+								</div>
+							<?php
+							*/
+							?>
+								<div class="qrcdr-upsell-promo">
+									<h3>🚀 Launch Month Special</h3> 
+									<p>Unlock dynamic codes, advanced analytics, and full SaaS mode today.</p>
+									<p>Use coupon code <strong>LAUNCH20QRCDR</strong> at checkout to save <strong>20%</strong> on your license! (Offer valid this month only).</p>
+									<div class="qrcdr-upsell-cta">
+									<a href="https://veno.es/shop" target="_blank" class="button button-primary button-hero">
+										Upgrade to PRO & Save 20%
+									</a>
+								</div>
+								</div>
+							<?php
+							endif; ?>
+
 							<span class="qrcdr-badge"><?php esc_html_e( 'PRO Features', 'qrcdr' ); ?></span>        
 
 							<ul class="qrcdr-sidebar-links">
@@ -308,7 +334,15 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 									<?php endif; ?>
 								</li>
 
-								<!-- Link condizionale per QRcdr Templates -->
+								<li class="<?php echo ! $is_pro_active ? 'link-disabled' : ''; ?>">
+									<span class="dashicons dashicons-email"></span>
+									<?php if ( $is_pro_active ) : ?>
+										<a href="admin.php?page=qrcdr-email-settings"><?php esc_html_e( 'E-Mails', 'qrcdr' ); ?></a>
+									<?php else : ?>
+										<span><?php esc_html_e( 'E-Mails', 'qrcdr' ); ?> <small>(QRcdr Pro)</small></span>
+									<?php endif; ?>
+								</li>
+
 								<li class="<?php echo ! $is_templates_active ? 'link-disabled' : ''; ?>">
 									<span class="dashicons dashicons-layout"></span>
 									<?php if ( $is_templates_active ) : ?>
@@ -319,14 +353,20 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 								</li>
 							</ul>
 
-							<?php if ( ! $is_pro_active ) : ?>
+							<?php if ( ! $is_pro_active ) :
+								/*
+								?>
 								<div class="qrcdr-upsell-cta">
 									<p><?php esc_html_e( 'Unlock dynamic codes, analytics and SaaS mode.', 'qrcdr' ); ?></p>
 									<a href="https://qrcdr.pro/landing" target="_blank" class="button button-primary button-hero">
-										<?php esc_html_e( 'Upgrade to PRO', 'qrcdr' ); ?></span>
+										<?php esc_html_e( 'Upgrade to PRO', 'qrcdr' ); ?>
 									</a>
 								</div>
-							<?php endif; ?>
+							<?php
+							*/
+							?>
+							<?php
+							endif; ?>
 						</div>
 					</aside>
 				</div>

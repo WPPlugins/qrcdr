@@ -526,10 +526,27 @@ table.media .column-title .media-icon img {
 }
 
 /* Sezione CTA Upsell */
+.qrcdr-upsell-promo {
+  background: #13181D;
+  color: #fff;
+  padding: 1rem;
+  border-radius: 12px;
+  font-size: 1rem;
+  margin-bottom: 1rem;
+}
+
+.qrcdr-upsell-promo h1, .qrcdr-upsell-promo h2, .qrcdr-upsell-promo h3 {
+  color: #fff;
+}
+
+.qrcdr-upsell-promo p {
+  font-size: 1rem;
+}
+
 .qrcdr-upsell-cta {
   margin-top: 20px;
   padding-top: 15px;
-  border-top: 2px dashed #f0f0f1;
+  border-top: 2px dashed #d2d2d2;
   text-align: center;
 }
 

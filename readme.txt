@@ -1,9 +1,9 @@
 === QRcdr – Frontend Generator for Custom and Dynamic QR Codes ===
 
 Author: Nicola Franchini
-Version: 1.0.9
+Version: 1.1.0
 Tested up to: 6.9
-Stable tag: 1.0.9
+Stable tag: 1.1.0
 Contributors: nicolafranchini
 Tags: qr, qr code, qr code generator, dynamic qr code, qrcode
 Requires at least: 5.8
@@ -133,7 +133,16 @@ This plugin uses OpenStreetMap services to display maps and locate coordinates.
 
 * Default maps data provided by: **OpenStreetMap** under [ODbL](https://www.openstreetmap.org/copyright).
 
+== Upgrade Notice ==
+
+= 1.1.0 =
+QRcdr PRO is officially LIVE! Turn your WordPress into a full-scale QR Code business. Unlock dynamic editing, scan analytics, and native SaaS monetization. See what’s new at https://qrcdr.pro/landing/
+
 == Changelog ==
+
+= 1.1.0 =
+* New: QRcdr PRO custom email template
+* Update: QRcdr PRO Launch
 
 = 1.0.9 =
 * New: Liquid glass scroll buttons
