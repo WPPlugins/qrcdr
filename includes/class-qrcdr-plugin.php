@@ -338,95 +338,24 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 		 * Register block editor assets
 		 */
 		public function init_gutenberg() {
-			$default_tabs = array(
-				'link'     => array(
-					'label' => __( 'Link', 'qrcdr' ),
-					'className' => '',
-				),
-				'text'     => array(
-					'label' => __( 'Text', 'qrcdr' ),
-					'className' => '',
-				),
-				'email'    => array(
-					'label' => __( 'E-mail', 'qrcdr' ),
-					'className' => '',
-				),
-				'location' => array(
-					'label' => __( 'Location', 'qrcdr' ),
-					'className' => '',
-				),
-				'tel'      => array(
-					'label' => __( 'Phone', 'qrcdr' ),
-					'className' => '',
-				),
-				'sms'      => array(
-					'label' => __( 'SMS', 'qrcdr' ),
-					'className' => '',
-				),
-				'whatsapp' => array(
-					'label' => __( 'WhatsApp', 'qrcdr' ),
-					'className' => '',
-				),
-				'skype'    => array(
-					'label' => __( 'Skype', 'qrcdr' ),
-					'className' => '',
-				),
-				'zoom'     => array(
-					'label' => __( 'Zoom', 'qrcdr' ),
-					'className' => '',
-				),
-				'wifi'     => array(
-					'label' => __( 'WiFi', 'qrcdr' ),
-					'className' => '',
-				),
-				'vcard' => array(
-					'label' => __( 'V-card', 'qrcdr' ),
-					'className' => '',
-				),
-				'event' => array(
-					'label' => __( 'Event', 'qrcdr' ),
-					'className' => '',
-				),
-				'paypal' => array(
-					'label' => __( 'PayPal', 'qrcdr' ),
-					'className' => '',
-				),
-				'bitcoin' => array(
-					'label' => __( 'Bitcoin', 'qrcdr' ),
-					'className' => '',
-				),
-			);
+			$tabs = qrcdr_blueprint()->get_tabs();
+			$features = qrcdr_blueprint()->get_features();
 
-			$default_features = array(
-				'colors' => array(
-					'label' => __( 'Colors', 'qrcdr' ),
-					'className' => '',
-				),
-				'design' => array(
-					'label' => __( 'Patterns', 'qrcdr' ),
-					'className' => '',
-				),
-				'logo' => array(
-					'label' => __( 'Logo', 'qrcdr' ),
-					'className' => '',
-				),
-				'frame' => array(
-					'label' => __( 'Frame', 'qrcdr' ),
-					'className' => '',
-				),
-				'options' => array(
-					'label' => __( 'Options', 'qrcdr' ),
-					'className' => '',
-				),
-			);
-
-			// Rendi le opzioni filtrabili.
-			$tabs = apply_filters( 'qrcdr_available_tabs', $default_tabs );
-			$features = apply_filters( 'qrcdr_available_features', $default_features );
+			$simplify = function ( $items ) {
+				return array_map(
+					function ( $item ) {
+						return array(
+							'label'     => $item['label'] ?? '',
+							'className' => $item['className'] ?? '',
+						);
+					},
+					$items
+				);
+			};
 
 			$atts = array(
-				'tabs'     => (object) $tabs,
-				'features' => (object) $features,
+				'tabs'     => (object) $simplify( $tabs ),
+				'features' => (object) $simplify( $features ),
 				'main_color' => qrcdr_settings()->get_option( 'primary_color', '#671AFF' ),
 				'border_radius' => qrcdr_settings()->get_option( 'border_radius', 0 ),
 				'i18n' => array(
@@ -1207,7 +1136,7 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 
 					case 'skype':
 						$skype = isset( $get_content['skype'] ) ? sanitize_text_field( $get_content['skype'] ) : false;
-						$skypetype = isset( $get_content['skypeType'] ) ? sanitize_text_field( $get_content['skypeType'] ) : 'chat';
+						$skypetype = isset( $get_content['skype_type'] ) ? sanitize_text_field( $get_content['skype_type'] ) : 'chat';
 
 						if ( $skype ) {
 							$output_data = 'skype:' . urlencode( $skype ) . '?' . $skypetype;
@@ -1442,16 +1371,25 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 			$stringfrontcolor = $setfrontcolor ? $setfrontcolor : qrcdr_settings()->get_option( 'qr_color', '#000000' );
 
 			$optionlogo = isset( $get_data['optionlogo'] ) ? $get_data['optionlogo'] : false;
-			$pattern = isset( $get_data['pattern'] ) ? $get_data['pattern'] : false;
 
+			$qrcdr_patterns_lib = qrcdr_patterns()->get_patterns();
+			$qrcdr_patterns = $qrcdr_patterns_lib['patterns'];
+			$qrcdr_markers = $qrcdr_patterns_lib['markers'];
+
+			$pattern = isset( $get_data['pattern'] ) ? $get_data['pattern'] : false;
 			$marker_out = isset( $get_data['marker_out'] ) ? $get_data['marker_out'] : false;
 			$marker_in = isset( $get_data['marker_in'] ) ? $get_data['marker_in'] : false;
+
+			$pattern_path = $pattern && isset( $qrcdr_patterns[ $pattern ] ) ? $qrcdr_patterns[ $pattern ] : ( isset( $qrcdr_patterns['default'] ) ? $qrcdr_patterns['default'] : array() );
+			$marker_out_path = $marker_out && isset( $qrcdr_markers[ $marker_out ] ) ? $qrcdr_markers[ $marker_out ] : ( isset( $qrcdr_markers['default'] ) ? $qrcdr_markers['default'] : array() );
+			$marker_in_path = $marker_in && isset( $qrcdr_patterns[ $marker_in ] ) ? $qrcdr_patterns[ $marker_in ] : ( isset( $qrcdr_patterns['default'] ) ? $qrcdr_patterns['default'] : array() );
+
 			$marker_out_color = isset( $get_data['marker_out_color'] ) ? $get_data['marker_out_color'] : false;
 			$marker_in_color = isset( $get_data['marker_in_color'] ) ? $get_data['marker_in_color'] : false;
 			$gradient_color = isset( $get_data['gradient_color'] ) ? $get_data['gradient_color'] : false;
 
 			$markers_color = isset( $get_data['markers_color'] ) ? boolval( $get_data['markers_color'] ) : false;
-			// $optionlogo_bg = isset( $get_data['optionlogo_bg'] ) ? boolval( $get_data['optionlogo_bg'] ) : false;
+
 			$radial = isset( $get_data['radial'] ) ? boolval( $get_data['radial'] ) : false;
 			$no_logo_bg = isset( $get_data['no_logo_bg'] ) ? boolval( $get_data['no_logo_bg'] ) : false;
 			$different_markers_color = isset( $get_data['different_markers_color'] ) ? boolval( $get_data['different_markers_color'] ) : false;
@@ -1474,7 +1412,11 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 				$marker_bottom_left_center = $marker_in_color;
 			}
 
-			$outerframe = isset( $get_data['outer_frame'] ) ? $get_data['outer_frame'] : false;
+			$outerframe = isset( $get_data['outer_frame'] ) ? $get_data['outer_frame'] : 'none';
+
+			$qrcdr_frames = qrcdr_patterns()->get_frames();
+			$frame_data = isset( $qrcdr_frames[ $outerframe ] ) ? $qrcdr_frames[ $outerframe ] : array();
+
 			$framecolor = isset( $get_data['framecolor'] ) ? $get_data['framecolor'] : false;
 			$framelabel = isset( $get_data['framelabel'] ) ? $get_data['framelabel'] : false;
 			$label_font = isset( $get_data['label_font'] ) ? $get_data['label_font'] : false;
@@ -1546,8 +1488,6 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 
 			$watermark = $watermark_base64;
 
-			$outerframe = $outerframe ? $outerframe : 'none';
-
 			$labeltext_color = isset( $get_data['labelcolor'] ) ? $get_data['labelcolor'] : false;
 			$labeltext_color = $labeltext_color ? $labeltext_color : '#FFFFFF';
 
@@ -1556,10 +1496,12 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 
 			$optionstyle = array(
 				'optionlogo' => $watermark,
-				// 'optionlogo_bg' => $optionlogo_bg,
 				'pattern' => $pattern,
+				'pattern_path' => $pattern_path,
 				'marker_out' => $marker_out,
+				'marker_out_path' => $marker_out_path,
 				'marker_in' => $marker_in,
+				'marker_in_path' => $marker_in_path,
 				'marker_out_color' => $marker_out_color,
 				'marker_in_color' => $marker_in_color,
 				'marker_top_right_outline' => $marker_top_right_outline,
@@ -1572,7 +1514,7 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 				'radial' => $radial,
 				'no_logo_bg' => $no_logo_bg,
 				'frame' => $outerframe,
-				'outer_frame' => $outerframe,
+				'frame_data' => $frame_data,
 				'custom_frame_color' => $custom_frame_color,
 				'framecolor' => $framecolor,
 				'framelabel' => $framelabel,
@@ -1593,9 +1535,9 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 
 			if ( in_array( $level, array( 'L', 'M', 'Q', 'H' ) ) ) {
 				$error_correction_level = $level;
-				if ( 'none' !== $optionlogo && 'L' == $error_correction_level ) {
-					$error_correction_level = 'M';
-				}
+				// if ( 'none' !== $optionlogo && 'L' == $error_correction_level ) {
+				// 	$error_correction_level = 'M';
+				// }
 			}
 			$size = isset( $get_data['size'] ) ? esc_attr( $get_data['size'] ) : false;
 			$size = $size ? $size : 16;
@@ -1790,6 +1732,12 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 					'primary' => $get_colors['primary'],
 					'text'    => $get_colors['text'],
 				),
+				'icons' => array(
+					'svg' => qrcdr_icons()->get_the_icon( 'ui', 'file_svg' ),
+					'png' => qrcdr_icons()->get_the_icon( 'ui', 'file_png' ),
+					'pdf' => qrcdr_icons()->get_the_icon( 'ui', 'file_pdf' ),
+					'print' => qrcdr_icons()->get_the_icon( 'ui', 'print' ),
+				),
 				'placeholder_url' => qrcdr_settings()->get_option( 'placeholder', plugin_dir_url( __DIR__ ) . 'images/placeholder.svg' ),
 			);
 
@@ -1797,8 +1745,6 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 			wp_localize_script( 'qrcdr', 'QRCDR', $final_localize_vars );
 
 			$border_radius = esc_html( $args['border_radius'] );
-			$template = '/template-parts/generator.php';
-			$qrcdr_layout = esc_attr( $args['layout'] );
 			$qrcdr_sidebar = esc_attr( $args['sidebar'] );
 			$qrcdr_tabs = array_filter( explode( ',', esc_attr( $args['tabs'] ) ) );
 			$qrcdr_features = array_filter( explode( ',', esc_attr( $args['features'] ) ) );
@@ -1838,7 +1784,7 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 
 			do_action( 'qrcdr_before_generator_wrapper', $hook_data );
 
-			$template_path = dirname( __DIR__ ) . $template;
+			$template_path = dirname( __DIR__ ) . '/template-parts/generator.php';
 
 			if ( file_exists( $template_path ) ) {
 				include $template_path;

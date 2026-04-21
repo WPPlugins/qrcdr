@@ -13140,6 +13140,7 @@ a > .qrcdr-wrapper code {
 
 .qrcdr-wrapper .nav-tabs .nav-link.active, .qrcdr-wrapper .nav-tabs .nav-item.show .nav-link {
   color: var(--qrcdr-primary);
+  border-color: transparent;
 }
 
 .qrcdr-wrapper .nav-tabs .nav-link:focus, .qrcdr-wrapper .nav-tabs .nav-link:hover {
@@ -13189,7 +13190,7 @@ a > .qrcdr-wrapper code {
 }
 
 .qrcdr-wrapper .btn-outline-primary, .qrcdr-wrapper .btn-outline-primary:disabled, .qrcdr-wrapper a.btn-outline-primary {
-  border-color: var(--qrcdr-primary) !important;
+  border-color: var(--qrcdr-primary);
   color: var(--qrcdr-primary) !important;
 }
 
@@ -13293,6 +13294,23 @@ a > .qrcdr-wrapper code {
   text-decoration: none;
 }
 
+.qrcdr-wrapper .accordion-button,
+.qrcdr-wrapper .accordion-button:not(.collapsed) {
+  background-color: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  background-image: linear-gradient(135deg, rgba(200, 200, 200, 0.1) 0%, rgba(200, 200, 200, 0) 60%);
+  border-color: transparent;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+  border-radius: 4px !important;
+}
+
+/* Rimuovi l'ombra di default di Bootstrap quando il bottone è attivo/cliccato */
+.qrcdr-wrapper .accordion-button:focus {
+  border-color: transparent;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+}
+
 .qrcdr-wrapper .accordion-item {
   border: none;
   outline: none;
@@ -13301,20 +13319,15 @@ a > .qrcdr-wrapper code {
 }
 
 .qrcdr-wrapper .accordion-button::after {
-  /* 1. Rimuoviamo l'immagine di sfondo standard di Bootstrap */
   background-image: none !important;
-  /* 2. Impostiamo il colore di sfondo uguale al colore del testo corrente */
   background-color: currentColor !important;
-  /* 3. Definiamo l'icona SVG come maschera di ritaglio */
-  /* Nota: l'SVG qui sotto è quello standard di Bootstrap */
   --qrcdr-chevron-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3e%3cpath d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
   -webkit-mask-image: var(--qrcdr-chevron-icon);
   mask-image: var(--qrcdr-chevron-icon);
-  /* 4. Impostazioni di posizionamento della maschera (uguali al background originale) */
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
-  -webkit-mask-size: 1.25rem;
-  mask-size: 1.25rem;
+  -webkit-mask-size: 0.75rem;
+  mask-size: 0.75rem;
   -webkit-mask-position: center;
   mask-position: center;
 }
@@ -13323,11 +13336,6 @@ a > .qrcdr-wrapper code {
   text-decoration: none;
 }
 
-/*
-.qrcdr-wrapper .btn,
-.qrcdr-wrapper .nav-pills .nav-link{
-    border-radius: var(--qrcdr-button-radius);
-}*/
 .qrcdr-wrapper .border-primary {
   border-color: var(--qrcdr-primary) !important;
 }
@@ -13489,6 +13497,12 @@ a > .qrcdr-wrapper code {
   border-color: #4d90fe;
 }
 
+.qrcdr-wrapper .tab-pane,
+.qrcdr-wrapper .card-body,
+.qrcdr-wrapper .table-responsive {
+  border-radius: 4px;
+}
+
 /* 
 * QR code placeholder 
 */
@@ -13508,6 +13522,13 @@ a > .qrcdr-wrapper code {
   -webkit-box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
   box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
   background-color: var(--qrcdr-body-bg);
+  border-radius: 4px;
+}
+
+.qrcdr-wrapper .linksholder .preload-png {
+  font-size: 1rem;
+  padding: 0.375em;
+  vertical-align: center;
 }
 
 .qrcdr-wrapper .linksholder .btn {
@@ -13533,6 +13554,7 @@ a > .qrcdr-wrapper code {
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.35s;
+  font-size: 1rem;
 }
 
 .qrcdr-wrapper .qrcdr-preloader svg {
@@ -13852,8 +13874,8 @@ input[type=range].qrcdr-slider-input:focus::-ms-fill-upper {
 }
 
 .qrcdr-shake:not([disabled]):not(:hover) {
-  animation: qrcdr_shake 1.64s cubic-bezier(0.36, 0.07, 0.19, 0.97) both infinite;
-  animation-delay: 1s;
+  animation: qrcdr_shake 9s cubic-bezier(0.36, 0.07, 0.19, 0.97) both infinite;
+  animation-delay: 2s;
   transform: translateX(0);
   backface-visibility: hidden;
 }
@@ -13862,28 +13884,28 @@ input[type=range].qrcdr-slider-input:focus::-ms-fill-upper {
   0% {
     transform: translateX(0);
   }
-  10% {
+  2% {
     transform: translateX(2px);
   }
-  15% {
+  3% {
     transform: translateX(-4px);
   }
-  20% {
+  4% {
     transform: translateX(4px);
   }
-  25% {
+  5% {
     transform: translateX(-4px);
   }
-  30% {
+  6% {
     transform: translateX(4px);
   }
-  35% {
+  7% {
     transform: translateX(-4px);
   }
-  40% {
+  8% {
     transform: translateX(2px);
   }
-  45% {
+  9% {
     transform: translateX(0);
   }
 }
@@ -14068,11 +14090,34 @@ input[type=range].qrcdr-slider-input:focus::-ms-fill-upper {
   border-radius: var(--qrcdr-border-radius);
   outline: none;
   background-color: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(12px) saturate(180%);
-  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  backdrop-filter: blur(6px) saturate(180%);
+  -webkit-backdrop-filter: blur(6px) saturate(180%);
   background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 60%);
   border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.1);
   color: inherit;
   font-size: 16px;
+}
+
+.qrcdr-features-section .tab-pane {
+  padding: 1em;
+}
+
+.qrcdr-upmarker {
+  position: relative;
+  padding: 0.25rem;
+  background-color: var(--qrcdr-body-bg);
+  display: inline-block;
+}
+
+.qrcdr-upmarker input[type=file] {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 9;
+  border-radius: 4px;
 }

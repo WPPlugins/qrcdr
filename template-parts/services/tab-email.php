@@ -13,23 +13,18 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-
-$qrcdr_activesection = '.qrcdr-email' == $getsection ? ' show active' : '';
 ?>
 <div data-qrcdr-section="email" class="qrcdr-email tab-pane fade<?php echo esc_attr( $qrcdr_activesection ); ?>" id="qrcdr-email-<?php echo esc_attr( $form_id ); ?>">
-	<h4><?php esc_html_e( 'E-mail', 'qrcdr' ); ?></h4>
+	<h4><?php echo isset( $current_tab['label'] ) ? esc_html( $current_tab['label'] ) : ''; ?></h4>
 	<div class="row">
 		<div class="col-md-6 form-group">
-			<label><?php esc_html_e( 'Send to', 'qrcdr' ); ?></label>
-			<input type="email" name="mailto" placeholder="E-Mail" class="form-control" required="required">
+			<?php qrcdr_renderer()->the_input( $current_tab['inputs']['mailto'] ); ?>
 		</div>
 		<div class="col-md-6 form-group">
-			<label><?php esc_html_e( 'Subject', 'qrcdr' ); ?></label>
-			<input type="text" name="subject" class="form-control" required="required">
+			<?php qrcdr_renderer()->the_input( $current_tab['inputs']['subject'] ); ?>
 		</div>
 		<div class="col-12 form-group">
-			<label><?php esc_html_e( 'Text', 'qrcdr' ); ?></label>
-			<textarea name="body" class="form-control mb-2" required="required" maxlength="1000"></textarea>
+			<?php qrcdr_renderer()->the_input( $current_tab['inputs']['body'] ); ?>
 		</div>
 	</div>
 </div>

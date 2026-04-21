@@ -1,4 +1,3 @@
-@charset "UTF-8";
 .qrcdr-btn-placeholder {
   display: inline-block;
   padding: 0.5rem 1rem;
@@ -71,83 +70,81 @@
   vertical-align: super;
 }
 
-/* Draggable items */
 .qrcdr-sortable-container {
-  width: 100%;
-}
-
-.qrcdr-sortable-item {
-  background-color: #f8f9f9;
-  border: 1px solid #e0e0e0;
-  margin: 0;
-  display: flex; /* Permette all'handle di stare a destra */
-  align-items: center; /* Centra verticalmente gli elementi */
-  justify-content: space-between; /* Sposta l'handle a destra */
-}
-
-.qrcdr-sortable-item-content {
-  flex-grow: 1; /* Permette al contenuto di espandersi */
-}
-
-.qrcdr-sortable-item .components-base-control {
-  margin-bottom: 0;
-  padding: 0.8em 1em;
-}
-
-.qrcdr-sortable-item.is-dragging {
-  opacity: 0.3 !important;
-}
-
-.qrcdr-drag-handle {
-  cursor: grab; /* Indica che è trascinabile */
-  padding: 0.8em 1em;
-  color: #a0a5aa; /* Colore dell'icona del handle */
   display: flex;
-  align-items: center;
-  touch-action: none; /* Impedisce il comportamento di default del browser sul touch */
-}
-
-.qrcdr-drag-handle:active {
-  cursor: grabbing; /* Cambia cursore quando si trascina */
-}
-
-.qrcdr-drag-handle-icon {
-  display: block; /* Assicura che l'SVG sia un blocco */
-}
-
-.qrcdr-drag-ghost {
-  position: fixed;
-  top: 0;
-  left: -9999px;
-  background: #ffffff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  border-radius: 4px;
-  width: 300px; /* Larghezza fissa per un aspetto pulito */
-  z-index: 99999; /* Assicurati che sia molto alto per essere sempre visibile */
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  pointer-events: none; /* <--- AGGIUNGI O MODIFICA QUESTA LINEA */
-}
-
-.qrcdr-drag-ghost .components-base-control {
-  margin-bottom: 0;
-  padding: 0.8em 1em;
+  flex-direction: column;
+  padding: 10px 0;
 }
 
 .qrcdr-drop-zone {
-  height: 0;
-  transition: height 0.15s ease-out, background-color 0.15s ease-out;
+  height: 30px;
+  margin: -15px 0;
+  position: relative;
+  z-index: 10;
+  transition: none;
 }
 
-.qrcdr-sortable-container .qrcdr-drop-zone {
-  height: 4px;
-  background-color: transparent;
-  margin: 2px 0;
+.qrcdr-drop-zone.is-active {
+  height: 30px;
+  margin: -15px 0;
 }
 
-.qrcdr-sortable-container.is-dragging-active .qrcdr-drop-zone.is-active {
-  height: 20px;
-  background-color: rgba(0, 124, 186, 0.1);
+.qrcdr-drop-zone.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 8px; /* Spessore della linea visiva */
+  background-color: #007cba; /* Colore blu di WordPress */
+  border-radius: 2px;
+  transform: translateY(-50%);
+  box-shadow: 0 0 6px rgba(0, 124, 186, 0.4);
+  opacity: 0.5;
+}
+
+/* 4. L'elemento che stai trascinando */
+.qrcdr-sortable-item {
+  background: #fff;
+  border: 1px solid #ccc;
+  margin: 4px 0;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  z-index: 5;
+  position: relative;
+}
+
+/* Feedback visivo sull'elemento in movimento */
+.qrcdr-sortable-item.is-dragging {
+  opacity: 0.4;
+  border-style: dotted;
+}
+
+/* 5. Handle del Drag */
+.qrcdr-drag-handle {
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  color: #757575;
+}
+
+.qrcdr-drag-handle:active {
+  cursor: grabbing;
+}
+
+/* 6. Il Ghost (quello che vedi sotto il dito/mouse su mobile) */
+.qrcdr-drag-ghost {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  background: #fff;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  opacity: 0.8;
+  border: 1px solid #007cba;
   border-radius: 4px;
+  box-sizing: border-box;
 }

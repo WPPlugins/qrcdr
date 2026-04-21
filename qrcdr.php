@@ -6,7 +6,7 @@
  * Author: Nicola Franchini
  * Text Domain: qrcdr
  * Domain Path: /languages
- * Version: 1.1.0
+ * Version: 1.1.1
  * Author URI: https://veno.es
  * License:       GPLv2 or later
  * License URI:   https://www.gnu.org/licenses/gpl-2.0.html
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QRCDR_VERSION', '1.1.0' );
+define( 'QRCDR_VERSION', '1.1.1' );
 define( 'QRCDR_PLUGIN_FILE', __FILE__ );
 
 /**
@@ -26,6 +26,11 @@ define( 'QRCDR_PLUGIN_FILE', __FILE__ );
  */
 function qrcdr_load_plugin() {
 	require_once __DIR__ . '/includes/class-qrcdrsettings.php';
+	require_once __DIR__ . '/includes/class-qrcdr-blueprint.php';
+	require_once __DIR__ . '/includes/class-qrcdr-renderer.php';
+	require_once __DIR__ . '/includes/class-qrcdr-icons.php';
+	require_once __DIR__ . '/includes/class-qrcdr-fonts.php';
+	require_once __DIR__ . '/includes/class-qrcdr-patterns.php';
 	require_once __DIR__ . '/includes/class-qrcdr-plugin.php';
 
 	QRcdrSettings::get_instance();
@@ -40,6 +45,51 @@ add_action( 'plugins_loaded', 'qrcdr_load_plugin' );
  */
 function qrcdr_settings() {
 	return QRcdrSettings::get_instance();
+}
+
+/**
+ * Helper function
+ *
+ * @return QrCdr_Blueprint object
+ */
+function qrcdr_blueprint() {
+	return QrCdr_Blueprint::get_instance();
+}
+
+/**
+ * Helper function
+ *
+ * @return QrCdr_Renderer object
+ */
+function qrcdr_renderer() {
+	return QrCdr_Renderer::get_instance();
+}
+
+/**
+ * Helper function
+ *
+ * @return QrCdr_Renderer object
+ */
+function qrcdr_icons() {
+	return QrCdr_Icons::get_instance();
+}
+
+/**
+ * Helper function
+ *
+ * @return QrCdr_Renderer object
+ */
+function qrcdr_fonts() {
+	return QrCdr_Fonts::get_instance();
+}
+
+/**
+ * Helper function
+ *
+ * @return QrCdr_Renderer object
+ */
+function qrcdr_patterns() {
+	return QrCdr_Patterns::get_instance();
 }
 
 /**

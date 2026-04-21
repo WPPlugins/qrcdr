@@ -13,13 +13,10 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-
-$qrcdr_activesection = '.qrcdr-link' == $getsection ? ' show active' : '';
 ?>
 <div data-qrcdr-section="link" class="tab-pane fade<?php echo esc_attr( $qrcdr_activesection ); ?>" id="qrcdr-link-<?php echo esc_attr( $form_id ); ?>" role="tabpanel">
-	<h4><?php esc_html_e( 'Link', 'qrcdr' ); ?></h4>
+	<h4><?php echo isset( $current_tab['label'] ) ? esc_html( $current_tab['label'] ) : ''; ?></h4>
 	<div class="form-group">
-		<label for="qrcdr-malink-<?php echo esc_attr( $form_id ); ?>">URL</label>
-		<input type="text" name="link" id="qrcdr-malink-<?php echo esc_attr( $form_id ); ?>" class="form-control" placeholder="http://" required="required" value="" />
+		<?php qrcdr_renderer()->the_input( $current_tab['inputs']['link'] ); ?>
 	</div>
 </div>

@@ -13,15 +13,12 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-
-$qrcdr_activesection = '.qrcdr-text' == $getsection ? ' show active' : '';
 ?>
 <div data-qrcdr-section="text" class="qrcdr-text tab-pane fade<?php echo esc_attr( $qrcdr_activesection ); ?>" id="qrcdr-text-<?php echo esc_attr( $form_id ); ?>">
-	<h4><?php esc_html_e( 'Text', 'qrcdr' ); ?></h4>
+	<h4><?php echo isset( $current_tab['label'] ) ? esc_html( $current_tab['label'] ) : ''; ?></h4>
 	<div class="row">
 		<div class="col-12 form-group">
-			<label><?php esc_html_e( 'Message', 'qrcdr' ); ?></label>
-			<textarea rows="3" name="data" class="form-control mb-2" required="required" maxlength="1000"></textarea>
+			<?php qrcdr_renderer()->the_input( $current_tab['inputs']['data'] ); ?>
 		</div>
 	</div>
 </div>

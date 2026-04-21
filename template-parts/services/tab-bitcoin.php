@@ -13,31 +13,27 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-$qrcdr_activesection = '.qrcdr-bitcoin' == $getsection ? ' show active' : '';
 ?>
 <div data-qrcdr-section="bitcoin" class="qrcdr-bitcoin tab-pane fade<?php echo esc_attr( $qrcdr_activesection ); ?>" id="qrcdr-bitcoin-<?php echo esc_attr( $form_id ); ?>">
-	<h4><?php esc_html_e( 'Bitcoin', 'qrcdr' ); ?></h4>
+	<h4><?php echo isset( $current_tab['label'] ) ? esc_html( $current_tab['label'] ) : ''; ?></h4>
 	<div class="row">
 		<div class="col-sm-6 form-group">
-			<label><?php esc_html_e( 'Account', 'qrcdr' ); ?></label>
-			<input type="text" name="btc_account" class="form-control" required="required">
+			<?php qrcdr_renderer()->the_input( $current_tab['inputs']['btc_label'] ); ?>
 		</div>
 	   <div class="col-sm-6 form-group">
 			<label><?php esc_html_e( 'Amount', 'qrcdr' ); ?></label>
 			<div class="input-group">
-				<input type="text" name="btc_amount" class="form-control">
+				<?php qrcdr_renderer()->the_input( $current_tab['inputs']['btc_amount'] ); ?>
 				<div class="input-group-append">
-					<span class="input-group-text">BTC</span>
+					<span class="input-group-text rounded-start-0">BTC</span>
 				</div>
 			</div>
 		</div>
-		<div class="col-sm-6 form-group">
-			<label><?php esc_html_e( 'Item name', 'qrcdr' ); ?></label>
-			<input type="text" name="btc_label" class="form-control">
+		<div class="col-12 form-group">
+			<?php qrcdr_renderer()->the_input( $current_tab['inputs']['btc_account'] ); ?>
 		</div>
-		<div class="col-sm-6 form-group">
-			<label><?php esc_html_e( 'Message', 'qrcdr' ); ?></label>
-			<input type="text" name="btc_message" class="form-control">
+		<div class="col-12 form-group">
+			<?php qrcdr_renderer()->the_input( $current_tab['inputs']['btc_message'] ); ?>
 		</div>
 	</div>
 </div>

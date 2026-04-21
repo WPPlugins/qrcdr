@@ -188,29 +188,24 @@ class Qrcdr_Vector extends QrcdrVect
 	}
 
 	/**
-	 * Create Svg (Logica Custom)
+	 * Create Svg
 	 */
 	private static function _vectSVG($frame, $pixelPerPoint = 4, $outerFrame = 4, $back_color = 0xFFFFFF, $fore_color = 0x000000, $style = false, $saveandprint = false)
 	{
-		// Uso di wp_rand() è corretto per WP
 		$random_id = md5(wp_rand());
-
-		// Inclusione file accessori
-		// Assicurati che questi file siano presenti nella stessa directory di questo file
-		if ( file_exists( __DIR__ . '/markers.php' ) ) {
-			include __DIR__ . '/markers.php';
-		}
-		
-		// Defaults
-		$markers = isset($qrcdr_markers) ? $qrcdr_markers : []; 
-		$markersIn = isset($qrcdr_markersIn) ? $qrcdr_markersIn : [];
 
 		$watermark = isset($style['optionlogo']) && $style['optionlogo'] !== 'none' ? $style['optionlogo'] : false;
 		$no_logo_bg = isset($style['no_logo_bg']) ? $style['no_logo_bg'] : false;
 
-		$markers_color = isset($style['markers_color']) ? $style['markers_color'] : false;
+		$pattern = isset($style['pattern']) ? $style['pattern'] : false;
+		$patternPath = isset($style['pattern_path']) ? $style['pattern_path'] : array();
+
 		$markerOut = isset($style['marker_out']) ? $style['marker_out'] : false;
 		$markerIn = isset($style['marker_in']) ? $style['marker_in'] : false;
+		$markerInPath = isset($style['marker_in_path']) ? $style['marker_in_path'] : array();
+		$markerOutPath = isset($style['marker_out_path']) ? $style['marker_out_path'] : array();
+
+		$markers_color = isset($style['markers_color']) ? $style['markers_color'] : false;
 		$markerOutColor = isset($style['marker_out_color']) ? $style['marker_out_color'] : false;
 		$markerInColor = isset($style['marker_in_color']) ? $style['marker_in_color'] : false;
 		$marker_top_right_outline = isset($style['marker_top_right_outline']) ? $style['marker_top_right_outline'] : $markerOutColor;
@@ -221,7 +216,6 @@ class Qrcdr_Vector extends QrcdrVect
 		$transparent_code = isset($style['transparent_code']) ? $style['transparent_code'] : false;
 		$bg_image = isset($style['bg_image']) && $style['bg_image'] !== 'none' ? $style['bg_image'] : false;
 
-		$pattern = isset($style['pattern']) ? $style['pattern'] : false;
 
 		$gradient = isset($style['gradient']) ? $style['gradient'] : false;
 		$gradient_color = isset($style['gradient_color']) ? $style['gradient_color'] : false;
@@ -254,12 +248,9 @@ class Qrcdr_Vector extends QrcdrVect
 		$backgroundsize = $realimgW;
 		$backgroundmargin = 0;
 		$framelabelpos = 'bottom';
+		$frame_data = isset($style['frame_data']) ? $style['frame_data'] : array();
 
 		if ($setframe) {
-			if ( file_exists( __DIR__ . '/frames.php' ) ) {
-				include __DIR__ . '/frames.php';
-			}
-			$frames = isset($qrcdr_frames) ? $qrcdr_frames : [];
 
 			$custom_frame_color = isset($style['custom_frame_color']) ? $style['custom_frame_color'] : false;
 
@@ -270,10 +261,10 @@ class Qrcdr_Vector extends QrcdrVect
 
 			$frametype = $setframe;
 
-			$frameborder = isset($frames[$frametype]['frame_border']) ? intval($frames[$frametype]['frame_border']) : 1;
-			$framespacer = isset($frames[$frametype]['label_size']) ? $frames[$frametype]['label_size'] : 0;
-			$frameoffset = isset($frames[$frametype]['label_offset']) ? $frames[$frametype]['label_offset'] : 0;
-			$framelabelpos = isset($frames[$frametype]['label_pos']) ? $frames[$frametype]['label_pos'] : 'bottom';
+			$frameborder = isset($frame_data['frame_border']) ? intval($frame_data['frame_border']) : 1;
+			$framespacer = isset($frame_data['label_size']) ? intval($frame_data['label_size']) : 0;
+			$frameoffset = isset($frame_data['label_offset']) ? intval($frame_data['label_offset']) : 0;
+			$framelabelpos = isset($frame_data['label_pos']) ? $frame_data['label_pos'] : 'bottom';
 			$offset = $frameunit*$frameoffset;
 			$spacerH = $framespacer*$frameunit;
 			$scarto_top = $frameborder-1;
@@ -297,10 +288,6 @@ class Qrcdr_Vector extends QrcdrVect
 		$marker_size_in = $pixelPerPoint*3;
 		$marker_margin_in = $framemargin+$pixelPerPoint*2;
 		$opposite_pos_in = ($realimgW - $marker_size_in - $marker_margin_in);
-
-		$markerOutPath = $markerOut && isset($markers[$markerOut]) ? $markers[$markerOut] : (isset($markers['default']) ? $markers['default'] : []);
-		$markerInPath = $markerIn && isset($markersIn[$markerIn]) ? $markersIn[$markerIn] : (isset($markersIn['default']) ? $markersIn['default'] : []);
-		$patternPath = $pattern && isset($markersIn[$pattern]) ? $markersIn[$pattern] : (isset($markersIn['default']) ? $markersIn['default'] : []);
 
 		$rotate_tr_out = isset($markerOutPath['rotate']) && $markerOutPath['rotate'] ? ' rotate(90 7 7)' : '';
 		$rotate_bl_out = isset($markerOutPath['rotate']) && $markerOutPath['rotate'] ? ' rotate(-90 7 7)' : '';
@@ -356,7 +343,7 @@ class Qrcdr_Vector extends QrcdrVect
 
 		// Draw frame same color of dots.
 		if ($setframe && !$inverted) {
-			$qrblock .= '<g transform="scale('.$frameunit.')" fill="'.$framecolor.'">' . $frames[$frametype]['path'].'</g>'."\n";
+			$qrblock .= '<g transform="scale('.$frameunit.')" fill="'.$framecolor.'">' . $frame_data['path'].'</g>'."\n";
 		}
 
 		$qrblock .= '<g'.$frametranslate.' '.$fill.'>'."\n";
@@ -494,7 +481,7 @@ class Qrcdr_Vector extends QrcdrVect
 
 		// Draw frame with custom color.
 		if ($setframe && ($inverted || $custom_frame_color)) {
-			$output .= '<g fill="'.$framecolor.'" transform="scale('.$frameunit.')">' . $frames[$frametype]['path'].'</g>'."\n";
+			$output .= '<g fill="'.$framecolor.'" transform="scale('.$frameunit.')">' . $frame_data['path'].'</g>'."\n";
 		}
 
 		if ($markers_color) {

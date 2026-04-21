@@ -95,7 +95,7 @@ $qrcdr_markers = array(
     ),
 );
 
-$qrcdr_markersIn = array(
+$qrcdr_patterns = array(
     'default' => array(
         'path' => '<rect width="6" height="6"/>',
         'rotate' => false,

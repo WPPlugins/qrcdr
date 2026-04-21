@@ -140,7 +140,6 @@
 					clone.classList.add('qrcdr-drag-ghost');
 					document.body.appendChild(clone);
 					dragGhost = clone;
-
 					const rect = originalElement.getBoundingClientRect();
 					const touch = event.touches[0];
 
@@ -163,12 +162,16 @@
 				event.dataTransfer.effectAllowed = 'move';
 
 				const originalElement = event.currentTarget.closest('.qrcdr-sortable-item');
+				const rect = originalElement.getBoundingClientRect();
+
 				// Crea un clone temporaneo per l'immagine di trascinamento del browser (questo è separato dal nostro 'dragGhost')
 				const tempClone = originalElement.cloneNode(true);
 				tempClone.classList.add('qrcdr-drag-ghost'); // Applica stili rilevanti all'immagine di trascinamento del browser
+				tempClone.style.width = `${rect.width}px`;
+				// tempClone.style.boxSizing = 'border-box';
+
 				document.body.appendChild(tempClone); // Appende temporaneamente per setDragImage
 
-				const rect = originalElement.getBoundingClientRect();
 				const offsetX = event.clientX - rect.left;
 				const offsetY = event.clientY - rect.top;
 				event.dataTransfer.setDragImage(tempClone, offsetX, offsetY);
@@ -239,9 +242,14 @@
 				dragGhost.style.top = `${touch.clientY - initialGhostOffsetY}px`;
 				// Simula drag over per le drop zone
 				const targetElement = document.elementFromPoint(touch.clientX, touch.clientY);
+
+				// RIMUOVI SEMPRE lo stato attivo da tutte le zone prima di aggiungerlo alla nuova
+				document.querySelectorAll('.qrcdr-drop-zone').forEach(el => el.classList.remove('is-active'));
+
+
 				if (targetElement) {
 					// Rimuovi 'is-active' da tutte le drop zone
-					document.querySelectorAll('.qrcdr-drop-zone.is-active').forEach(el => el.classList.remove('is-active'));
+					// document.querySelectorAll('.qrcdr-drop-zone.is-active').forEach(el => el.classList.remove('is-active'));
 
 					// Se il target è una drop zone, aggiungi 'is-active'
 					const dropZone = targetElement.closest('.qrcdr-drop-zone');
