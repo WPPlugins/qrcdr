@@ -114,6 +114,8 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 			add_action( 'init', array( $this, 'register_tax' ) );
 			add_action( 'init', array( $this, 'set_countrycodes' ) );
 			add_action( 'init', array( $this, 'register_all_assets' ) );
+			add_action( 'wp_enqueue_scripts', array( $this, 'localize_main_assets' ), 20 );
+
 			add_action( 'init', array( $this, 'register_block' ) );
 			add_action( 'enqueue_block_editor_assets', array( $this, 'init_gutenberg' ) );
 			add_action( 'wp_print_styles', array( $this, 'maybe_add_qrcdr_inline_style' ) );
@@ -190,6 +192,38 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 				true
 			);
 			// NOTA: lo stile di OpenLayers (ol.css) è ora INCLUSO nel bundle 'qrcdr-main' via SASS.
+		}
+
+		/**
+		 * Localizza lo script principale in modo che sia disponibile
+		 * anche se richiamato come dipendenza.
+		 */
+		public function localize_main_assets() {
+			// Verifichiamo se lo script è stato registrato (evita errori se chiamato a sproposito).
+			if ( wp_script_is( 'qrcdr', 'registered' ) ) {
+				// 1. Get main color and calculate variants once.
+				$main_color_setting = qrcdr_settings()->get_option( 'primary_color', '#671AFF' );
+				$get_colors = $this->get_color_variants( $main_color_setting );
+
+				$localizevars = array(
+					'ajax_url'        => admin_url( 'admin-ajax.php' ),
+					'nonce'           => wp_create_nonce( 'qrcdr-ajax-nonce' ),
+					'colors'          => array(
+						'primary' => $get_colors['primary'],
+						'text'    => $get_colors['text'],
+					),
+					'icons'           => array(
+						'svg'   => qrcdr_icons()->get_the_icon( 'ui', 'file_svg' ),
+						'png'   => qrcdr_icons()->get_the_icon( 'ui', 'file_png' ),
+						'pdf'   => qrcdr_icons()->get_the_icon( 'ui', 'file_pdf' ),
+						'print' => qrcdr_icons()->get_the_icon( 'ui', 'print' ),
+					),
+					'placeholder_url' => qrcdr_settings()->get_option( 'placeholder', plugin_dir_url( __DIR__ ) . 'images/placeholder.svg' ),
+				);
+				$final_localize_vars = apply_filters( 'qrcdr_localize_script_data', $localizevars );
+
+				wp_localize_script( 'qrcdr', 'QRCDR', $final_localize_vars );
+			}
 		}
 
 		/**
@@ -1721,29 +1755,6 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 				$atts
 			);
 
-			// 1. Get main color and calculate variants once.
-			$maincolor  = esc_attr( $args['color'] );
-			$get_colors = $this->get_color_variants( $maincolor );
-
-			$localizevars = array(
-				'ajax_url'               => admin_url( 'admin-ajax.php' ),
-				'nonce'                  => wp_create_nonce( 'qrcdr-ajax-nonce' ),
-				'colors'                 => array(
-					'primary' => $get_colors['primary'],
-					'text'    => $get_colors['text'],
-				),
-				'icons' => array(
-					'svg' => qrcdr_icons()->get_the_icon( 'ui', 'file_svg' ),
-					'png' => qrcdr_icons()->get_the_icon( 'ui', 'file_png' ),
-					'pdf' => qrcdr_icons()->get_the_icon( 'ui', 'file_pdf' ),
-					'print' => qrcdr_icons()->get_the_icon( 'ui', 'print' ),
-				),
-				'placeholder_url' => qrcdr_settings()->get_option( 'placeholder', plugin_dir_url( __DIR__ ) . 'images/placeholder.svg' ),
-			);
-
-			$final_localize_vars = apply_filters( 'qrcdr_localize_script_data', $localizevars );
-			wp_localize_script( 'qrcdr', 'QRCDR', $final_localize_vars );
-
 			$border_radius = esc_html( $args['border_radius'] );
 			$qrcdr_sidebar = esc_attr( $args['sidebar'] );
 			$qrcdr_tabs = array_filter( explode( ',', esc_attr( $args['tabs'] ) ) );
@@ -1761,6 +1772,9 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 			$wrapper_class = ' qrcdr-dynamic';
 			$accordion_parent = $single ? '#QRCDRcollapseSettings-' . $form_id : '';
 			$collapsed = $collapse ? '' : ' show';
+
+			$maincolor  = esc_attr( $args['color'] );
+			$get_colors = $this->get_color_variants( $maincolor );
 
 			$wrapper = '<div class="qrcdr-wrapper' . $wrapper_class . '" 
 			data-qrcdr-features="' . esc_attr( $args['features'] ) . '" 
