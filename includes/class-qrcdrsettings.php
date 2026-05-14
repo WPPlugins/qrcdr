@@ -287,32 +287,24 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 
 					<aside class="qrcdr-sidebar" style="display: block;">
 						<div class="qrcdr-pro-teaser-sidebar <?php echo ! $is_pro_active ? 'is-locked' : ''; ?>">
-
-
-							<?php if ( ! $is_pro_active ) :
-								/*
+							<?php
+							if ( ! $is_pro_active ) :
 								?>
-								<div class="qrcdr-upsell-cta">
-									<p><?php esc_html_e( 'Unlock dynamic codes, analytics and SaaS mode.', 'qrcdr' ); ?></p>
-									<a href="https://qrcdr.pro/landing" target="_blank" class="button button-primary button-hero">
-										<?php esc_html_e( 'Upgrade to PRO', 'qrcdr' ); ?>
-									</a>
-								</div>
-							<?php
-							*/
-							?>
 								<div class="qrcdr-upsell-promo">
-									<h3>🚀 Launch Month Special</h3> 
-									<p>Unlock dynamic codes, advanced analytics, and full SaaS mode today.</p>
-									<p>Use coupon code <strong>LAUNCH20QRCDR</strong> at checkout to save <strong>20%</strong> on your license! (Offer valid this month only).</p>
+									<h2>🚀 Turn Your QR Generator into a Profitable SaaS</h2>
+									<p>Ready to take your platform to the next level?</p>
+									<p>Unlock dynamic codes, automated subscription plans, and seamless payment integrations to start monetizing your services today.</p>
+									<h3>🎁 Special Upgrade Reward: 15% Off</h3>
+									<p>As a thank you for using our free version, use code <em>UPGRADE15</em> at checkout to save 15% on your PRO license.</p>
 									<div class="qrcdr-upsell-cta">
-									<a href="https://veno.es/shop" target="_blank" class="button button-primary button-hero">
-										Upgrade to PRO & Save 20%
-									</a>
+										<a href="https://veno.es/shop/?utm_source=wp-plugin&coupon=UPGRADE15" target="_blank" class="button button-primary button-hero">
+											Upgrade to PRO & Start Earning
+										</a>
+									</div>
 								</div>
-								</div>
-							<?php
-							endif; ?>
+								<?php
+							endif;
+							?>
 
 							<span class="qrcdr-badge"><?php esc_html_e( 'PRO Features', 'qrcdr' ); ?></span>        
 

@@ -13,15 +13,16 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-$qrcdr_sidebarorder = 'left' == $qrcdr_sidebar ? ' order-last order-lg-first' : ' order-last';
+$qrcdr_sidebarorder = 'left' == $qrcdr_sidebar ? ' order-last qrcdr-order-md-first' : ' order-last';
 ?>
 <div class="container-fluid qrcdr qrcdr-app" id="qrcdr-block-<?php echo esc_attr( $form_id ); ?>" data-id="<?php echo esc_attr( $form_id ); ?>">
-	<div class="row mt-3">
-		<div class="col-md-4<?php echo esc_attr( $qrcdr_sidebarorder ); ?>">
+	<div class="qrcdr-parent-container">
+	<div class="qrcdr-row mt-3">
+		<div class="qrcdr-sidebar<?php echo esc_attr( $qrcdr_sidebarorder ); ?>">
 			<?php require __DIR__ . '/placeholder.php'; ?>
 		</div>
 
-		<div class="col-md-8 mb-3">
+		<div class="qrcdr-main-col mb-3">
 
 			<ul class="nav nav-tabs qrcdr-step-nav mb-3" role="tablist">
 				
@@ -87,5 +88,6 @@ if ( count( $qrcdr_features ) > 0 ) {
 			<input type="hidden" class="send-qrcdr-content" value="">
 
 		</div><!-- /.col-lg-8 -->
+	</div><!-- /.row -->
 	</div><!-- /.row -->
 </div><!-- /.container-fluid -->

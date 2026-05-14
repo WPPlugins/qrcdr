@@ -527,8 +527,8 @@ table.media .column-title .media-icon img {
 
 /* Sezione CTA Upsell */
 .qrcdr-upsell-promo {
-  background: #13181D;
-  color: #fff;
+  background: #111827;
+  color: #D1D5DB;
   padding: 1rem;
   border-radius: 12px;
   font-size: 1rem;
@@ -537,6 +537,10 @@ table.media .column-title .media-icon img {
 
 .qrcdr-upsell-promo h1, .qrcdr-upsell-promo h2, .qrcdr-upsell-promo h3 {
   color: #fff;
+}
+
+.qrcdr-upsell-promo h3 {
+  font-size: 1.1em;
 }
 
 .qrcdr-upsell-promo p {

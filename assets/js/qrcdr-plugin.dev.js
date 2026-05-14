@@ -3032,11 +3032,6 @@
             return instance;
         };
     }
-    var createPopper$2 = popperGenerator();
-    var defaultModifiers$1 = [ eventListeners, popperOffsets$1, computeStyles$1, applyStyles$1 ];
-    var createPopper$1 = popperGenerator({
-        defaultModifiers: defaultModifiers$1
-    });
     var defaultModifiers = [ eventListeners, popperOffsets$1, computeStyles$1, applyStyles$1, offset$1, flip$1, preventOverflow$1, arrow$1, hide$1 ];
     var createPopper = popperGenerator({
         defaultModifiers: defaultModifiers
@@ -3057,8 +3052,6 @@
         clippingParents: clippingParents,
         computeStyles: computeStyles$1,
         createPopper: createPopper,
-        createPopperBase: createPopper$2,
-        createPopperLite: createPopper$1,
         detectOverflow: detectOverflow,
         end: end,
         eventListeners: eventListeners,

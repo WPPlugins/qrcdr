@@ -261,4 +261,7 @@ top-0
 visually-hidden
 w-100
 stretched-link
+sticky-top
+sticky-lg-top
+sticky-md-top
 "></div>
