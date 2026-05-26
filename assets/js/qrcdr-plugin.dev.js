@@ -8099,7 +8099,12 @@
         });
     }
     function setupQrcdr(obj) {
-        let timer_content, timer_style;
+        const debouncedContentUpdate = window.QRCdr_API.debounce(() => {
+            get_content.dispatchEvent(change_event);
+        }, window.QRCdr_API.defaults.updateDelay);
+        const debouncedStyleUpdate = window.QRCdr_API.debounce(() => {
+            get_style.dispatchEvent(change_event);
+        }, window.QRCdr_API.defaults.updateDelay);
         const maxls = obj.querySelectorAll("[maxlength]");
         maxls.forEach(maxl => {
             maxLength(maxl);
@@ -8204,7 +8209,11 @@
                 data[input.name] = input.value;
             });
             if (section_name) data.section = section_name;
-            hidden_input.value = JSON.stringify(data);
+            const sortedData = Object.keys(data).sort().reduce((acc, key) => {
+                acc[key] = data[key];
+                return acc;
+            }, {});
+            hidden_input.value = JSON.stringify(sortedData);
         }
         function initCropper(image_cropper) {
             if (!image_cropper) {
@@ -8516,14 +8525,14 @@
                         formData.append("filepath", filepath);
                         xhttp.open("POST", QRCDR.ajax_url, true);
                         xhttp.send(formData);
-                    }, 100);
+                    }, window.QRCdr_API.defaults.uiDelay);
                 };
                 newImg.src = svg_url + "?t=" + Date.now();
             });
         }
         function updateQr(obj) {
-            clearTimeout(timer_style);
-            clearTimeout(timer_content);
+            debouncedStyleUpdate.cancel();
+            debouncedContentUpdate.cancel();
             const style_el = obj.querySelector(".qrcdr-options-section");
             const content_pane = obj.querySelector(".qrcdr-features-section .tab-pane.active");
             if (style_el) syncSectionJSON(style_el, get_style);
@@ -8586,10 +8595,7 @@
                 if (!pane) return;
                 syncSectionJSON(pane, get_content, pane.dataset.qrcdrSection);
                 if (typeof window.qrcdrProHasAdvancedButtonsLogic !== "undefined") return;
-                clearTimeout(timer_content);
-                timer_content = setTimeout(function() {
-                    get_content.dispatchEvent(change_event);
-                }, 500);
+                debouncedContentUpdate();
             });
         }
         function initStyleInputs(obj) {
@@ -8601,10 +8607,7 @@
                 if (e.target.classList.contains("nopreview")) return;
                 syncSectionJSON(section_el, get_style);
                 if (typeof window.qrcdrProHasAdvancedButtonsLogic !== "undefined") return;
-                clearTimeout(timer_style);
-                timer_style = setTimeout(function() {
-                    get_style.dispatchEvent(change_event);
-                }, 500);
+                debouncedStyleUpdate();
             }
         }
         const upmarkers = obj.querySelectorAll(".qrcdr-upmarker");
@@ -8907,7 +8910,7 @@
                 wrapper.classList.toggle("show-left-btn", scrollLeft > 0);
                 wrapper.classList.toggle("show-right-fade", scrollLeft < maxScroll - 1);
                 wrapper.classList.toggle("show-right-btn", scrollLeft < maxScroll - 1);
-            }, 100);
+            }, window.QRCdr_API.defaults.uiDelay);
         }
         function setupSingleScrollNav(component) {
             const container = component.querySelector(".qrcdr-scrolling-nav");
@@ -9028,6 +9031,72 @@
         Coloris: Coloris$1,
         Croppie: Croppie$1,
         Flatpickr: flatpickr,
-        init: initialize
+        init: initialize,
+        defaults: {
+            updateDelay: 500,
+            uiDelay: 100,
+            transitionDelay: 250
+        },
+        debounce: function(func, wait) {
+            let timeout;
+            const debounced = function(...args) {
+                const context = this;
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(context, args), wait);
+            };
+            debounced.cancel = function() {
+                clearTimeout(timeout);
+                timeout = null;
+            };
+            return debounced;
+        },
+        throttle: function(func, limit) {
+            let inThrottle;
+            return function(...args) {
+                const context = this;
+                if (!inThrottle) {
+                    func.apply(context, args);
+                    inThrottle = true;
+                    setTimeout(() => inThrottle = false, limit);
+                }
+            };
+        },
+        resetForm: function(container, silent = true) {
+            if (!container) return;
+            container.querySelectorAll("input, select, textarea").forEach(input => {
+                if (input.classList.contains("nopreview")) return;
+                const type = input.type;
+                const tagName = input.tagName.toLowerCase();
+                const defaultValue = input.getAttribute("data-qrcdr-default");
+                const hasDefault = defaultValue !== null;
+                if (type === "checkbox" || type === "radio") {
+                    if (hasDefault) {
+                        if (type === "checkbox") {
+                            input.checked = defaultValue === "true" || defaultValue === "1" || defaultValue === "checked";
+                        } else if (type === "radio") {
+                            input.checked = defaultValue === input.value;
+                        }
+                    } else {
+                        input.checked = false;
+                    }
+                } else if (tagName === "select") {
+                    if (hasDefault) {
+                        input.value = defaultValue;
+                    } else {
+                        input.selectedIndex = 0;
+                    }
+                } else {
+                    input.value = hasDefault ? defaultValue : "";
+                }
+                if (!silent) {
+                    input.dispatchEvent(new Event("input", {
+                        bubbles: true
+                    }));
+                    input.dispatchEvent(new Event("change", {
+                        bubbles: true
+                    }));
+                }
+            });
+        }
     };
 })();
