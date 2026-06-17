@@ -807,6 +807,8 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 					'xmlns'    => true,
 					'points'   => true,
 					'class' => true,
+					'focusable' => true,
+					'aria-hidden' => true,
 				),
 				'path'    => array(
 					'd'    => true,
@@ -1427,9 +1429,11 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 			$radial = isset( $get_data['radial'] ) ? boolval( $get_data['radial'] ) : false;
 			$no_logo_bg = isset( $get_data['no_logo_bg'] ) ? boolval( $get_data['no_logo_bg'] ) : false;
 			$different_markers_color = isset( $get_data['different_markers_color'] ) ? boolval( $get_data['different_markers_color'] ) : false;
-			$negative_qr = isset( $get_data['negative_qr'] ) ? boolval( $get_data['negative_qr'] ) : false;
-			$gradient = isset( $get_data['gradient'] ) && ! $negative_qr ? boolval( $get_data['gradient'] ) : false;
+
 			$transparent_code = isset( $get_data['transparent_code'] ) ? boolval( $get_data['transparent_code'] ) : false;
+
+			$negative_qr = $transparent_code && isset( $get_data['negative_qr'] ) ? boolval( $get_data['negative_qr'] ) : false;
+			$gradient = isset( $get_data['gradient'] ) && ! $negative_qr ? boolval( $get_data['gradient'] ) : false;
 			$custom_frame_color = isset( $get_data['custom_frame_color'] ) ? boolval( $get_data['custom_frame_color'] ) : false;
 
 			$nopdf = ( $gradient || $negative_qr );

@@ -29,7 +29,7 @@ $qrcdr_get_watermarks = qrcdr_settings()->get_option( 'watermarks', '' );
 		<div data-bs-toggle="buttons">
 			<div class="qrcdr-scrolling-nav-component">
 				<div class="qrcdr-scrolling-nav-wrapper">
-					<button class="btn btn-glass qrcdr-scroll-btn qrcdr-scroll-btn-left">
+					<button class="btn btn-glass qrcdr-scroll-btn qrcdr-scroll-btn-left" aria-label="Prev">
 						<?php qrcdr_icons()->the_icon( 'ui', 'chevron-left' ); ?>
 					</button>
 					<div class="qrcdr-scrolling-nav">
@@ -56,7 +56,7 @@ $qrcdr_get_watermarks = qrcdr_settings()->get_option( 'watermarks', '' );
 							?>
 						</div>
 					</div>
-					<button class="btn btn-glass qrcdr-scroll-btn qrcdr-scroll-btn-right">
+					<button class="btn btn-glass qrcdr-scroll-btn qrcdr-scroll-btn-right" aria-label="Next">
 						<?php qrcdr_icons()->the_icon( 'ui', 'chevron-right' ); ?>
 					</button>
 				</div>

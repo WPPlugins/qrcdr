@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<div class="placeresult d-grid">
 		<div class="mb-3 text-center wrapresult">
 			<div class="resultholder">
-				<img class="img-fluid" src="<?php echo esc_url( qrcdr_settings()->get_option( 'placeholder', dirname( plugin_dir_url( __FILE__ ) ) . '/images/placeholder.svg' ) ); ?>" />
+				<img alt="qr" width="400" height="400" class="img-fluid" src="<?php echo esc_url( qrcdr_settings()->get_option( 'placeholder', dirname( plugin_dir_url( __FILE__ ) ) . '/images/placeholder.svg' ) ); ?>" />
 				<div class="infopanel"></div>
 			</div>
 			<div class="qrcdr-preloader"><div class="spinner-border" role="status">

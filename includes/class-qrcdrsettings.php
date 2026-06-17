@@ -93,7 +93,7 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 				add_action( 'admin_menu', array( $this, 'add_plugin_page' ) );
 				add_action( 'admin_init', array( $this, 'page_init' ) );
 				$prefix = is_network_admin() ? 'network_admin_' : '';
-				add_filter( $prefix . 'plugin_action_links_' . dirname( plugin_basename( __FILE__ ) ) . '/' . qrcdr_plugin()->slug . '.php', array( $this, 'action_links' ) );
+				add_filter( $prefix . 'plugin_action_links_' . dirname( plugin_basename( __DIR__ ) ) . '/' . qrcdr_plugin()->slug . '.php', array( $this, 'action_links' ) );
 				// Review notice.
 				add_filter( 'admin_footer_text', array( $this, 'custom_admin_footer_text' ) );
 
@@ -188,8 +188,9 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 		 * @param arr $links Links.
 		 */
 		public function action_links( $links ) {
+			$store_link = '<a target="_blank" style="font-weight:bold" href="https://veno.es/shop/product/qrcdr-pro?utm_source=wp-plugin">' . __( 'Get PRO', 'qrcdr' ) . '</a>';
 			$settings_link = '<a href="admin.php?page=' . $this->settings . '">' . __( 'Settings', 'qrcdr' ) . '</a>';
-			array_unshift( $links, $settings_link );
+			array_unshift( $links, $store_link, $settings_link );
 			return $links;
 		}
 
@@ -268,105 +269,23 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 						?>
 						</form>
 					</div>
+<?php
+    // Definiamo il percorso del file
+    // plugin_dir_path(__FILE__) restituisce il percorso della cartella attuale
+    $file_path = plugin_dir_path( __DIR__ ) . 'template-parts/admin/pro-features.php';
 
-					<?php
-					// Assicuriamoci che la funzione is_plugin_active sia disponibile.
-					if ( ! function_exists( 'is_plugin_active' ) ) {
-						include_once ABSPATH . 'wp-admin/includes/plugin.php';
-					}
+    // Verifichiamo che il file esista prima di includerlo
+    if ( file_exists( $file_path ) ) {
+        include $file_path;
+    } else {
+        echo '<div class="error"><p>Errore: File template non trovato!</p></div>';
+    }
 
-					$pro_plugin_path = 'qrcdr-pro/qrcdr-pro.php';
-					$templates_plugin_path = 'qrcdr-templates/qrcdr-templates.php';
 
-					$is_pro_installed = $this->is_plugin_installed( $pro_plugin_path );
-					$is_templates_installed = $this->is_plugin_installed( $templates_plugin_path );
+?>
 
-					$is_pro_active = is_plugin_active( $pro_plugin_path );
-					$is_templates_active = is_plugin_active( $templates_plugin_path );
-					?>
 
-					<aside class="qrcdr-sidebar" style="display: block;">
-						<div class="qrcdr-pro-teaser-sidebar <?php echo ! $is_pro_active ? 'is-locked' : ''; ?>">
-							<?php
-							if ( ! $is_pro_active ) :
-								?>
-								<div class="qrcdr-upsell-promo">
-									<h2>🚀 Turn Your QR Generator into a Profitable SaaS</h2>
-									<p>Ready to take your platform to the next level?</p>
-									<p>Unlock dynamic codes, automated subscription plans, and seamless payment integrations to start monetizing your services today.</p>
-									<h3>🎁 Special Upgrade Reward: 15% Off</h3>
-									<p>As a thank you for using our free version, use code <em>UPGRADE15</em> at checkout to save 15% on your PRO license.</p>
-									<div class="qrcdr-upsell-cta">
-										<a href="https://veno.es/shop/?utm_source=wp-plugin&coupon=UPGRADE15" target="_blank" class="button button-primary button-hero">
-											Upgrade to PRO & Start Earning
-										</a>
-									</div>
-								</div>
-								<?php
-							endif;
-							?>
 
-							<span class="qrcdr-badge"><?php esc_html_e( 'PRO Features', 'qrcdr' ); ?></span>        
-
-							<ul class="qrcdr-sidebar-links">
-								<!-- Link condizionali per QRcdr PRO -->
-								<li class="<?php echo ! $is_pro_active ? 'link-disabled' : ''; ?>">
-									<span class="dashicons dashicons-cart"></span>
-									<?php if ( $is_pro_active ) : ?>
-										<a href="admin.php?page=qrcdr-payment-gateways"><?php esc_html_e( 'Payments', 'qrcdr' ); ?></a>
-									<?php else : ?>
-										<span><?php esc_html_e( 'Payments', 'qrcdr' ); ?> <small>(QRcdr Pro)</small></span>
-									<?php endif; ?>
-								</li>
-
-								<li class="<?php echo ! $is_pro_active ? 'link-disabled' : ''; ?>">
-									<span class="dashicons dashicons-calendar-alt"></span>
-									<?php if ( $is_pro_active ) : ?>
-										<a href="admin.php?page=qrcdr-subscription-plans"><?php esc_html_e( 'Subscription Plans', 'qrcdr' ); ?></a>
-									<?php else : ?>
-										<span><?php esc_html_e( 'Subscription Plans', 'qrcdr' ); ?> <small>(QRcdr Pro)</small></span>
-									<?php endif; ?>
-								</li>
-
-								<li class="<?php echo ! $is_pro_active ? 'link-disabled' : ''; ?>">
-									<span class="dashicons dashicons-admin-users"></span>
-									<?php if ( $is_pro_active ) : ?>
-										<a href="admin.php?page=qrcdr-subscribed-users"><?php esc_html_e( 'Customers', 'qrcdr' ); ?></a>
-									<?php else : ?>
-										<span><?php esc_html_e( 'Customers', 'qrcdr' ); ?> <small>(QRcdr Pro)</small></span>
-									<?php endif; ?>
-								</li>
-
-								<li class="<?php echo ! $is_pro_active ? 'link-disabled' : ''; ?>">
-									<span class="dashicons dashicons-admin-settings"></span>
-									<?php if ( $is_pro_active ) : ?>
-										<a href="admin.php?page=qrcdr-settings-pages"><?php esc_html_e( 'Pages', 'qrcdr' ); ?></a>
-									<?php else : ?>
-										<span><?php esc_html_e( 'Pages', 'qrcdr' ); ?> <small>(QRcdr Pro)</small></span>
-									<?php endif; ?>
-								</li>
-
-								<li class="<?php echo ! $is_pro_active ? 'link-disabled' : ''; ?>">
-									<span class="dashicons dashicons-email"></span>
-									<?php if ( $is_pro_active ) : ?>
-										<a href="admin.php?page=qrcdr-email-settings"><?php esc_html_e( 'E-Mails', 'qrcdr' ); ?></a>
-									<?php else : ?>
-										<span><?php esc_html_e( 'E-Mails', 'qrcdr' ); ?> <small>(QRcdr Pro)</small></span>
-									<?php endif; ?>
-								</li>
-
-								<li class="<?php echo ! $is_templates_active ? 'link-disabled' : ''; ?>">
-									<span class="dashicons dashicons-layout"></span>
-									<?php if ( $is_templates_active ) : ?>
-										<a href="admin.php?page=qrcdr-settings-templates"><?php esc_html_e( 'Templates', 'qrcdr' ); ?></a>
-									<?php else : ?>
-										<span><?php esc_html_e( 'Templates', 'qrcdr' ); ?> <small>(QRcdr Templates)</small></span>
-									<?php endif; ?>
-								</li>
-							</ul>
-						</div>
-					</aside>
-				</div>
 			</div>
 			<?php
 		}
@@ -690,7 +609,6 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 				 data-name-qr-color="<?php echo esc_attr( $this->options_name . '[qr_color]' ); ?>"
 				 data-name-qr-bgcolor="<?php echo esc_attr( $this->options_name . '[qr_bgcolor]' ); ?>"
 			>
-			<!-- React monterà qui il componente -->
 			</div>
 			<?php
 		}

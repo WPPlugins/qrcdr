@@ -172,11 +172,6 @@ table.media .column-title .media-icon img {
   width: 100%;
 }
 
-.qrcdr-admin-ui .widefat td,
-.qrcdr-admin-ui .widefat .check-column {
-  vertical-align: middle;
-}
-
 /* ==========================================================================
    Stili per i Postbox (Card dei Piani)
    ========================================================================== */
@@ -383,7 +378,7 @@ table.media .column-title .media-icon img {
 }
 
 .qrcdr-badge {
-  background: #f0b90b;
+  background: #FFC705;
   color: #000;
   padding: 4px 8px;
   font-size: 10px;
@@ -475,10 +470,14 @@ table.media .column-title .media-icon img {
   list-style: none;
 }
 
+.qrcdr-sidebar-links a {
+  text-decoration: none;
+}
+
 .qrcdr-sidebar-links li {
   display: flex;
   align-items: center;
-  padding: 8px 12px;
+  padding: 0;
   border-bottom: 1px solid #f0f0f1;
   font-size: 13px;
   font-weight: bold;
@@ -489,8 +488,14 @@ table.media .column-title .media-icon img {
 .qrcdr-sidebar-links li > a,
 .qrcdr-sidebar-links li > span {
   display: block;
-  padding: 8px;
+  padding: 1rem;
   text-decoration: none;
+  width: 100%;
+}
+
+.qrcdr-sidebar-links li > a:focus {
+  outline: none;
+  box-shadow: none;
 }
 
 .qrcdr-sidebar-links li:last-child {
@@ -535,6 +540,28 @@ table.media .column-title .media-icon img {
 
 .qrcdr-upsell-promo h1, .qrcdr-upsell-promo h2, .qrcdr-upsell-promo h3 {
   color: #fff;
+  line-height: 1.2;
+}
+
+.marker-underline {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.marker-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -0.6em; /* Posizionamento rispetto al testo */
+  width: 100%;
+  height: 0.8em; /* Spessore del tratto */
+  z-index: 0; /* Dietro al testo */
+  /* L'anima dell'effetto: un SVG con una curva leggera e irregolare */
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 15 Q 50 5, 100 15" stroke="rgb(50, 225, 200)" stroke-width="8" fill="transparent" stroke-linecap="round" /></svg>');
+  background-repeat: no-repeat;
+  background-size: 100% 100%; /* Partenza per l'animazione */
+  background-position: left bottom;
 }
 
 .qrcdr-upsell-promo h3 {
@@ -543,6 +570,10 @@ table.media .column-title .media-icon img {
 
 .qrcdr-upsell-promo p {
   font-size: 1rem;
+}
+
+.qrcdr-upsell-promo a {
+  text-decoration: none;
 }
 
 .qrcdr-upsell-cta {
@@ -560,10 +591,27 @@ table.media .column-title .media-icon img {
 
 .qrcdr-upsell-cta .button-hero {
   width: 100%;
-  background: #f0b90b !important;
-  border-color: #d3a309 !important;
-  color: #000 !important;
+  background: #36EFE5;
+  border-color: #AFFFFB !important;
+  color: #111827 !important;
   font-weight: 600 !important;
+  border-radius: 4px;
+  height: auto;
+  font-size: 14px;
+  line-height: 3.28571429;
+  min-height: 48px;
+  padding: 0 36px;
+  box-shadow: none;
+  text-shadow: none;
+  transition: background 0.2s linear;
+  display: inline-block;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+.qrcdr-upsell-cta .button-hero:hover {
+  background: #AFFFFB !important;
+  border-color: #AFFFFB !important;
 }
 
 .qrcdr-pro-main-block {
@@ -596,4 +644,83 @@ table.media .column-title .media-icon img {
   .qrcdr-sidebar {
     max-width: unset;
   }
+}
+.qr-modal-promo .qr-modal-col {
+  flex-basis: 100%;
+  margin-top: auto;
+}
+
+@media (min-width: 768px) {
+  .qr-modal-promo .qr-modal-col {
+    flex-basis: 0;
+    flex-grow: 1;
+  }
+}
+.qrcdr-custom-modal-content {
+  width: 100%;
+  max-width: 900px;
+}
+
+.qr-modal-promo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.qr-modal-promo img {
+  max-width: 100%;
+  height: auto;
+  border-top-left-radius: 6px;
+  display: block;
+  box-shadow: -2px -2px 6px 0px rgba(0, 0, 0, 0.2);
+}
+
+.qr-modal-promo .qr-modal-col.qr-col-stretch {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-top: 0;
+}
+
+.qr-modal-promo .qr-col-stretch img {
+  border-top-right-radius: 6px;
+}
+
+.qr-margin-b {
+  margin-bottom: 1rem;
+}
+
+.qrcdr-modal-master-wrapper {
+  position: relative;
+  min-height: 200px;
+}
+
+.qrcdr-custom-modal-content {
+  padding: 10px 40px;
+}
+
+.qrcdr-modal-nav-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 10;
+}
+
+.qrcdr-modal-nav-overlay .nav-button {
+  pointer-events: auto;
+  background: transparent;
+  border: none;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none;
+  cursor: pointer;
 }

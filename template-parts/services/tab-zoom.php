@@ -16,8 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $qrcdr_activesection = '.qrcdr-zoom' == $getsection ? ' show active' : '';
 ?>
-<div data-qrcdr-section="zoom" class="qrcdr-zoom tab-pane fade<?php echo esc_attr( $qrcdr_activesection ); ?>" id="qrcdr-zoom-<?php echo esc_attr( $form_id ); ?>">
-<h4>Zoom</h4>
+<div data-qrcdr-section="zoom" class="qrcdr-zoom tab-pane fade<?php echo esc_attr( $qrcdr_activesection ); ?>" id="qrcdr-zoom-<?php echo esc_attr( $form_id ); ?>" aria-labelledby="qrcdr-tab-zoom-<?php echo esc_attr( $form_id ); ?>">
+<h2 class="qrcdr-tab-title"><?php echo isset( $current_tab['label'] ) ? esc_html( $current_tab['label'] ) : ''; ?></h2>
 <div class="row">
 <div class="col-sm-6 form-group">
 	<label for="zoom_id-<?php echo esc_attr( $form_id ); ?>"><?php esc_html_e( 'Meeting ID', 'qrcdr' ); ?></label>

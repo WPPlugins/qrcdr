@@ -58,7 +58,7 @@ if ( ! class_exists( 'QrCdr_Renderer' ) ) {
 			<div class="qrcdr-features col-12">
 				<div class="qrcdr-scrolling-nav-component">
 					<div class="qrcdr-scrolling-nav-wrapper">
-						<button class="btn btn-glass qrcdr-scroll-btn qrcdr-scroll-btn-left" type="button">
+						<button class="btn btn-glass qrcdr-scroll-btn qrcdr-scroll-btn-left" type="button" aria-label="Prev">
 							<?php qrcdr_icons()->the_icon( 'ui', 'chevron-left' ); ?>
 						</button>
 						<div class="qrcdr-scrolling-nav">
@@ -81,7 +81,7 @@ if ( ! class_exists( 'QrCdr_Renderer' ) ) {
 								?>
 							</ul>
 						</div>
-						<button class="btn btn-glass qrcdr-scroll-btn qrcdr-scroll-btn-right" type="button">
+						<button class="btn btn-glass qrcdr-scroll-btn qrcdr-scroll-btn-right" type="button" aria-label="Next">
 							<?php qrcdr_icons()->the_icon( 'ui', 'chevron-right' ); ?>
 						</button>
 					</div>
@@ -108,11 +108,12 @@ if ( ! class_exists( 'QrCdr_Renderer' ) ) {
 			?>
 			<li class="nav-item">
 				<button
+					id="qrcdr-tab-<?php echo esc_attr( $tab_key ); ?>-<?php echo esc_attr( $form_id ); ?>" 
 					class="nav-link<?php echo esc_attr( $active_class ); ?>"
 					data-bs-target="#qrcdr-<?php echo esc_attr( $tab_key ); ?>-<?php echo esc_attr( $form_id ); ?>"
 					type="button"
 					role="tab"
-					aria-controls="<?php echo esc_attr( $tab_key ); ?>"
+					aria-controls="qrcdr-<?php echo esc_attr( $tab_key ); ?>-<?php echo esc_attr( $form_id ); ?>"
 					aria-selected="<?php echo $active_class ? 'true' : 'false'; ?>"
 					data-bs-toggle="tab"
 					data-section="<?php echo esc_attr( $section_class ); ?>">
@@ -248,14 +249,14 @@ if ( ! class_exists( 'QrCdr_Renderer' ) ) {
 
 				case 'media':
 					$field .= '<div class="qrcdr-media-picker"><button type="button" class="btn btn-sm btn-outline-primary open-media-picker-btn d-flex align-items-center" data-target-input="' . $name . '" ' . $attributes . '>' . qrcdr_icons()->get_the_icon( 'ui', 'plus_lg' ) . '<span class="ms-1">' . esc_html__( 'Select File', 'qrcdr' ) . '</span></button>';
-					$field .= '<button type="button" class="btn btn-link btn-sm text-danger qrcdr-remove-image" style="display: none;">' . esc_html__( 'Remove', 'qrcdr-pro' ) . '</button>';
+					$field .= '<button type="button" class="btn btn-link btn-sm text-danger qrcdr-remove-image" style="display: none;">' . esc_html__( 'Remove', 'qrcdr-pro' ) . '</button><span class="qrcdr_attachment_filename small"></span>';
 					$field .= '<input type="hidden" value="' . esc_attr( $value ) . '" class="qrcdr_attachment_source"' . $name_attr . $data_default . '></div>';
 					break;
+
 				case 'media_list':
 					$field .= '<div class="qrcdr-gallery-images-list mb-3"></div><button type="button" class="btn btn-sm btn-outline-primary open-media-picker-btn d-flex align-items-center" ' . $attributes . '>' . qrcdr_icons()->get_the_icon( 'ui', 'plus_lg' ) . '<span class="ms-1">' . esc_html__( 'Select File', 'qrcdr' ) . '</span></button>';
 					$field .= '<input type="hidden" value="' . esc_attr( $value ) . '" class="qrcdr_attachment_source"' . $name_attr . $data_default . '>';
 					break;
-
 
 				default:
 					// Input standard (text, email, link, ecc.).

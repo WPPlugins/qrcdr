@@ -14,8 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<div data-qrcdr-section="paypal" class="qrcdr-paypal tab-pane fade<?php echo esc_attr( $qrcdr_activesection ); ?>" id="qrcdr-paypal-<?php echo esc_attr( $form_id ); ?>">
-	<h4><?php esc_html_e( 'PayPal', 'qrcdr' ); ?></h4>
+<div data-qrcdr-section="paypal" class="qrcdr-paypal tab-pane fade<?php echo esc_attr( $qrcdr_activesection ); ?>" id="qrcdr-paypal-<?php echo esc_attr( $form_id ); ?>" aria-labelledby="qrcdr-tab-paypal-<?php echo esc_attr( $form_id ); ?>">
+	<h2 class="qrcdr-tab-title"><?php echo isset( $current_tab['label'] ) ? esc_html( $current_tab['label'] ) : ''; ?></h2>
 	<div class="row">
 
 		<div class="col-sm-6 form-group">

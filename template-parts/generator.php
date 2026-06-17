@@ -29,13 +29,13 @@ $qrcdr_sidebarorder = 'left' == $qrcdr_sidebar ? ' order-last qrcdr-order-md-fir
 				<?php do_action( 'qrcdr_wp_before_generator_menu', $form_id ); ?>
 				
 				<li class="nav-item" role="presentation">
-					<button class="nav-link qrcdr-content-tab active" data-bs-toggle="tab" data-bs-target="#pills-content-<?php echo esc_attr( $form_id ); ?>" type="button" role="tab" aria-controls="pills-content" aria-selected="false"><?php esc_html_e( 'Content', 'qrcdr' ); ?></button>
+					<button class="nav-link qrcdr-content-tab active" data-bs-toggle="tab" data-bs-target="#pills-content-<?php echo esc_attr( $form_id ); ?>" type="button" role="tab" aria-controls="pills-content-<?php echo esc_attr( $form_id ); ?>" aria-selected="false"><?php esc_html_e( 'Content', 'qrcdr' ); ?></button>
 				</li>
 <?php
 if ( count( $qrcdr_features ) > 0 ) {
 	?>
 				<li class="nav-item" role="presentation">
-					<button class="nav-link qrcdr-edit-tab" data-bs-toggle="tab" data-bs-target="#pills-style-<?php echo esc_attr( $form_id ); ?>" type="button" role="tab" aria-controls="pills-style" aria-selected="false"><?php esc_html_e( 'Style', 'qrcdr' ); ?></button>
+					<button class="nav-link qrcdr-edit-tab" data-bs-toggle="tab" data-bs-target="#pills-style-<?php echo esc_attr( $form_id ); ?>" type="button" role="tab" aria-controls="pills-style-<?php echo esc_attr( $form_id ); ?>" aria-selected="false"><?php esc_html_e( 'Style', 'qrcdr' ); ?></button>
 				</li>
 	<?php
 }

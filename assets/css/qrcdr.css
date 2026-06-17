@@ -14162,3 +14162,6 @@ input[type=range].qrcdr-slider-input:focus::-ms-fill-upper {
     order: -1 !important;
   }
 }
+.qrcdr-wrapper .qrcdr-tab-title {
+  font-size: 1.2rem;
+}

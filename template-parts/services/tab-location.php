@@ -14,8 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<div data-qrcdr-section="location" class="qrcdr-location tab-pane fade<?php echo esc_attr( $qrcdr_activesection ); ?>" id="qrcdr-location-<?php echo esc_attr( $form_id ); ?>">
-	<h4><?php echo isset( $current_tab['label'] ) ? esc_html( $current_tab['label'] ) : ''; ?></h4>
+<div data-qrcdr-section="location" class="qrcdr-location tab-pane fade<?php echo esc_attr( $qrcdr_activesection ); ?>" id="qrcdr-location-<?php echo esc_attr( $form_id ); ?>" aria-labelledby="qrcdr-tab-location-<?php echo esc_attr( $form_id ); ?>">
+	<h2 class="qrcdr-tab-title"><?php echo isset( $current_tab['label'] ) ? esc_html( $current_tab['label'] ) : ''; ?></h2>
 	<?php
 	$qrcdr_lat = qrcdr_settings()->get_option( 'lat', '40.7127837' );
 	$qrcdr_lng = qrcdr_settings()->get_option( 'lng', '-74.00594130000002' );

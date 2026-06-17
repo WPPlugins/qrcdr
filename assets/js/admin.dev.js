@@ -2,8 +2,118 @@
     "use strict";
     (function(element, components) {
         const el = element.createElement;
-        const {useState: useState, createRoot: createRoot, Fragment: Fragment} = element;
-        const {ColorPicker: ColorPicker, Panel: Panel, PanelBody: PanelBody, PanelRow: PanelRow} = components;
+        const {useState: useState, createRoot: createRoot, Fragment: Fragment, useEffect: useEffect} = element;
+        const {ColorPicker: ColorPicker, Panel: Panel, PanelBody: PanelBody, PanelRow: PanelRow, Modal: Modal} = components;
+        function DynamicModal() {
+            const [modalData, setModalData] = useState({
+                isOpen: false,
+                currentIndex: 0,
+                items: []
+            });
+            const goToNext = () => {
+                setModalData(prev => ({
+                    ...prev,
+                    currentIndex: (prev.currentIndex + 1) % prev.items.length
+                }));
+            };
+            const goToPrev = () => {
+                setModalData(prev => ({
+                    ...prev,
+                    currentIndex: (prev.currentIndex - 1 + prev.items.length) % prev.items.length
+                }));
+            };
+            const closeModal = () => setModalData(prev => ({
+                ...prev,
+                isOpen: false
+            }));
+            useEffect(() => {
+                const handleTriggerClick = e => {
+                    const trigger = e.target.closest("[data-qrcdr-admin-modal]");
+                    if (!trigger) return;
+                    e.preventDefault();
+                    const groupName = trigger.getAttribute("data-modal-group");
+                    let items = [];
+                    let startIndex = 0;
+                    if (groupName) {
+                        const groupTriggers = Array.from(document.querySelectorAll(`[data-modal-group="${groupName}"]`));
+                        items = groupTriggers.map(t => {
+                            const selector = t.getAttribute("data-qrcdr-admin-modal");
+                            const target = document.querySelector(selector);
+                            return {
+                                title: t.getAttribute("data-modal-title") || "",
+                                content: target ? target.innerHTML : ""
+                            };
+                        });
+                        startIndex = groupTriggers.indexOf(trigger);
+                    } else {
+                        const selector = trigger.getAttribute("data-qrcdr-admin-modal");
+                        const targetElement = document.querySelector(selector);
+                        items = [ {
+                            title: trigger.getAttribute("data-modal-title") || "",
+                            content: targetElement ? targetElement.innerHTML : ""
+                        } ];
+                    }
+                    setModalData({
+                        isOpen: true,
+                        currentIndex: startIndex,
+                        items: items
+                    });
+                };
+                const handleKeyDown = e => {
+                    setModalData(current => {
+                        if (!current.isOpen || current.items.length <= 1) return current;
+                        if (e.key === "ArrowRight") {
+                            return {
+                                ...current,
+                                currentIndex: (current.currentIndex + 1) % current.items.length
+                            };
+                        }
+                        if (e.key === "ArrowLeft") {
+                            return {
+                                ...current,
+                                currentIndex: (current.currentIndex - 1 + current.items.length) % current.items.length
+                            };
+                        }
+                        return current;
+                    });
+                };
+                document.addEventListener("click", handleTriggerClick);
+                document.addEventListener("keydown", handleKeyDown);
+                return () => {
+                    document.removeEventListener("click", handleTriggerClick);
+                    document.removeEventListener("keydown", handleKeyDown);
+                };
+            }, []);
+            if (!modalData.isOpen || modalData.items.length === 0) return null;
+            const currentItem = modalData.items[modalData.currentIndex];
+            return el(Modal, {
+                title: currentItem.title,
+                onRequestClose: closeModal,
+                className: "qrcdr-navigation-modal"
+            }, el("div", {
+                className: "qrcdr-modal-master-wrapper",
+                style: {
+                    position: "relative"
+                }
+            }, el("div", {
+                dangerouslySetInnerHTML: {
+                    __html: currentItem.content
+                },
+                className: "qrcdr-custom-modal-content"
+            })), modalData.items.length > 1 && el("div", {
+                className: "qrcdr-modal-nav-overlay"
+            }, el(components.Button, {
+                className: "nav-button prev",
+                onClick: goToPrev,
+                icon: "arrow-left-alt2",
+                label: "Precedente"
+            }), el(components.Button, {
+                className: "nav-button next",
+                onClick: goToNext,
+                icon: "arrow-right-alt2",
+                label: "Successivo"
+            })));
+        }
         function QrcdrColorPicker({initialColor: initialColor, inputName: inputName}) {
             const [color, setColor] = useState(initialColor);
             const wrapperStyle = {
@@ -30,13 +140,13 @@
             const [bgColor, setBgColor] = useState(initialBgColor);
             const placeholderContainerStyle = {
                 marginBottom: "20px",
-                maxWidth: "240px"
+                maxWidth: "140px"
             };
             const placeholderOuterStyle = {
                 backgroundColor: bgColor,
-                width: "200px",
-                height: "200px",
-                padding: "10px",
+                width: "140px",
+                height: "140px",
+                padding: "0",
                 boxSizing: "border-box",
                 transition: "background-color 0.3s ease",
                 display: "flex",
@@ -54,7 +164,7 @@
             }, el("svg", {
                 width: "100%",
                 height: "100%",
-                viewBox: "0 0 16 16",
+                viewBox: "-260 40 520 520",
                 fill: qrColor,
                 xmlns: "http://www.w3.org/2000/svg",
                 "aria-hidden": "true",
@@ -62,16 +172,46 @@
                 style: {
                     transition: "fill 0.3s ease"
                 }
-            }, el("path", {
-                d: "M2 2h2v2H2z"
+            }, el("polygon", {
+                points: "100,360 60,360 60,320 20.1,320 20.1,440.1 60,440.1 60,480 100,480"
+            }), el("rect", {
+                x: "100",
+                y: "480",
+                width: "40",
+                height: "40"
+            }), el("rect", {
+                x: "180",
+                y: "480",
+                width: "40",
+                height: "40"
+            }), el("polygon", {
+                points: "220,320 179.9,320 179.9,360 139.9,360 139.9,480 179.9,480 179.9,440.1 220,440.1"
+            }), el("rect", {
+                x: "20",
+                y: "480",
+                width: "40",
+                height: "40"
+            }), el("rect", {
+                x: "-140",
+                y: "160",
+                width: "40",
+                height: "40"
             }), el("path", {
-                d: "M6 0v6H0V0zM5 1H1v4h4zM4 12H2v2h2z"
+                d: "M-220,80v200h199.9V80H-220z M-60,239.9h-119.9V120h120v119.9H-60z"
+            }), el("rect", {
+                x: "100",
+                y: "160",
+                width: "40",
+                height: "40"
             }), el("path", {
-                d: "M6 10v6H0v-6zm-5 1v4h4v-4zm11-9h2v2h-2z"
+                d: "M20.1,80v200H220V80H20.1z M179.9,239.9H60V120h120v119.9H179.9z"
+            }), el("rect", {
+                x: "-140",
+                y: "400",
+                width: "40",
+                height: "40"
             }), el("path", {
-                d: "M10 0v6h6V0zm5 1v4h-4V1zM8 1V0h1v2H8v2H7V1zm0 5V4h1v2zM6 8V7h1V6h1v2h1V7h5v1h-4v1H7V8zm0 0v1H2V8H1v1H0V7h3v1zm10 1h-1V7h1zm-1 0h-1v2h2v-1h-1zm-4 0h2v1h-1v1h-1zm2 3v-1h-1v1h-1v1H9v1h3v-2zm0 0h3v1h-2v1h-1zm-4-1v1h1v-2H7v1z"
-            }), el("path", {
-                d: "M7 12h1v3h4v1H7zm9 2v2h-3v-1h2v-1z"
+                d: "M-220,320v200h199.9V320H-220z M-60,480h-119.9V360h120V480H-60z"
             })))), el("div", {
                 style: colorPickersContainerStyle
             }, el("div", {}, el(ColorPicker, {
@@ -95,6 +235,13 @@
             }), el("p", {
                 className: "description"
             }, qrcdrAdminVars.i18n.bgColor))));
+        }
+        function initializeDynamicModals() {
+            const modalRoot = document.createElement("div");
+            modalRoot.id = "qrcdr-dynamic-modal-root";
+            document.body.appendChild(modalRoot);
+            const root = createRoot(modalRoot);
+            root.render(el(DynamicModal));
         }
         function initializeColorSettingsPanel() {
             const rootElement = document.getElementById("qrcdr-color-settings-root");
@@ -238,6 +385,7 @@
             initializeMediaUploader();
             initializeRangeSliders();
             initializeColorSettingsPanel();
+            initializeDynamicModals();
         });
     })(window.wp.element, window.wp.components);
 })();
