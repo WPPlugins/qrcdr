@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<input type="hidden" class="holdresult">
 
 		<button type="button" class="update-qrcode qrcdr-shake btn btn-primary mb-3 d-flex align-items-center justify-content-center" disabled>
-			<?php qrcdr_icons()->the_icon( 'ui', 'repeat' ); ?> <span class="ms-2"><?php esc_html_e( 'Preview', 'qrcdr' ); ?></span></button>
+			<?php qrcdr_icons()->the_icon( 'ui', 'repeat' ); ?> <span class="ms-2"><?php esc_html_e( 'Update', 'qrcdr' ); ?></span></button>
 		<button class="generate_qrcode save-qrcode btn btn-lg btn-primary ellipsis d-flex align-items-center justify-content-center" disabled>
 			<?php qrcdr_icons()->the_icon( 'ui', 'download' ); ?> <span class="ms-2"><?php esc_html_e( 'Download', 'qrcdr' ); ?></span></button>
 		<div class="text-center mt-2 linksholder"></div>

@@ -96,7 +96,6 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 				add_filter( $prefix . 'plugin_action_links_' . dirname( plugin_basename( __DIR__ ) ) . '/' . qrcdr_plugin()->slug . '.php', array( $this, 'action_links' ) );
 				// Review notice.
 				add_filter( 'admin_footer_text', array( $this, 'custom_admin_footer_text' ) );
-
 			}
 		}
 
@@ -212,23 +211,16 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 		 * Controlla se un plugin specifico è installato e attivo.
 		 * Presuppone che il codice venga eseguito nell'area di amministrazione.
 		 *
-		 * @param string $plugin_path Il percorso del plugin (es. 'qrcdr-pro/qrcdr-pro.php').
-		 * @return bool True se il plugin è installato E attivo, false altrimenti.
+		 * @param string $plugin_path Plugin path.
+		 * @return bool True if active, False otherwise.
 		 */
 		public function is_plugin_installed( $plugin_path ) {
-			// Essendo nell'area di amministrazione, le funzioni get_plugins() e is_plugin_active()
-			// sono già disponibili e non necessitano di require_once.
 
-			$all_installed_plugins = get_plugins(); // Recupera la lista di TUTTI i plugin installati.
+			$all_installed_plugins = get_plugins();
 
-			// Primo check: Il plugin è installato?
 			if ( array_key_exists( $plugin_path, $all_installed_plugins ) ) {
-				// Se è installato, facciamo il secondo check: È attivo?
-				// is_plugin_active() è molto efficiente e controlla un'opzione nel database.
 				return is_plugin_active( $plugin_path );
 			}
-
-			// Se non è nemmeno installato, non può essere attivo.
 			return false;
 		}
 
@@ -269,23 +261,14 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 						?>
 						</form>
 					</div>
-<?php
-    // Definiamo il percorso del file
-    // plugin_dir_path(__FILE__) restituisce il percorso della cartella attuale
-    $file_path = plugin_dir_path( __DIR__ ) . 'template-parts/admin/pro-features.php';
-
-    // Verifichiamo che il file esista prima di includerlo
-    if ( file_exists( $file_path ) ) {
-        include $file_path;
-    } else {
-        echo '<div class="error"><p>Errore: File template non trovato!</p></div>';
-    }
-
-
-?>
-
-
-
+					<?php
+					$file_path = plugin_dir_path( __DIR__ ) . 'template-parts/admin/pro-features.php';
+					if ( file_exists( $file_path ) ) {
+						include $file_path;
+					} else {
+						echo '<div class="error"><p>' . esc_html__( 'Template file not found', 'qrcdr' ) . '</p></div>';
+					}
+					?>
 			</div>
 			<?php
 		}
