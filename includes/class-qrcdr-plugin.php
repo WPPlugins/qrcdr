@@ -1677,10 +1677,24 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 			}
 
 			// 6. Generazione PDF
-			$vendor_autoload = dirname( __DIR__ ) . '/lib/mpdf/vendor/autoload.php';
-			if ( ! file_exists( $vendor_autoload ) ) {
-				wp_die( esc_html__( 'The PDF library is not installed correctly.', 'qrcdr' ) );
+			$mpdf_base    = dirname( __DIR__ ) . '/lib/mpdf/vendor';
+			$vendor_autoload = $mpdf_base . '/autoload.php';
+
+			if ( ! file_exists( $vendor_autoload ) || ! file_exists( $mpdf_base . '/myclabs/deep-copy/src/DeepCopy/deep_copy.php' ) ) {
+				if ( self::$qrcdr_debug ) {
+					wp_die(
+						esc_html__( 'The PDF library (mPDF) is not installed correctly. Run <code>composer install</code> inside <code>lib/mpdf/</code> or redeploy the vendor directory.', 'qrcdr' ),
+						esc_html__( 'PDF Library Missing', 'qrcdr' ),
+						array( 'response' => 500 )
+					);
+				}
+				wp_die(
+					esc_html__( 'The PDF library is not installed correctly.', 'qrcdr' ),
+					esc_html__( 'PDF Error', 'qrcdr' ),
+					array( 'response' => 500 )
+				);
 			}
+
 			require_once $vendor_autoload;
 
 			try {
