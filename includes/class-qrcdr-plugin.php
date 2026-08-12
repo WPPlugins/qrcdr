@@ -135,21 +135,22 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 			add_action( 'pre_get_posts', array( $this, 'hide_qrcdr_media_from_library' ) );
 			add_action( 'restrict_manage_posts', array( $this, 'add_media_taxonomy_filter' ) );
 
-			// Download PDF.
+			// Download PDF (pretty URL, senza bisogno di risalvare i permalinks).
 			add_action( 'init', array( $this, 'register_download_rewrite_rule' ) );
 			add_filter( 'query_vars', array( $this, 'register_download_query_var' ) );
-			add_action( 'wp_ajax_qrcdr_download_pdf', array( $this, 'handle_pdf' ) );
-			add_action( 'wp_ajax_nopriv_qrcdr_download_pdf', array( $this, 'handle_pdf' ) );
+
+			// Pulisce/registra le rewrite rules obsolete una volta per versione.
+			add_action( 'init', array( $this, 'maybe_flush_rewrite_rules' ), 20 );
+
+			if ( ! is_admin() ) {
+				add_action( 'template_redirect', array( $this, 'intercept_pdf_download' ) );
+			}
 
 			add_action( 'qrcdr_cron_hook', array( $this, 'delete_old_qrcodes' ) );
 
 			// Controllo di sicurezza per aggiornamenti o se il cron salta per qualche motivo.
 			if ( is_admin() && ! wp_next_scheduled( 'qrcdr_cron_hook' ) ) {
 				wp_schedule_event( time(), 'daily', 'qrcdr_cron_hook' );
-			}
-
-			if ( ! is_admin() ) {
-				add_action( 'template_redirect', array( $this, 'intercept_pdf_download' ) );
 			}
 		}
 
@@ -778,18 +779,37 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 				wp_send_json_error( $response );
 			}
 
-			// 3. Nonce PDF
-			// $response['basename'] è già stato definito dalla funzione save_svg().
-			$base_url = home_url( '/download/pdf/' . $response['basename'] . '/' );
+			// 3. PDF: esponiamo l'URL di download solo se la libreria è disponibile,
+			// così il pulsante PDF non compare su server che non la supportano.
+			if ( $this->qrcdr_pdf_available() ) {
+				$base_url = home_url( '/download/pdf/' . $response['basename'] . '/' );
 
-			// 2. Crea il nonce separatamente.
-			$nonce = wp_create_nonce( 'qrcdr-pdf-download-nonce-action' );
+				// Crea il nonce separatamente.
+				$nonce = wp_create_nonce( 'qrcdr-pdf-download-nonce-action' );
 
-			// 3. Aggiungi entrambi alla risposta JSON.
-			$response['pdf_base_url'] = $base_url;
-			$response['pdf_nonce'] = $nonce;
+				// Aggiungi entrambi alla risposta JSON.
+				$response['pdf_base_url'] = $base_url;
+				$response['pdf_nonce'] = $nonce;
+			}
 
 			wp_send_json_success( $response );
+		}
+
+		/**
+		 * Check if the mPDF library is available and compatible with the current PHP.
+		 * The frontend hides the PDF button when this returns false.
+		 *
+		 * @return bool
+		 */
+		public function qrcdr_pdf_available() {
+			if ( PHP_VERSION_ID < 70400 ) {
+				return false;
+			}
+
+			$mpdf_base      = dirname( __DIR__ ) . '/lib/mpdf/vendor';
+			$vendor_autoload = $mpdf_base . '/autoload.php';
+
+			return file_exists( $vendor_autoload ) && file_exists( $mpdf_base . '/myclabs/deep-copy/src/DeepCopy/deep_copy.php' );
 		}
 
 		/**
@@ -1606,6 +1626,20 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 		}
 
 		/**
+		 * Flush/register rewrite rules once per plugin version.
+		 * This guarantees the /download/pdf/ rule is active without
+		 * having to manually re-save the permalinks.
+		 */
+		public function maybe_flush_rewrite_rules() {
+			$stored_version = get_option( 'qrcdr_version' );
+
+			if ( QRCDR_VERSION !== $stored_version ) {
+				update_option( 'qrcdr_version', QRCDR_VERSION );
+				flush_rewrite_rules();
+			}
+		}
+
+		/**
 		 * Register PDF rewrite.
 		 * URL: /download/pdf/{qr_code_id}/
 		 */
@@ -1643,6 +1677,14 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 				return;
 			}
 
+			if ( ! $this->qrcdr_pdf_available() ) {
+				wp_die(
+					esc_html__( 'The PDF library is not available on this server.', 'qrcdr' ),
+					esc_html__( 'PDF Error', 'qrcdr' ),
+					array( 'response' => 500 )
+				);
+			}
+
 			if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_key( $_GET['_wpnonce'] ), 'qrcdr-pdf-download-nonce-action' ) ) {
 				wp_die( 'Invalid security token.', 'Forbidden', array( 'response' => 403 ) );
 			}
@@ -1676,8 +1718,8 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 				);
 			}
 
-			// 6. Generazione PDF
-			$mpdf_base    = dirname( __DIR__ ) . '/lib/mpdf/vendor';
+			// Generazione PDF.
+			$mpdf_base      = dirname( __DIR__ ) . '/lib/mpdf/vendor';
 			$vendor_autoload = $mpdf_base . '/autoload.php';
 
 			if ( ! file_exists( $vendor_autoload ) || ! file_exists( $mpdf_base . '/myclabs/deep-copy/src/DeepCopy/deep_copy.php' ) ) {

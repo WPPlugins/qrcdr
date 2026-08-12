@@ -1,8 +1,8 @@
 === QRcdr – Frontend Generator for Custom and Dynamic QR Codes ===
 
 Author: Nicola Franchini
-Version: 1.1.7
-Stable tag: 1.1.7
+Version: 1.1.8
+Stable tag: 1.1.8
 Tested up to: 7.0
 Contributors: nicolafranchini
 Tags: saas, qr code, qr code generator, dynamic qr code, qrcode
@@ -139,6 +139,11 @@ This plugin uses OpenStreetMap services to display maps and locate coordinates.
 QRcdr PRO is officially LIVE! Turn your WordPress into a full-scale QR Code business. Unlock dynamic editing, scan analytics, and native SaaS monetization. See what’s new at https://qrcdr.pro/
 
 == Changelog ==
+
+= 1.1.8 =
+* Fix: mPDF library now works on PHP 7.4
+* Fix: PDF download no longer requires re-saving the permalinks
+* Update: PDF download button hidden when mPDF is not available
 
 = 1.1.7 =
 * Fix: Include Mpdf Library
