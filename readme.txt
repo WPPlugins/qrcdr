@@ -1,9 +1,9 @@
 === QRcdr – Frontend Generator for Custom and Dynamic QR Codes ===
 
 Author: Nicola Franchini
-Version: 1.1.8
-Stable tag: 1.1.8
-Tested up to: 7.0
+Version: 1.1.9
+Stable tag: 1.1.9
+Tested up to: 7.1
 Contributors: nicolafranchini
 Tags: saas, qr code, qr code generator, dynamic qr code, qrcode
 Requires at least: 5.8
@@ -67,6 +67,44 @@ The PRO version transforms the generator into a data-driven marketing platform:
 
 Learn more at **[qrcdr.pro](https://qrcdr.pro/)**
 
+---
+
+== External Services ==
+
+This plugin uses OpenStreetMap services to display maps and locate coordinates.
+
+**OpenStreetMap (Map Tiles)**
+
+* **Service:** Provides the graphical map tiles used in the "Location" tab.
+* **Used for:** Displaying the map so users can pick a location.
+* **Data sent:** When the map loads, the user's browser makes requests to OpenStreetMap servers. This transmits standard request data (IP address, User Agent) to retrieve the map images.
+* [Privacy Policy](https://wiki.openstreetmap.org/wiki/Privacy_Policy) - [Terms](https://www.openstreetmap.org/copyright)
+
+**Nominatim (Address Search)**
+
+* **Service:** OpenStreetMap's geocoding service.
+* **Used for:** Converting the text address entered by the user into geographic coordinates (Latitude/Longitude).
+* **Data sent:** The address string typed by the user is sent to Nominatim servers via an API request.
+* [Privacy Policy](https://osmfoundation.org/wiki/Privacy_Policy) - [Usage Policy](https://operations.osmfoundation.org/policies/nominatim/)
+
+---
+
+== Copyright ==
+
+* Default maps data provided by: **OpenStreetMap** under [ODbL](https://www.openstreetmap.org/copyright).
+
+---
+
+#### More from Nicola Franchini
+
+If you find QRcdr useful, you might also like my other tools for WordPress:
+
+* 🖼️ **[VenoBox](https://veno.es/venobox/):** A fast, responsive, and flexible lightbox for images, videos, and galleries. Zero jQuery dependency.
+* 📍 **[VenoMaps](https://veno.es/venomaps/):** The ultimate **Google Maps alternative**. Create fast, privacy-friendly maps using **OpenStreetMap**. No API keys required, no hidden costs, and zero configuration headaches.
+
+**Discover all my solutions at [veno.es](https://veno.es/shop/).**
+High-quality scripts, premium add-ons, and professional tools designed for performance-focused developers.
+
 == Installation ==
 
 1. Upload the `qrcdr` folder to the `/wp-content/plugins/` directory.
@@ -111,27 +149,6 @@ While optimized for Gutenberg, you can use the generator anywhere via shortcode.
 **Can I limit the available services?**
 Yes. Within the Gutenberg block settings, you can individually toggle which QR code types (services) are visible to the end-user on the frontend.
 
-== External Services ==
-
-This plugin uses OpenStreetMap services to display maps and locate coordinates.
-
-**OpenStreetMap (Map Tiles)**
-
-* **Service:** Provides the graphical map tiles used in the "Location" tab.
-* **Used for:** Displaying the map so users can pick a location.
-* **Data sent:** When the map loads, the user's browser makes requests to OpenStreetMap servers. This transmits standard request data (IP address, User Agent) to retrieve the map images.
-* [Privacy Policy](https://wiki.openstreetmap.org/wiki/Privacy_Policy) - [Terms](https://www.openstreetmap.org/copyright)
-
-**Nominatim (Address Search)**
-
-* **Service:** OpenStreetMap's geocoding service.
-* **Used for:** Converting the text address entered by the user into geographic coordinates (Latitude/Longitude).
-* **Data sent:** The address string typed by the user is sent to Nominatim servers via an API request.
-* [Privacy Policy](https://osmfoundation.org/wiki/Privacy_Policy) - [Usage Policy](https://operations.osmfoundation.org/policies/nominatim/)
-
-== Copyright ==
-
-* Default maps data provided by: **OpenStreetMap** under [ODbL](https://www.openstreetmap.org/copyright).
 
 == Upgrade Notice ==
 
@@ -139,6 +156,9 @@ This plugin uses OpenStreetMap services to display maps and locate coordinates.
 QRcdr PRO is officially LIVE! Turn your WordPress into a full-scale QR Code business. Unlock dynamic editing, scan analytics, and native SaaS monetization. See what’s new at https://qrcdr.pro/
 
 == Changelog ==
+
+= 1.1.9 =
+* Update: tested up to WordPress 7.1
 
 = 1.1.8 =
 * Fix: mPDF library now works on PHP 7.4
