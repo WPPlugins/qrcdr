@@ -1,8 +1,8 @@
 === QRcdr – Frontend Generator for Custom and Dynamic QR Codes ===
 
 Author: Nicola Franchini
-Version: 1.1.9
-Stable tag: 1.1.9
+Version: 1.2.0
+Stable tag: 1.2.0
 Tested up to: 7.1
 Contributors: nicolafranchini
 Tags: saas, qr code, qr code generator, dynamic qr code, qrcode
@@ -156,6 +156,10 @@ Yes. Within the Gutenberg block settings, you can individually toggle which QR c
 QRcdr PRO is officially LIVE! Turn your WordPress into a full-scale QR Code business. Unlock dynamic editing, scan analytics, and native SaaS monetization. See what’s new at https://qrcdr.pro/
 
 == Changelog ==
+
+= 1.2.0 =
+* Fix: Event Tab int() start time and end time
+* Update: admin templates icon
 
 = 1.1.9 =
 * Update: tested up to WordPress 7.1

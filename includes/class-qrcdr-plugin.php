@@ -1311,11 +1311,11 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 
 					case 'event':
 						$title = isset( $get_content['eventtitle'] ) ? sanitize_text_field( $get_content['eventtitle'] ) : false;
-						$starttime = isset( $get_content['eventstarttime'] ) ? esc_attr( $get_content['eventstarttime'] ) : false;
+						$starttime = isset( $get_content['eventstarttime'] ) ? absint( $get_content['eventstarttime'] ) : false;
 
 						if ( $title && $starttime ) {
 							$location = isset( $get_content['eventlocation'] ) ? sanitize_text_field( $get_content['eventlocation'] ) : false;
-							$endtime = isset( $get_content['eventendtime'] ) ? esc_attr( $get_content['eventendtime'] ) : false;
+							$endtime = isset( $get_content['eventendtime'] ) ? absint( $get_content['eventendtime'] ) : false;
 							$reminder = isset( $get_content['eventreminder'] ) ? esc_attr( $get_content['eventreminder'] ) : false;
 							$eventurl = isset( $get_content['eventlink'] ) ? esc_url_raw( $get_content['eventlink'] ) : false;
 							$eventnote = isset( $get_content['eventnote'] ) ? sanitize_textarea_field( $get_content['eventnote'] ) : false;

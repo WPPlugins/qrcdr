@@ -7,9 +7,6 @@
 	$pro_plugin_path = 'qrcdr-pro/qrcdr-pro.php';
 	$templates_plugin_path = 'qrcdr-templates/qrcdr-templates.php';
 
-	$is_pro_installed = $this->is_plugin_installed( $pro_plugin_path );
-	$is_templates_installed = $this->is_plugin_installed( $templates_plugin_path );
-
 	$is_pro_active = is_plugin_active( $pro_plugin_path );
 	$is_templates_active = is_plugin_active( $templates_plugin_path );
 
@@ -33,7 +30,7 @@
 					<p>One setup, recurring revenue every month.</p>
 
 					<div class="qrcdr-upsell-cta">
-						<a href="<?php echo esc_url( $shop_path ); ?>/product/qrcdr-pro-bundle/?utm_source=wp-plugin" target="_blank" class="button-hero">
+						<a href="<?php echo esc_url( $shop_path ); ?>/product/qrcdr-pro/?utm_source=wp-plugin" target="_blank" class="button-hero">
 							Upgrade to PRO & Start Earning
 						</a>
 					</div>
@@ -43,7 +40,7 @@
 					<div class="qr-modal-promo">
 						<div class="qr-modal-col qr-col-stretch">
 							<div>
-								<h4>Monetize your QR code service instantly.</h4>
+								<h2>Monetize your QR code service instantly.</h2>
 								<p>Seamlessly integrate Stripe to accept global payments, manage automatic webhooks for real-time transactions, and test your setup with a dedicated Sandbox mode.</p>
 								<div class="qr-margin-b">
 									<a href="<?php echo esc_url( $shop_path ); ?>/product/qrcdr-pro/?utm_source=wp-plugin" target="_blank" class="button">Get QRcdr PRO</a>
@@ -61,7 +58,7 @@
 					<div class="qr-modal-promo">
 						<div class="qr-modal-col qr-col-stretch">
 							<div>
-								<h4>Design your business model.</h4>
+								<h2>Design your business model.</h2>
 								<p>Create and manage multiple subscription tiers by defining custom descriptions, exclusive feature lists, pricing, and billing cycles (monthly/yearly) to suit your customers' needs.</p>
 								<div class="qr-margin-b">
 									<a href="<?php echo esc_url( $shop_path ); ?>/product/qrcdr-pro/?utm_source=wp-plugin" target="_blank" class="button">Get QRcdr PRO</a>
@@ -79,7 +76,7 @@
 					<div class="qr-modal-promo">
 						<div class="qr-modal-col qr-col-stretch">
 							<div>
-								<h4>Full control over your user base.</h4>
+								<h2>Full control over your user base.</h2>
 								<p>Monitor your subscribers, manually assign or revoke memberships, use advanced filters to segment your audience, and keep your database clean by purging unverified users.</p>
 								<div class="qr-margin-b">
 									<a href="<?php echo esc_url( $shop_path ); ?>/product/qrcdr-pro/?utm_source=wp-plugin" target="_blank" class="button">Get QRcdr PRO</a>
@@ -96,7 +93,7 @@
 					<div class="qr-modal-promo">
 						<div class="qr-modal-col qr-col-stretch">
 							<div>
-								<h4>Streamline the user experience.</h4>
+								<h2>Streamline the user experience.</h2>
 								<p>Easily assign and configure essential front-end pages, such as the User Account dashboard and your Pricing table, to create a professional SaaS environment.</p>
 								<div class="qr-margin-b">
 									<a href="<?php echo esc_url( $shop_path ); ?>/product/qrcdr-pro/?utm_source=wp-plugin" target="_blank" class="button">Get QRcdr PRO</a>
@@ -113,7 +110,7 @@
 					<div class="qr-modal-promo">
 						<div class="qr-modal-col qr-col-stretch">
 							<div>
-								<h4>Maintain a consistent brand identity.</h4>
+								<h2>Maintain a consistent brand identity.</h2>
 								<p>Customize all system-generated emails sent to your customers by adding your own logo, adjusting brand colors, and tailoring the content for a true white-label experience.</p>
 								<div class="qr-margin-b">
 									<a href="<?php echo esc_url( $shop_path ); ?>/product/qrcdr-pro/?utm_source=wp-plugin" target="_blank" class="button">Get QRcdr PRO</a>
@@ -131,7 +128,7 @@
 					<div class="qr-modal-promo">
 						<div class="qr-modal-col qr-col-stretch">
 							<div>
-								<h4>Maintain a consistent brand identity.</h4>
+								<h2>Maintain a consistent brand identity.</h2>
 								<p>Customize all system-generated emails sent to your customers by adding your own logo, adjusting brand colors, and tailoring the content for a true white-label experience.</p>
 								<div class="qr-margin-b">
 									<a href="<?php echo esc_url( $shop_path ); ?>/product/qrcdr-templates/?utm_source=wp-plugin" target="_blank" class="button">Get QRcdr Templates</a>
@@ -163,7 +160,7 @@
 				</li>
 				<li>
 					<a href="<?php echo ! $is_pro_active ? '#' : 'admin.php?page=qrcdr-subscribed-users'; ?>"<?php echo $is_pro_active ? '' : ' data-qrcdr-admin-modal="#qr-modal-customers" data-modal-title="' . esc_html__( 'Customers', 'qrcdr' ) . '"'; ?> data-modal-group="qrcdr-upsell">
-						<span class="dashicons dashicons-admin-users"></span> <?php esc_html_e( 'Customers', 'qrcdr' ); ?>
+						<span class="dashicons dashicons-groups"></span> <?php esc_html_e( 'Customers', 'qrcdr' ); ?>
 					</a>
 				</li>
 				<li>
@@ -177,8 +174,8 @@
 					</a>
 				</li>
 				<li>
-					<a href="<?php echo ! $is_pro_active ? '#' : 'admin.php?page=qrcdr-settings-templates'; ?>"<?php echo $is_pro_active ? '' : ' data-qrcdr-admin-modal="#qr-modal-templates" data-modal-title="' . esc_html__( 'Templates', 'qrcdr' ) . '"'; ?> data-modal-group="qrcdr-upsell">
-						<span class="dashicons dashicons-email"></span> <?php esc_html_e( 'Templates', 'qrcdr' ); ?>
+					<a href="<?php echo ! $is_templates_active ? '#' : 'admin.php?page=qrcdr-settings-templates'; ?>"<?php echo $is_templates_active ? '' : ' data-qrcdr-admin-modal="#qr-modal-templates" data-modal-title="' . esc_html__( 'Templates', 'qrcdr' ) . '"'; ?> data-modal-group="qrcdr-upsell">
+						<span class="dashicons dashicons-admin-customizer"></span> <?php esc_html_e( 'Templates', 'qrcdr' ); ?>
 					</a>
 				</li>
 			</ul>
