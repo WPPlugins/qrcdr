@@ -18,6 +18,7 @@ bg-light
 bg-dark
 bg-primary
 bg-white
+bottom-0
 collapse
 collapsed
 accordion-collapse
@@ -243,6 +244,7 @@ small
 sortable
 spinner-border
 spinner-border-sm
+start-0
 table
 table-striped
 table-hover
