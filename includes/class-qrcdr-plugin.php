@@ -1,6 +1,7 @@
 <?php
 /**
  * Main plugin class
+ * includes/class-qrcdr-plugin.php
  *
  * @since  1.0.0
  *
@@ -1078,34 +1079,31 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 		 */
 		public function ajax_process() {
 
-			// Il controllo nonce è corretto.
-			if ( empty( $_POST ) || ! isset( $_POST['qrcdr_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['qrcdr_nonce'] ) ), 'qrcdr-ajax-nonce' ) ) {
-				wp_send_json_error( array( 'message' => esc_html__( 'Security check failed.', 'qrcdr' ) ) );
-			}
+		// Il controllo nonce è corretto.
+		if ( empty( $_POST ) || ! isset( $_POST['qrcdr_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['qrcdr_nonce'] ) ), 'qrcdr-ajax-nonce' ) ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'Security check failed.', 'qrcdr' ) ) );
+		}
 
-			$sanitized_content_json = isset( $_POST['content'] ) ? wp_kses_post( wp_unslash( $_POST['content'] ) ) : '[]';
-			$sanitized_style_json   = isset( $_POST['style'] ) ? wp_kses_post( wp_unslash( $_POST['style'] ) ) : '[]';
+		$raw_content_json = isset( $_POST['content'] ) ? wp_unslash( $_POST['content'] ) : '[]';
+		$raw_style_json   = isset( $_POST['style'] ) ? wp_unslash( $_POST['style'] ) : '[]';
 
-			// 2. Decodifica le stringhe JSON ora sicure.
-			$get_content = json_decode( $sanitized_content_json, true );
-			$get_data    = json_decode( $sanitized_style_json, true );
+		// Decodifica il JSON grezzo (non filtrato con wp_kses_post per preservare & in query string).
+		$get_content = json_decode( $raw_content_json, true );
+		$get_data    = json_decode( $raw_style_json, true );
 
-			// 3. Valida che la decodifica abbia prodotto degli array.
-			// json_decode restituisce null se il JSON non è valido.
-			if ( ! is_array( $get_content ) || ! is_array( $get_data ) ) {
-				$placeholder = qrcdr_settings()->get_option( 'placeholder', plugin_dir_url( __DIR__ ) . 'images/placeholder.svg' );
-				wp_send_json_error(
-					array(
-						'message' => esc_html__( 'Invalid data format.', 'qrcdr' ),
-						'placeholder' => $placeholder,
-					),
-				);
-			}
+		// Valida che la decodifica abbia prodotto degli array e che il JSON sia valido.
+		if ( json_last_error() !== JSON_ERROR_NONE || ! is_array( $get_content ) || ! is_array( $get_data ) ) {
+			$placeholder = qrcdr_settings()->get_option( 'placeholder', plugin_dir_url( __DIR__ ) . 'images/placeholder.svg' );
+			wp_send_json_error(
+				array(
+					'message'     => esc_html__( 'Invalid data format.', 'qrcdr' ),
+					'placeholder' => $placeholder,
+				)
+			);
+		}
 
-			// A questo punto, non è più necessaria la sanificazione ricorsiva,
-			// perché la potenziale minaccia (codice HTML/JS) è già stata rimossa dalla stringa JSON.
-			// L'integrità dei dati all'interno del JSON è un problema di validazione, non di sanificazione XSS.
-			$result = $this->generate_qr_code( $get_content, $get_data );
+		// La sanitizzazione per-campo viene gestita in generate_qr_code().
+		$result = $this->generate_qr_code( $get_content, $get_data );
 
 			if ( isset( $result['error'] ) ) {
 				wp_send_json_error( $result );
