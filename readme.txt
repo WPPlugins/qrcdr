@@ -1,8 +1,8 @@
 === QRcdr – Frontend Generator for Custom and Dynamic QR Codes ===
 
 Author: Nicola Franchini
-Version: 1.2.2
-Stable tag: 1.2.2
+Version: 1.2.3
+Stable tag: 1.2.3
 Tested up to: 7.1
 Contributors: nicolafranchini
 Tags: saas, qr code, qr code generator, dynamic qr code, qrcode
@@ -156,6 +156,14 @@ Yes. Within the Gutenberg block settings, you can individually toggle which QR c
 QRcdr PRO is officially LIVE! Turn your WordPress into a full-scale QR Code business. Unlock dynamic editing, scan analytics, and native SaaS monetization. See what’s new at https://qrcdr.pro/
 
 == Changelog ==
+
+= 1.2.3 =
+* Update: QR code international standard ISO/IEC 18004 quiet zone forced to 4 modules
+* Update: More robust PNG export with error handling and blob URL cleanup across browsers
+* Update: SVG-to-PNG export loads the SVG via fetch + blob URL to avoid CORS/referrer/cache issues
+* Update: SVG/PNG dimensions now forced to matrix_point_size * 25 (200 / 400 / 600 / 800 px inclusive frame)
+* Update: Removed 2x upscale on PNG canvas so PNG matches SVG dimensions exactly
+* Update: improved performances for svg creation
 
 = 1.2.2 =
 * Fix: Preserve query string ampersands in ajax_process

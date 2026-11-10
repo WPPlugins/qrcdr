@@ -687,12 +687,34 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 
 			check_ajax_referer( 'qrcdr-ajax-nonce', 'qrcdr_nonce' );
 
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via $this->sanitize_svg_xml() immediately below.
 			$raw_content = isset( $_POST['content'] ) ? wp_unslash( $_POST['content'] ) : '';
+			$raw_style   = isset( $_POST['style'] ) ? wp_unslash( $_POST['style'] ) : '[]';
 			$basename    = isset( $_POST['basename'] ) ? sanitize_file_name( wp_unslash( $_POST['basename'] ) ) : '';
 
 			if ( empty( $raw_content ) || empty( $basename ) ) {
 				wp_send_json_error( array( 'message' => esc_html__( 'Required data is missing.', 'qrcdr' ) ) );
+			}
+
+			$get_content = json_decode( $raw_content, true );
+			$get_data    = json_decode( $raw_style, true );
+
+			if ( json_last_error() !== JSON_ERROR_NONE || ! is_array( $get_content ) || ! is_array( $get_data ) ) {
+				wp_send_json_error( array( 'message' => esc_html__( 'Invalid data format.', 'qrcdr' ) ) );
+			}
+
+			// Rigenera l'SVG lato server dai dati piccoli (evita payload POST enorme).
+			$qr_result = $this->generate_qr_code( $get_content, $get_data );
+			if ( isset( $qr_result['error'] ) ) {
+				wp_send_json_error( $qr_result );
+			}
+			$svg_content = $qr_result['content'];
+
+			// Sostituisce i placeholder con i token attesi dai file upload, se presenti.
+			if ( ! empty( $_FILES['qrcdr_bg_image']['tmp_name'] ) ) {
+				$svg_content = str_replace( '__BG_PLACEHOLDER__', '__FILE_BG_UPLOAD__', $svg_content );
+			}
+			if ( ! empty( $_FILES['qrcdr_custom_logo']['tmp_name'] ) ) {
+				$svg_content = str_replace( '__LOGO_PLACEHOLDER__', '__FILE_LOGO_UPLOAD__', $svg_content );
 			}
 
 			// Inizializza il Filesystem di WP.
@@ -761,17 +783,17 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 			// 1. Background Image
 			$bg_base64 = $process_upload( 'qrcdr_bg_image' );
 			if ( $bg_base64 ) {
-				$raw_content = str_replace( '__FILE_BG_UPLOAD__', $bg_base64, $raw_content );
+				$svg_content = str_replace( '__FILE_BG_UPLOAD__', $bg_base64, $svg_content );
 			}
 
 			// 2. Custom Logo
 			$logo_base64 = $process_upload( 'qrcdr_custom_logo' );
 			if ( $logo_base64 ) {
-				$raw_content = str_replace( '__FILE_LOGO_UPLOAD__', $logo_base64, $raw_content );
+				$svg_content = str_replace( '__FILE_LOGO_UPLOAD__', $logo_base64, $svg_content );
 			}
 
 			// 1. Sanitize SVG
-			$clean_content = $this->sanitize_svg_xml( $raw_content );
+			$clean_content = $this->sanitize_svg_xml( $svg_content );
 
 			// 2. Save File
 			$response = $this->save_svg( $clean_content, $basename, 'qrcdr-download' );
@@ -892,7 +914,7 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 			// 4. Whitelist Tag & Attributi.
 			$allowed_tags = array( 'svg', 'g', 'defs', 'style', 'title', 'desc', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'linearGradient', 'radialGradient', 'stop', 'mask', 'clipPath', 'use', 'image', 'symbol', 'marker', 'pattern' );
 
-			$allowed_attr = array( 'id', 'class', 'style', 'width', 'height', 'viewBox', 'transform', 'd', 'points', 'fill', 'stroke', 'stroke-width', 'opacity', 'fill-opacity', 'stroke-opacity', 'fill-rule', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'offset', 'stop-color', 'stop-opacity', 'gradientUnits', 'gradientTransform', 'spreadMethod', 'mask', 'maskUnits', 'patternUnits', 'patternContentUnits', 'href', 'xlink:href', 'preserveAspectRatio', 'xmlns', 'xml:space', 'version' );
+			$allowed_attr = array( 'id', 'class', 'style', 'width', 'height', 'viewBox', 'transform', 'd', 'points', 'fill', 'stroke', 'stroke-width', 'opacity', 'fill-opacity', 'stroke-opacity', 'fill-rule', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'offset', 'stop-color', 'stop-opacity', 'gradientUnits', 'gradientTransform', 'spreadMethod', 'mask', 'maskUnits', 'patternUnits', 'patternContentUnits', 'href', 'xlink:href', 'xmlns:xlink', 'preserveAspectRatio', 'xmlns', 'xml:space', 'version' );
 
 			$xpath = new DOMXPath( $dom );
 			$nodes = $xpath->query( '//*' );
@@ -909,9 +931,11 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 
 				// B. Check Attributi.
 				if ( $node->hasAttributes() ) {
-					$attributes = iterator_to_array( $node->attributes );
+					$attrs = $node->attributes;
+					$attr_count = $attrs->length;
 
-					foreach ( $attributes as $attr ) {
+					for ( $a = 0; $a < $attr_count; $a++ ) {
+						$attr = $attrs->item( $a );
 						$attr_name = $attr->nodeName;
 						$attr_val  = $attr->nodeValue;
 
@@ -969,7 +993,10 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 				}
 
 				// Re-inseriamo l'header XML standard (sanitize_svg_xml lo rimuove).
-				$svgheader = '<?xml version="1.0" encoding="utf-8" standalone="yes"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">';
+				// Nessun DOCTYPE esterno a w3.org: riferimenti esterni possono essere
+				// bloccati o alterare il rendering su alcuni browser (Firefox) quando
+				// l'SVG è usato come immagine esterna (canvas per PNG).
+				$svgheader = '<?xml version="1.0" encoding="utf-8" standalone="yes"?>';
 
 				$content    = $svgheader . $data;
 				$image_name = $basename . '.svg';
@@ -1010,38 +1037,28 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 				$id = wp_insert_attachment( $attachment, $upload['file'] );
 
 				// Generazione Metadati (Dimensioni).
+				// Estraiamo viewBox / width / height direttamente dal contenuto SVG
+				// già in memoria ($data) invece di rileggere il file da disco
+				// con simplexml_load_file(). Risparmia I/O e parsing XML ridondante.
 				$width  = 0;
 				$height = 0;
 
-				// Usiamo libxml per sopprimere errori in caso di SVG malformato alla lettura.
-				$internal_errors = libxml_use_internal_errors( true );
-				$xml = simplexml_load_file( $upload['file'] );
-
-				if ( $xml ) {
-					$attributes = $xml->attributes();
-
-					// 1. ViewBox è la fonte più affidabile.
-					// phpcs:disable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-					if ( isset( $attributes->viewBox ) ) {
-						$viewbox = (string) $attributes->viewBox;
-						$parts = preg_split( '/[\s,]+/', trim( $viewbox ) );
-
-						if ( count( $parts ) === 4 ) {
-							$width  = intval( $parts[2] );
-							$height = intval( $parts[3] );
-						}
-					}
-					// phpcs:enable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-
-					// 2. Fallback su width/height attributes
-					if ( ( ! $width || ! $height ) && isset( $attributes->width ) && isset( $attributes->height ) ) {
-						$width  = intval( (string) $attributes->width );
-						$height = intval( (string) $attributes->height );
+				// 1. ViewBox è la fonte più affidabile.
+				if ( preg_match( '/viewBox\s*=\s*["\']([^"\']+)["\']/i', $data, $m_viewbox ) ) {
+					$parts = preg_split( '/[\s,]+/', trim( $m_viewbox[1] ) );
+					if ( count( $parts ) === 4 ) {
+						$width  = intval( $parts[2] );
+						$height = intval( $parts[3] );
 					}
 				}
 
-				libxml_clear_errors();
-				libxml_use_internal_errors( $internal_errors );
+				// 2. Fallback su width/height attributes
+				if ( ( ! $width || ! $height ) && preg_match( '/width\s*=\s*["\']([^"\']+)["\']/i', $data, $m_w ) ) {
+					$width = intval( $m_w[1] );
+				}
+				if ( ( ! $width || ! $height ) && preg_match( '/height\s*=\s*["\']([^"\']+)["\']/i', $data, $m_h ) ) {
+					$height = intval( $m_h[1] );
+				}
 
 				// Defaults per evitare 0.
 				$width  = $width ? $width : 100;
@@ -1485,59 +1502,71 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 				$input_logo = trim( (string) $optionlogo );
 				$basemark   = 'data:image/';
 
-				// 1: input is already base64 or placeholder.
-				if (
-					substr( $input_logo, 0, strlen( $basemark ) ) === $basemark ||
-					strpos( $input_logo, '__LOGO_PLACEHOLDER__' ) !== false ||
-					strpos( $input_logo, '__FILE_LOGO_UPLOAD__' ) !== false
-				) {
-					$watermark_base64 = $input_logo;
+				// Cache statica: evita di rileggere e ricodificare lo stesso logo
+				// a ogni generazione di QR (es. anteprime successive).
+				static $logo_base64_cache = array();
 
+				if ( isset( $logo_base64_cache[ $input_logo ] ) ) {
+					$watermark_base64 = $logo_base64_cache[ $input_logo ];
 				} else {
-					// 2: The input is an attachment ID di allegato or URL.
-					$path     = '';
-					$mimetype = '';
+					// 1: input is already base64 or placeholder.
+					if (
+						substr( $input_logo, 0, strlen( $basemark ) ) === $basemark ||
+						strpos( $input_logo, '__LOGO_PLACEHOLDER__' ) !== false ||
+						strpos( $input_logo, '__FILE_LOGO_UPLOAD__' ) !== false
+					) {
+						$watermark_base64 = $input_logo;
 
-					// --- CONVERSION TO RELIABLE PATH ---
-					if ( is_numeric( $input_logo ) ) {
-						// È un ID di allegato.
-						$path = get_attached_file( (int) $input_logo );
+					} else {
+						// 2: The input is an attachment ID di allegato or URL.
+						$path     = '';
+						$mimetype = '';
 
-					} else if ( filter_var( $input_logo, FILTER_VALIDATE_URL ) ) {
-						// È un URL. Convertiamolo in un percorso fisico in modo affidabile.
-						$upload_dir_info = wp_upload_dir();
-						$base_url = $upload_dir_info['baseurl'];
-						$base_dir = $upload_dir_info['basedir'];
+						// --- CONVERSION TO RELIABLE PATH ---
+						if ( is_numeric( $input_logo ) ) {
+							// È un ID di allegato.
+							$path = get_attached_file( (int) $input_logo );
 
-						// Check baseurl.
-						if ( strpos( $input_logo, $base_url ) === 0 ) {
-							$path = str_replace( $base_url, $base_dir, $input_logo );
+						} else if ( filter_var( $input_logo, FILTER_VALIDATE_URL ) ) {
+							// È un URL. Convertiamolo in un percorso fisico in modo affidabile.
+							$upload_dir_info = wp_upload_dir();
+							$base_url = $upload_dir_info['baseurl'];
+							$base_dir = $upload_dir_info['basedir'];
+
+							// Check baseurl.
+							if ( strpos( $input_logo, $base_url ) === 0 ) {
+								$path = str_replace( $base_url, $base_dir, $input_logo );
+							} else {
+								// The URL is not a local file inside uploads, we can't handle it.
+								$path = false;
+							}
 						} else {
-							// The URL is not a local file inside uploads, we can't handle it.
+							// Ignore direct paths.
 							$path = false;
 						}
-					} else {
-						// Ignore direct paths.
-						$path = false;
-					}
 
-					// --- BASE64 conversion ---
-					if ( $path && file_exists( $path ) ) {
-						global $wp_filesystem;
-						if ( empty( $wp_filesystem ) ) {
-							require_once ABSPATH . 'wp-admin/includes/file.php';
-							WP_Filesystem();
-						}
+						// --- BASE64 conversion ---
+						if ( $path && file_exists( $path ) ) {
+							global $wp_filesystem;
+							if ( empty( $wp_filesystem ) ) {
+								require_once ABSPATH . 'wp-admin/includes/file.php';
+								WP_Filesystem();
+							}
 
-						$data = $wp_filesystem->get_contents( $path );
+							$data = $wp_filesystem->get_contents( $path );
 
-						if ( $data ) {
-							$mimetype = mime_content_type( $path );
-							if ( $mimetype ) {
-								$type = ( 'image/svg' === $mimetype ) ? 'image/svg+xml' : $mimetype;
-								$watermark_base64 = 'data:' . $type . ';base64,' . base64_encode( $data );
+							if ( $data ) {
+								$mimetype = mime_content_type( $path );
+								if ( $mimetype ) {
+									$type = ( 'image/svg' === $mimetype ) ? 'image/svg+xml' : $mimetype;
+									$watermark_base64 = 'data:' . $type . ';base64,' . base64_encode( $data );
+								}
 							}
 						}
+					}
+
+					if ( ! empty( $watermark_base64 ) ) {
+						$logo_base64_cache[ $input_logo ] = $watermark_base64;
 					}
 				}
 			}
@@ -1591,24 +1620,20 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 
 			if ( in_array( $level, array( 'L', 'M', 'Q', 'H' ) ) ) {
 				$error_correction_level = $level;
-				// if ( 'none' !== $optionlogo && 'L' == $error_correction_level ) {
-				// 	$error_correction_level = 'M';
-				// }
 			}
-			$size = isset( $get_data['size'] ) ? esc_attr( $get_data['size'] ) : false;
-			$size = $size ? $size : 16;
+			$size = isset( $get_data['size'] ) ? esc_attr( $get_data['size'] ) : 16;
 			$matrix_point_size = min( max( (int) $size, 4 ), 32 );
 
 			require_once dirname( __DIR__ ) . '/lib/frames.php';
 
 			$backcolor = isset( $get_data['transparent'] ) ? 'transparent' : $backcolor;
 
-			$filename = md5( $output_data . '|' . $error_correction_level . '|' . $matrix_point_size . time() );
+			$filename = md5( $output_data . '|' . $error_correction_level . time() );
 
 			$filenamesvg = $filename . '.svg';
 			$basename = basename( $filenamesvg, '.svg' );
 
-			$codemargin = 'none' !== $outerframe ? $qrcdr_frames[ $outerframe ]['frame_border'] * 2 + 1 : 2;
+			$codemargin = 'none' !== $outerframe ? $qrcdr_frames[ $outerframe ]['frame_border'] * 2 : 0;
 
 			$optionstyle['backcolor'] = $setbackcolor;
 			$optionstyle['frontcolor'] = $setfrontcolor;

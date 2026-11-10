@@ -8139,6 +8139,8 @@
         const get_content = obj.querySelector(".send-qrcdr-content");
         const get_style = obj.querySelector(".send-qrcdr-style");
         const resultholder = obj.querySelector(".resultholder");
+        let currentSvgContent = null;
+        let currentSvgBasename = null;
         const myToastEl = closestWrapper.querySelector(".qrcdr_alert_placeholder");
         const alert_placeholder = myToastEl.querySelector(".toast-body");
         const myToast = bsqrcdr.Toast.getOrCreateInstance(myToastEl);
@@ -8370,7 +8372,7 @@
             win.document.close();
         }
         function saveCode() {
-            if (!holdresult.value.length) {
+            if (!currentSvgContent) {
                 return false;
             }
             saveBtns.forEach(saveBtn => {
@@ -8397,10 +8399,11 @@
             formData.append("action", "qrcdr_svg");
             formData.append("qrcdr_nonce", QRCDR.nonce);
             formData.append("content", contentVal);
+            formData.append("style", styleVal);
+            formData.append("basename", currentSvgBasename);
             if (styleObj.bg_image && styleObj.bg_image.startsWith("data:")) {
                 const blob = b64toBlob(styleObj.bg_image, "image/png");
                 formData.append("qrcdr_bg_image", blob, "bg_image.png");
-                styleObj.bg_image = "__FILE_UPLOAD__";
             }
             if (styleObj.optionlogo && typeof styleObj.optionlogo === "string" && styleObj.optionlogo.startsWith("data:")) {
                 let type = "image/png";
@@ -8411,23 +8414,7 @@
                 }
                 const blob = b64toBlob(styleObj.optionlogo, type);
                 formData.append("qrcdr_custom_logo", blob, "custom_logo." + ext);
-                styleObj.optionlogo = "__FILE_UPLOAD__";
             }
-            let svgContentToSend = JSON.parse(holdresult.value).content;
-            if (formData.has("qrcdr_bg_image")) {
-                const currentBase64BG = JSON.parse(get_style.value).bg_image;
-                if (currentBase64BG && currentBase64BG.startsWith("data:")) {
-                    svgContentToSend = svgContentToSend.split(currentBase64BG).join("__FILE_BG_UPLOAD__");
-                }
-            }
-            if (formData.has("qrcdr_custom_logo")) {
-                const currentBase64Logo = JSON.parse(get_style.value).optionlogo;
-                if (currentBase64Logo && currentBase64Logo.startsWith("data:")) {
-                    svgContentToSend = svgContentToSend.split(currentBase64Logo).join("__FILE_LOGO_UPLOAD__");
-                }
-            }
-            formData.append("content", svgContentToSend);
-            formData.append("basename", JSON.parse(holdresult.value).basename);
             var xhttp = new XMLHttpRequest;
             xhttp.onreadystatechange = function() {
                 if (xhttp.readyState == 4) {
@@ -8484,18 +8471,50 @@
                 const filepath = svgtopng.dataset.path;
                 svgtopng.classList.add("d-none");
                 fake.classList.remove("d-none");
-                const newImg = new Image;
-                newImg.crossOrigin = "Anonymous";
-                newImg.onload = function() {
-                    const canva = document.createElement("canvas");
-                    const ctx = canva.getContext("2d");
-                    setTimeout(function() {
-                        var newImgW = newImg.width * 2;
-                        var newImgH = newImg.height * 2;
+                fetch(svg_url).then(response => {
+                    if (!response.ok) throw new Error("HTTP " + response.status);
+                    return response.text();
+                }).then(svgText => {
+                    const blob = new Blob([ svgText ], {
+                        type: "image/svg+xml"
+                    });
+                    const objectUrl = URL.createObjectURL(blob);
+                    const newImg = new Image;
+                    newImg.crossOrigin = "Anonymous";
+                    newImg.onload = function() {
+                        let svgW = parseInt(newImg.width) || 0;
+                        let svgH = parseInt(newImg.height) || 0;
+                        if (!svgW || !svgH) {
+                            const svgDoc = (new DOMParser).parseFromString(svgText, "image/svg+xml");
+                            const svgEl = svgDoc.querySelector("svg");
+                            if (svgEl.getAttribute("viewBox")) {
+                                const vb = svgEl.getAttribute("viewBox").split(/\s+/);
+                                if (!svgW) svgW = parseInt(vb[2]);
+                                if (!svgH) svgH = parseInt(vb[3]);
+                            }
+                        }
+                        if (!svgW || !svgH) {
+                            svgW = newImg.naturalWidth || 400;
+                            svgH = newImg.naturalHeight || 400;
+                        }
+                        const newImgW = svgW;
+                        const newImgH = svgH;
+                        const canva = document.createElement("canvas");
+                        const ctx = canva.getContext("2d");
                         canva.width = newImgW;
                         canva.height = newImgH;
                         ctx.drawImage(newImg, 0, 0, newImgW, newImgH);
-                        var dataURL = canva.toDataURL();
+                        URL.revokeObjectURL(objectUrl);
+                        var dataURL;
+                        try {
+                            dataURL = canva.toDataURL();
+                        } catch (e) {
+                            console.error("qrcdr_png: errore toDataURL", e);
+                            svgtopng.classList.remove("d-none");
+                            fake.classList.add("d-none");
+                            preloader.classList.remove("qrcdr-active");
+                            return;
+                        }
                         var xhttp = new XMLHttpRequest;
                         xhttp.onreadystatechange = function() {
                             if (xhttp.readyState == 4) {
@@ -8525,9 +8544,21 @@
                         formData.append("filepath", filepath);
                         xhttp.open("POST", QRCDR.ajax_url, true);
                         xhttp.send(formData);
-                    }, window.QRCdr_API.defaults.uiDelay);
-                };
-                newImg.src = svg_url + "?t=" + Date.now();
+                    };
+                    newImg.onerror = function(e) {
+                        URL.revokeObjectURL(objectUrl);
+                        console.error("qrcdr_png: errore caricamento immagine SVG", e);
+                        svgtopng.classList.remove("d-none");
+                        fake.classList.add("d-none");
+                        preloader.classList.remove("qrcdr-active");
+                    };
+                    newImg.src = objectUrl;
+                }).catch(error => {
+                    console.error("qrcdr_png: errore caricamento SVG", error);
+                    svgtopng.classList.remove("d-none");
+                    fake.classList.add("d-none");
+                    preloader.classList.remove("qrcdr-active");
+                });
             });
         }
         function updateQr(obj) {
@@ -8559,16 +8590,21 @@
                         const response = JSON.parse(xhttp.response);
                         const result = response.data;
                         if (response.success) {
-                            let svgContent = result.content;
-                            if (localBgImage) svgContent = svgContent.replace('href="__BG_PLACEHOLDER__"', 'href="' + localBgImage + '"');
-                            if (localCustomLogo) svgContent = svgContent.replace('href="__LOGO_PLACEHOLDER__"', 'href="' + localCustomLogo + '"');
+                            const svgChanged = currentSvgBasename !== result.basename || currentSvgContent !== result.content;
+                            currentSvgContent = result.content;
+                            currentSvgBasename = result.basename;
+                            result.nopdf;
                             holdresult.value = JSON.stringify({
                                 basename: result.basename,
-                                content: svgContent,
                                 nopdf: result.nopdf
                             });
-                            resultholder.innerHTML = svgContent;
-                            resultholder.dataset.nopdf = result.nopdf;
+                            if (svgChanged) {
+                                let svgForDisplay = result.content;
+                                if (localBgImage) svgForDisplay = svgForDisplay.replace('href="__BG_PLACEHOLDER__"', 'href="' + localBgImage + '"');
+                                if (localCustomLogo) svgForDisplay = svgForDisplay.replace('href="__LOGO_PLACEHOLDER__"', 'href="' + localCustomLogo + '"');
+                                resultholder.innerHTML = svgForDisplay;
+                                resultholder.dataset.nopdf = result.nopdf;
+                            }
                             saveBtns.forEach(btn => btn.disabled = false);
                         } else {
                             alert_placeholder.innerHTML = response.data.error || "Error";

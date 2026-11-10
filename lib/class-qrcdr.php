@@ -12,15 +12,12 @@
 
 namespace Veno\QrCdr;
 
-// Impedisci accesso diretto
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// Carica la libreria (assicurati che il percorso sia corretto rispetto a questo file)
 require_once __DIR__ . '/qrcdrlib/qrcdrlib.php';
 
-// Importa le classi dalla libreria namespaced
 use Veno\QrCdr\Lib\QrcdrCode;
 use Veno\QrCdr\Lib\QrcdrEncode;
 use Veno\QrCdr\Lib\QrcdrVect;
@@ -56,6 +53,9 @@ class Qrcdr_Generator extends QrcdrCode
 	 */
 	public static function svg($text, $outfile = false, $level = QRCDR_ECLEVEL_Q, $size = 3, $margin = 4, $saveandprint = false, $back_color = 0xFFFFFF, $fore_color = 0x000000, $style = false) {
 		$enc = Qrcdr_Encoder::factory($level, $size, $margin, $back_color, $fore_color);
+		if (isset($style['target_width'])) {
+			$enc->target_total_width = (int) $style['target_width'];
+		}
 		return $enc->encodeSVG($text, $outfile, $saveandprint, $style);
 	}
 }
@@ -70,6 +70,7 @@ class Qrcdr_Encoder extends QrcdrEncode
 	public $fore_color;
 	public $back_color;
 	public $cmyk;
+	public $target_total_width = false;
 
 	/**
 	 * Factory
@@ -126,10 +127,32 @@ class Qrcdr_Encoder extends QrcdrEncode
 				QrcdrTools::log($outfile, $err);
 			}
 			
-			// Usa la nuova costante QRCDR_PNG_MAXIMUM_SIZE
-			$maxSize = (int)(QRCDR_PNG_MAXIMUM_SIZE / (count($tab)+2*$this->margin));
+			// Quiet zone base di 4 moduli (specifica QR Code) + margine variabile aggiuntivo
+			$totalMargin = 4 + $this->margin;
+			$module_count = count($tab); // matrice quadrata: righe == colonne
 
-			return Qrcdr_Vector::svg($tab, $outfile, min(max(1, $this->size), $maxSize), $this->margin, $saveandprint, $this->back_color, $this->fore_color, $style);
+			// Default: dimensione totale = matrix_point_size * 25 (200 / 400 / 600 / 800 px)
+			if ( ! $this->target_total_width ) {
+				$this->target_total_width = $this->size * 25;
+			}
+			$style['target_width'] = $this->target_total_width;
+
+			// Calcola pixelPerPoint così che sia larghezza che altezza
+			// rientrino nel target, evitando tagli del frame.
+			$K = $module_count + 2 * $totalMargin;
+			$frame_data = isset($style['frame_data']) && is_array($style['frame_data']) ? $style['frame_data'] : array();
+			$frame_border = isset($frame_data['frame_border']) ? intval($frame_data['frame_border']) : 1;
+			$label_size = isset($frame_data['label_size']) ? intval($frame_data['label_size']) : 0;
+			$label_offset = isset($frame_data['label_offset']) ? intval($frame_data['label_offset']) : 0;
+			$scarto_top = $frame_border - 1;
+			$framediff_factor = ($label_size + $label_offset + 1) / 24;
+
+			$p_w = $this->target_total_width / $K;
+			$p_h = ($this->target_total_width + $scarto_top) / ($K * (1 + $framediff_factor));
+
+			$pixelPerPoint = max(0.01, min($p_w, $p_h));
+
+			return Qrcdr_Vector::svg($tab, $outfile, $pixelPerPoint, $totalMargin, $saveandprint, $this->back_color, $this->fore_color, $style);
 
 		} catch (Exception $e) {
 			QrcdrTools::log($outfile, $e->getMessage());
@@ -216,7 +239,6 @@ class Qrcdr_Vector extends QrcdrVect
 		$transparent_code = isset($style['transparent_code']) ? $style['transparent_code'] : false;
 		$bg_image = isset($style['bg_image']) && $style['bg_image'] !== 'none' ? $style['bg_image'] : false;
 
-
 		$gradient = isset($style['gradient']) ? $style['gradient'] : false;
 		$gradient_color = isset($style['gradient_color']) ? $style['gradient_color'] : false;
 		$radial = isset($style['radial']) ? $style['radial'] : false;
@@ -236,7 +258,8 @@ class Qrcdr_Vector extends QrcdrVect
 
 		if ($setframe) {
 			$frameunit = $qrcodeW/24;
-			$framemargin = $frameunit*$outerFrame;
+			// Quiet zone in moduli (4 base + margine variabile), non frazione della larghezza QR
+			$framemargin = $pixelPerPoint * $outerFrame;
 		}
 
 		$realimgW = $qrcodeW + $framemargin*2;
@@ -261,9 +284,9 @@ class Qrcdr_Vector extends QrcdrVect
 
 			$frametype = $setframe;
 
-			$frameborder = isset($frame_data['frame_border']) ? intval($frame_data['frame_border']) : 1;
-			$framespacer = isset($frame_data['label_size']) ? intval($frame_data['label_size']) : 0;
-			$frameoffset = isset($frame_data['label_offset']) ? intval($frame_data['label_offset']) : 0;
+			$frameborder = isset($frame_data['frame_border']) ? floatval($frame_data['frame_border']) : 1;
+			$framespacer = isset($frame_data['label_size']) ? floatval($frame_data['label_size']) : 0;
+			$frameoffset = isset($frame_data['label_offset']) ? floatval($frame_data['label_offset']) : 0;
 			$framelabelpos = isset($frame_data['label_pos']) ? $frame_data['label_pos'] : 'bottom';
 			$offset = $frameunit*$frameoffset;
 			$spacerH = $framespacer*$frameunit;
@@ -294,12 +317,23 @@ class Qrcdr_Vector extends QrcdrVect
 		$rotate_tr_in = isset($markerInPath['rotate']) && $markerInPath['rotate'] ? ' rotate(90 3 3)' : '';
 		$rotate_bl_in = isset($markerInPath['rotate']) && $markerInPath['rotate'] ? ' rotate(-90 3 3)' : '';
 
+		$fill = $gradient ? '' : 'fill="'.$frontcolor.'"';
+		$fill = $inverted ? 'fill="#fff"' : $fill;
+
 		$output = '';
 		if ($saveandprint) {
-			$output .= '<?xml version="1.0" encoding="utf-8"?>'."\n".
-			'<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">'."\n";
+			$output .= '<?xml version="1.0" encoding="utf-8"?>'."\n";
+			// '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">'."\n";
 		}
-		$output .= '<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" xmlns:xlink="http://www.w3.org/1999/xlink" width="'.$realimgW.'" height="'.$realimgH.'" viewBox="0 0 '.$realimgW.' '.$realimgH.'">'."\n";
+		$svg_w = $realimgW;
+		$svg_h = $realimgH;
+		$preserve_ratio = '';
+		if (isset($style['target_width'])) {
+			$svg_w = $style['target_width'];
+			$svg_h = $style['target_width'];
+			$preserve_ratio = ' preserveAspectRatio="xMidYMid meet"';
+		}
+		$output .= '<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" xmlns:xlink="http://www.w3.org/1999/xlink" width="'.$svg_w.'" height="'.$svg_h.'" viewBox="0 0 '.$realimgW.' '.$realimgH.'"'.$preserve_ratio.'>'."\n";
 
 		if ($watermark) {
 			$minwhaterhole = ($h - 16);
@@ -336,17 +370,8 @@ class Qrcdr_Vector extends QrcdrVect
 			$watermark_size = $watermark_size*$logo_scale;
 		}
 
-		$fill = $gradient ? '' : 'fill="'.$frontcolor.'"';
-		$fill = $inverted ? 'fill="#fff"' : $fill;
-
-		$qrblock = '';
-
-		// Draw frame same color of dots.
-		if ($setframe && !$inverted) {
-			$qrblock .= '<g transform="scale('.$frameunit.')" fill="'.$framecolor.'">' . $frame_data['path'].'</g>'."\n";
-		}
-
-		$qrblock .= '<g'.$frametranslate.' '.$fill.'>'."\n";
+		// Array per accumulare frammenti SVG (evita riallocazioni stringa O(n2) nel ciclo nidificato).
+		$qrblock_parts = array();
 
 		if ($transparent_code) {
 			$scaledot = 0.4;
@@ -363,6 +388,8 @@ class Qrcdr_Vector extends QrcdrVect
 				}
 			}
 		}
+
+		$is_shake_pattern = ($pattern === 'shake');
 
 		for ($r = 0; $r < $h; $r++) { // each row
 			for ($c = 0; $c < $w; $c++) { // each col
@@ -386,7 +413,7 @@ class Qrcdr_Vector extends QrcdrVect
 				$colafter = ($c+1);
 				$trbl = '';
 				$hake = '';
-				if ($pattern == 'shake') {
+				if ($is_shake_pattern) {
 					$hake = ' rotate('.wp_rand(-10, 10).')';
 				}
 
@@ -407,27 +434,45 @@ class Qrcdr_Vector extends QrcdrVect
 
 				if ($frame[$r][$c] == '1') {
 					if ($transparent_code && !$inverted) {
-						$qrblock .= '<g transform="translate('.$x.','.$y.') scale('.($pixelPerPoint/6).')'.$hake.'"><g transform="translate('.$centertranslate.','.$centertranslate.') scale('.$scaledot.')">' . $patternPath[$path].'</g></g>'."\n";
-						$qrblock .= '<g transform="translate('.$x.','.$y.') scale('.($pixelPerPoint/6).')'.$hake.'"><g opacity="0.1">' . $patternPath[$path].'</g></g>'."\n";
+						$qrblock_parts[] = '<g transform="translate('.$x.','.$y.') scale('.($pixelPerPoint/6).')'.$hake.'"><g transform="translate('.$centertranslate.','.$centertranslate.') scale('.$scaledot.')">' . $patternPath[$path].'</g></g>';
+						$qrblock_parts[] = '<g transform="translate('.$x.','.$y.') scale('.($pixelPerPoint/6).')'.$hake.'"><g opacity="0.1">' . $patternPath[$path].'</g></g>';
 					} else {
-						$qrblock .= '<g transform="translate('.$x.','.$y.') scale('.($pixelPerPoint/6*1.03).')'.$hake.'">' . $patternPath[$path].'</g>'."\n";
+						$qrblock_parts[] = '<g transform="translate('.$x.','.$y.') scale('.($pixelPerPoint/6*1.03).')'.$hake.'">' . $patternPath[$path].'</g>';
 					}
 				}
 
 				if ($frame[$r][$c] == '0' && $transparent_code && !$inverted) {
-					$qrblock .= '<g fill="'.$backgroundcolor.'" transform="translate('.$x.','.$y.') scale('.($pixelPerPoint/6).')'.$hake.'"><g transform="translate('.$centertranslate.','.$centertranslate.') scale('.$scaledot.')">' . $patternPath[$path].'</g></g>'."\n";
-					$qrblock .= '<g fill="'.$backgroundcolor.'" transform="translate('.$x.','.$y.') scale('.($pixelPerPoint/6).')'.$hake.'"><g opacity="0.1">' . $patternPath[$path].'</g></g>'."\n";
+					$qrblock_parts[] = '<g fill="'.$backgroundcolor.'" transform="translate('.$x.','.$y.') scale('.($pixelPerPoint/6).')'.$hake.'"><g transform="translate('.$centertranslate.','.$centertranslate.') scale('.$scaledot.')">' . $patternPath[$path].'</g></g>';
+					$qrblock_parts[] = '<g fill="'.$backgroundcolor.'" transform="translate('.$x.','.$y.') scale('.($pixelPerPoint/6).')'.$hake.'"><g opacity="0.1">' . $patternPath[$path].'</g></g>';
 				}
 			}
 		}
 
+		// Costruisce l'HTML dai frammenti accumulati (unico implode alla fine).
+		$qrblock = '';
+
+		// Draw frame same color of dots (dentro $qrblock per coerenza con mask/gradient).
+		if ($setframe && !$inverted) {
+			$qrblock .= '<g transform="scale('.$frameunit.')" fill="'.$framecolor.'">' . $frame_data['path'].'</g>'."\n";
+		}
+
+		if ($frametranslate) {
+			$qrblock .= '<g'.$frametranslate.'>';
+		}
+		$qrblock .= implode("\n", $qrblock_parts) . "\n";
+		if ($frametranslate) {
+			$qrblock .= '</g>';
+		}
+		$qrblock .= "\n";
+
+		// Marker blocks (solo 6 elementi, restano come <g> HTML).
 		if (!$markers_color) {
-			$outblocks = '<g transform="translate('.$marker_margin.','.$marker_margin.')"><g transform="scale('.($pixelPerPoint/2).')">'.$markerOutPath['path'].'</g></g>'."\n";
-			$outblocks .= '<g transform="translate('.$opposite_pos.','.$marker_margin.')"><g transform="scale('.($pixelPerPoint/2).')'.$rotate_tr_out.'">'.$markerOutPath['path'].'</g></g>'."\n";
-			$outblocks .= '<g transform="translate('.$marker_margin.','.$opposite_pos.')"><g transform="scale('.($pixelPerPoint/2).')'.$rotate_bl_out.'">'.$markerOutPath['path'].'</g></g>'."\n";
-			$inblocks = '<g transform="translate('.$marker_margin_in.','.$marker_margin_in.')"><g transform="scale('.($pixelPerPoint/2).')">'.$markerInPath['path'].'</g></g>'."\n";
-			$inblocks .= '<g transform="translate('.$opposite_pos_in.','.$marker_margin_in.')"><g transform="scale('.($pixelPerPoint/2).')'.$rotate_tr_in.'">'.$markerInPath['path'].'</g></g>'."\n";
-			$inblocks .= '<g transform="translate('.$marker_margin_in.','.$opposite_pos_in.')"><g transform="scale('.($pixelPerPoint/2).')'.$rotate_bl_in.'">'.$markerInPath['path'].'</g></g>'."\n";
+			$outblocks = '<g transform="translate('.$marker_margin.','.$marker_margin.')"><g transform="scale('.($pixelPerPoint/2).')">'.$markerOutPath['path'].'</g></g>';
+			$outblocks .= '<g transform="translate('.$opposite_pos.','.$marker_margin.')"><g transform="scale('.($pixelPerPoint/2).')'.$rotate_tr_out.'">'.$markerOutPath['path'].'</g></g>';
+			$outblocks .= '<g transform="translate('.$marker_margin.','.$opposite_pos.')"><g transform="scale('.($pixelPerPoint/2).')'.$rotate_bl_out.'">'.$markerOutPath['path'].'</g></g>';
+			$inblocks = '<g transform="translate('.$marker_margin_in.','.$marker_margin_in.')"><g transform="scale('.($pixelPerPoint/2).')">'.$markerInPath['path'].'</g></g>';
+			$inblocks .= '<g transform="translate('.$opposite_pos_in.','.$marker_margin_in.')"><g transform="scale('.($pixelPerPoint/2).')'.$rotate_tr_in.'">'.$markerInPath['path'].'</g></g>';
+			$inblocks .= '<g transform="translate('.$marker_margin_in.','.$opposite_pos_in.')"><g transform="scale('.($pixelPerPoint/2).')'.$rotate_bl_in.'">'.$markerInPath['path'].'</g></g>';
 
 			if ($transparent_code && !$inverted) {
 				$qrblock .= '<g stroke-opacity="0.6" stroke-width="4" stroke="'.$backgroundcolor.'">'.$outblocks.'</g>';
@@ -435,8 +480,6 @@ class Qrcdr_Vector extends QrcdrVect
 			$qrblock .= $outblocks;
 			$qrblock .= $inblocks;
 		}
-
-		$qrblock .= '</g>';
 
 		$maskurl = $inverted ? ' mask="url(#qrmask-'.$random_id.')"' : '';
 
@@ -512,7 +555,7 @@ class Qrcdr_Vector extends QrcdrVect
 		}
 
 		if ($setframe && $framelabel && $label_font) {
-			$label_text_size = isset($style['label_text_size']) ? intval($style['label_text_size']) : 100;
+			$label_text_size = isset($style['label_text_size']) ? floatval($style['label_text_size']) : 100;
 			$label_scale = $label_text_size/100;
 
 			if (substr($label_font, -4) === '.svg') {
