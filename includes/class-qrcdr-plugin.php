@@ -690,8 +690,9 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 			$raw_content = isset( $_POST['content'] ) ? wp_unslash( $_POST['content'] ) : '';
 			$raw_style   = isset( $_POST['style'] ) ? wp_unslash( $_POST['style'] ) : '[]';
 			$basename    = isset( $_POST['basename'] ) ? sanitize_file_name( wp_unslash( $_POST['basename'] ) ) : '';
+			$qr_id       = isset( $_POST['qr_id'] ) ? absint( $_POST['qr_id'] ) : 0;
 
-			if ( empty( $raw_content ) || empty( $basename ) ) {
+			if ( empty( $basename ) ) {
 				wp_send_json_error( array( 'message' => esc_html__( 'Required data is missing.', 'qrcdr' ) ) );
 			}
 
@@ -702,8 +703,15 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 				wp_send_json_error( array( 'message' => esc_html__( 'Invalid data format.', 'qrcdr' ) ) );
 			}
 
+			// Per QR dinamici esistenti: usa il link al CPT come contenuto del QR
+			// senza dover conoscere la sezione specifica (qrcdr non conosce qrcdr-pro).
+			$data_override = false;
+			if ( $qr_id ) {
+				$data_override = add_query_arg( array( 'qrcdr' => $qr_id ), home_url( '/' ) );
+			}
+
 			// Rigenera l'SVG lato server dai dati piccoli (evita payload POST enorme).
-			$qr_result = $this->generate_qr_code( $get_content, $get_data );
+			$qr_result = $this->generate_qr_code( $get_content, $get_data, $data_override );
 			if ( isset( $qr_result['error'] ) ) {
 				wp_send_json_error( $qr_result );
 			}
@@ -1425,6 +1433,10 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 						}
 						break;
 				}
+			}
+
+			if ( ! $output_data && $qr_id ) {
+				$output_data = add_query_arg( array( 'qrcdr' => $qr_id ), home_url( '/' ) );
 			}
 
 			if ( ! $output_data ) {

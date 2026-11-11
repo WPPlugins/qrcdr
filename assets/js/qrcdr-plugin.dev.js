@@ -8373,7 +8373,12 @@
         }
         function saveCode() {
             if (!currentSvgContent) {
-                return false;
+                const svgElement = resultholder.querySelector("svg");
+                if (svgElement) {
+                    const serializer = new XMLSerializer;
+                    currentSvgContent = serializer.serializeToString(svgElement);
+                }
+                if (!currentSvgContent) return false;
             }
             saveBtns.forEach(saveBtn => {
                 saveBtn.disabled = true;
@@ -8400,7 +8405,14 @@
             formData.append("qrcdr_nonce", QRCDR.nonce);
             formData.append("content", contentVal);
             formData.append("style", styleVal);
+            if (!currentSvgBasename) {
+                currentSvgBasename = "qrcdr-" + Date.now();
+            }
             formData.append("basename", currentSvgBasename);
+            const qrIdField = obj.querySelector(".qrcdr-dynamic-id");
+            if (qrIdField && qrIdField.value) {
+                formData.append("qr_id", qrIdField.value);
+            }
             if (styleObj.bg_image && styleObj.bg_image.startsWith("data:")) {
                 const blob = b64toBlob(styleObj.bg_image, "image/png");
                 formData.append("qrcdr_bg_image", blob, "bg_image.png");

@@ -456,6 +456,7 @@ class Qrcdr_Vector extends QrcdrVect
 			$qrblock .= '<g transform="scale('.$frameunit.')" fill="'.$framecolor.'">' . $frame_data['path'].'</g>'."\n";
 		}
 
+
 		if ($frametranslate) {
 			$qrblock .= '<g'.$frametranslate.'>';
 		}
@@ -481,6 +482,7 @@ class Qrcdr_Vector extends QrcdrVect
 			$qrblock .= $inblocks;
 		}
 
+
 		$maskurl = $inverted ? ' mask="url(#qrmask-'.$random_id.')"' : '';
 
 		if ($gradient || $inverted) {
@@ -504,6 +506,8 @@ class Qrcdr_Vector extends QrcdrVect
 
 			$output .= '</defs>'."\n";
 		}
+
+$output .= '<g fill="'.$frontcolor.'">';
 
 		if ($back_color !== 'transparent') {
 			$output .= '<rect width="'.$backgroundsize.'" height="'.$backgroundsize.'" fill="'.$backgroundcolor.'" x="'.$backgroundmargin.'" y="'.($backgroundmargin+$offtop).'" />'."\n";
@@ -553,7 +557,7 @@ class Qrcdr_Vector extends QrcdrVect
 			$output .= $inblocks;
 			$output .= '</g>'."\n";
 		}
-
+$output .= '</g>'."\n";
 		if ($setframe && $framelabel && $label_font) {
 			$label_text_size = isset($style['label_text_size']) ? floatval($style['label_text_size']) : 100;
 			$label_scale = $label_text_size/100;
