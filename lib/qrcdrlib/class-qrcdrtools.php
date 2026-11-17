@@ -8,9 +8,7 @@ namespace Veno\QrCdr\Lib;
  * 
  * @package   QrCdr
  */
-
-// Sicurezza: Blocca accesso diretto se siamo in WP, ma permette uso esterno se definito QRCDR_OPEN_ACCESS
-if ( ! defined( 'ABSPATH' ) && ! defined( 'QRCDR_OPEN_ACCESS' ) ) {
+if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 

@@ -592,7 +592,7 @@ $output .= '</g>'."\n";
 				$texty = ($framespacer+1)*$frameunit - $framespacer/2*$frameunit + $fontsize/2.6;
 				$texttranslate = $framelabelpos == 'bottom' ? ' transform="translate(0,'.($realimgW-$frameunit+$offset).')"' : '';
 				$textadjust = ' text-anchor="middle" x="'.($realimgW/2).'"';
-				$output .= '<g><text fill="'.$labeltext_color.'" font-family="Arial, Helvetica, sans-serif" font-size="'.$fontsize.'px"'.$textadjust.' y="'.$texty.'"'.$texttranslate.'>'.$framelabel.'</text></g>';
+				$output .= '<g><text fill="'.$labeltext_color.'" font-family="Arial, Helvetica, sans-serif" font-size="'.$fontsize.'px"'.$textadjust.' y="'.$texty.'"'.$texttranslate.'>'.esc_html( $framelabel ).'</text></g>';
 			}
 		}
 

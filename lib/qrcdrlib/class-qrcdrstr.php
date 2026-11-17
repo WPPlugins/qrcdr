@@ -1,7 +1,7 @@
 <?php
 namespace Veno\QrCdr\Lib;
 
-if ( ! defined( 'ABSPATH' ) && ! defined( 'QRCDR_OPEN_ACCESS' ) ) {
+if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 

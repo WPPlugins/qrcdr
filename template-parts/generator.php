@@ -56,9 +56,9 @@ if ( count( $qrcdr_features ) > 0 ) {
 								do_action( 'qrcdr_wp_before_generator_services', $hook_data );
 
 								$qrcdr_tab_data = qrcdr_blueprint()->get_tabs();
-								foreach ( $qrcdr_tabs as $tab_key ) {
-									if ( isset( $qrcdr_tab_data[ $tab_key ] ) ) {
-										qrcdr_renderer()->render_service( $qrcdr_tab_data[ $tab_key ], $tab_key, $form_id, $getsection );
+								foreach ( $qrcdr_tabs as $qrcdr_tab_key ) {
+									if ( isset( $qrcdr_tab_data[ $qrcdr_tab_key ] ) ) {
+										qrcdr_renderer()->render_service( $qrcdr_tab_data[ $qrcdr_tab_key ], $qrcdr_tab_key, $form_id, $getsection );
 									}
 								}
 								do_action( 'qrcdr_wp_after_generator_services', $hook_data );

@@ -687,7 +687,9 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 
 			check_ajax_referer( 'qrcdr-ajax-nonce', 'qrcdr_nonce' );
 
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON decoded below; fields are sanitized per-key before use.
 			$raw_content = isset( $_POST['content'] ) ? wp_unslash( $_POST['content'] ) : '';
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON decoded below; fields are sanitized per-key before use.
 			$raw_style   = isset( $_POST['style'] ) ? wp_unslash( $_POST['style'] ) : '[]';
 			$basename    = isset( $_POST['basename'] ) ? sanitize_file_name( wp_unslash( $_POST['basename'] ) ) : '';
 			$qr_id       = isset( $_POST['qr_id'] ) ? absint( $_POST['qr_id'] ) : 0;
@@ -1104,31 +1106,33 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 		 */
 		public function ajax_process() {
 
-		// Il controllo nonce è corretto.
-		if ( empty( $_POST ) || ! isset( $_POST['qrcdr_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['qrcdr_nonce'] ) ), 'qrcdr-ajax-nonce' ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'Security check failed.', 'qrcdr' ) ) );
-		}
+			// Il controllo nonce è corretto.
+			if ( empty( $_POST ) || ! isset( $_POST['qrcdr_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['qrcdr_nonce'] ) ), 'qrcdr-ajax-nonce' ) ) {
+				wp_send_json_error( array( 'message' => esc_html__( 'Security check failed.', 'qrcdr' ) ) );
+			}
 
-		$raw_content_json = isset( $_POST['content'] ) ? wp_unslash( $_POST['content'] ) : '[]';
-		$raw_style_json   = isset( $_POST['style'] ) ? wp_unslash( $_POST['style'] ) : '[]';
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON decoded below; fields are sanitized per-key in generate_qr_code().
+			$raw_content_json = isset( $_POST['content'] ) ? wp_unslash( $_POST['content'] ) : '[]';
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON decoded below; fields are sanitized per-key in generate_qr_code().
+			$raw_style_json   = isset( $_POST['style'] ) ? wp_unslash( $_POST['style'] ) : '[]';
 
-		// Decodifica il JSON grezzo (non filtrato con wp_kses_post per preservare & in query string).
-		$get_content = json_decode( $raw_content_json, true );
-		$get_data    = json_decode( $raw_style_json, true );
+			// Decodifica il JSON grezzo (non filtrato con wp_kses_post per preservare & in query string).
+			$get_content = json_decode( $raw_content_json, true );
+			$get_data    = json_decode( $raw_style_json, true );
 
-		// Valida che la decodifica abbia prodotto degli array e che il JSON sia valido.
-		if ( json_last_error() !== JSON_ERROR_NONE || ! is_array( $get_content ) || ! is_array( $get_data ) ) {
-			$placeholder = qrcdr_settings()->get_option( 'placeholder', plugin_dir_url( __DIR__ ) . 'images/placeholder.svg' );
-			wp_send_json_error(
-				array(
-					'message'     => esc_html__( 'Invalid data format.', 'qrcdr' ),
-					'placeholder' => $placeholder,
-				)
-			);
-		}
+			// Valida che la decodifica abbia prodotto degli array e che il JSON sia valido.
+			if ( json_last_error() !== JSON_ERROR_NONE || ! is_array( $get_content ) || ! is_array( $get_data ) ) {
+				$placeholder = qrcdr_settings()->get_option( 'placeholder', plugin_dir_url( __DIR__ ) . 'images/placeholder.svg' );
+				wp_send_json_error(
+					array(
+						'message'     => esc_html__( 'Invalid data format.', 'qrcdr' ),
+						'placeholder' => $placeholder,
+					)
+				);
+			}
 
-		// La sanitizzazione per-campo viene gestita in generate_qr_code().
-		$result = $this->generate_qr_code( $get_content, $get_data );
+			// La sanitizzazione per-campo viene gestita in generate_qr_code().
+			$result = $this->generate_qr_code( $get_content, $get_data );
 
 			if ( isset( $result['error'] ) ) {
 				wp_send_json_error( $result );
@@ -1146,6 +1150,10 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 		 * @return array Un array con l'output o un errore.
 		 */
 		public function generate_qr_code( $get_content, $get_data, $data_override = false ) {
+
+			// Single entry point for style validation: preview, save, download,
+			// REST and batch generation all pass through here.
+			$get_data = qrcdr()->sanitizeStyle( $get_data );
 
 			$output_data = false;
 
@@ -1508,82 +1516,13 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 			$logo_size = isset( $get_data['logo_size'] ) ? $get_data['logo_size'] : false;
 			$label_text_size = isset( $get_data['label_text_size'] ) ? $get_data['label_text_size'] : false;
 
-			$watermark_base64 = false;
+			$watermark = false;
 
 			if ( ! empty( $optionlogo ) && 'none' !== $optionlogo ) {
-				$input_logo = trim( (string) $optionlogo );
-				$basemark   = 'data:image/';
-
-				// Cache statica: evita di rileggere e ricodificare lo stesso logo
-				// a ogni generazione di QR (es. anteprime successive).
-				static $logo_base64_cache = array();
-
-				if ( isset( $logo_base64_cache[ $input_logo ] ) ) {
-					$watermark_base64 = $logo_base64_cache[ $input_logo ];
-				} else {
-					// 1: input is already base64 or placeholder.
-					if (
-						substr( $input_logo, 0, strlen( $basemark ) ) === $basemark ||
-						strpos( $input_logo, '__LOGO_PLACEHOLDER__' ) !== false ||
-						strpos( $input_logo, '__FILE_LOGO_UPLOAD__' ) !== false
-					) {
-						$watermark_base64 = $input_logo;
-
-					} else {
-						// 2: The input is an attachment ID di allegato or URL.
-						$path     = '';
-						$mimetype = '';
-
-						// --- CONVERSION TO RELIABLE PATH ---
-						if ( is_numeric( $input_logo ) ) {
-							// È un ID di allegato.
-							$path = get_attached_file( (int) $input_logo );
-
-						} else if ( filter_var( $input_logo, FILTER_VALIDATE_URL ) ) {
-							// È un URL. Convertiamolo in un percorso fisico in modo affidabile.
-							$upload_dir_info = wp_upload_dir();
-							$base_url = $upload_dir_info['baseurl'];
-							$base_dir = $upload_dir_info['basedir'];
-
-							// Check baseurl.
-							if ( strpos( $input_logo, $base_url ) === 0 ) {
-								$path = str_replace( $base_url, $base_dir, $input_logo );
-							} else {
-								// The URL is not a local file inside uploads, we can't handle it.
-								$path = false;
-							}
-						} else {
-							// Ignore direct paths.
-							$path = false;
-						}
-
-						// --- BASE64 conversion ---
-						if ( $path && file_exists( $path ) ) {
-							global $wp_filesystem;
-							if ( empty( $wp_filesystem ) ) {
-								require_once ABSPATH . 'wp-admin/includes/file.php';
-								WP_Filesystem();
-							}
-
-							$data = $wp_filesystem->get_contents( $path );
-
-							if ( $data ) {
-								$mimetype = mime_content_type( $path );
-								if ( $mimetype ) {
-									$type = ( 'image/svg' === $mimetype ) ? 'image/svg+xml' : $mimetype;
-									$watermark_base64 = 'data:' . $type . ';base64,' . base64_encode( $data );
-								}
-							}
-						}
-					}
-
-					if ( ! empty( $watermark_base64 ) ) {
-						$logo_base64_cache[ $input_logo ] = $watermark_base64;
-					}
-				}
+				// Shared, hardened logo resolver: data URI, attachment (also
+				// offloaded to S3/CDN), uploads URL, remote URL or placeholder.
+				$watermark = qrcdr()->resolveLogo( $optionlogo );
 			}
-
-			$watermark = $watermark_base64;
 
 			$labeltext_color = isset( $get_data['labelcolor'] ) ? $get_data['labelcolor'] : false;
 			$labeltext_color = $labeltext_color ? $labeltext_color : '#FFFFFF';
@@ -1627,10 +1566,12 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 			$backcolor = qrcdr()->hexdecColor( $stringbackcolor, '#FFFFFF' );
 			$frontcolor = qrcdr()->hexdecColor( $stringfrontcolor, '#000000' );
 
+			$error_correction_level = 'Q';
+
 			$level = isset( $get_data['level'] ) ? esc_attr( $get_data['level'] ) : false;
 			$level = $level ? $level : qrcdr_settings()->get_option( 'precision', 'Q' );
 
-			if ( in_array( $level, array( 'L', 'M', 'Q', 'H' ) ) ) {
+			if ( in_array( $level, array( 'L', 'M', 'Q', 'H' ), true ) ) {
 				$error_correction_level = $level;
 			}
 			$size = isset( $get_data['size'] ) ? esc_attr( $get_data['size'] ) : 16;
@@ -1645,7 +1586,7 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 			$filenamesvg = $filename . '.svg';
 			$basename = basename( $filenamesvg, '.svg' );
 
-			$codemargin = 'none' !== $outerframe ? $qrcdr_frames[ $outerframe ]['frame_border'] * 2 : 0;
+			$codemargin = 'none' !== $outerframe ? ( isset( $frame_data['frame_border'] ) ? (int) $frame_data['frame_border'] : 1 ) * 2 : 0;
 
 			$optionstyle['backcolor'] = $setbackcolor;
 			$optionstyle['frontcolor'] = $setfrontcolor;

@@ -1,8 +1,8 @@
 === QRcdr – Frontend Generator for Custom and Dynamic QR Codes ===
 
 Author: Nicola Franchini
-Version: 1.2.5
-Stable tag: 1.2.5
+Version: 1.2.6
+Stable tag: 1.2.6
 Tested up to: 7.1
 Contributors: nicolafranchini
 Tags: saas, qr code, qr code generator, dynamic qr code, qrcode
@@ -149,13 +149,22 @@ While optimized for Gutenberg, you can use the generator anywhere via shortcode.
 **Can I limit the available services?**
 Yes. Within the Gutenberg block settings, you can individually toggle which QR code types (services) are visible to the end-user on the frontend.
 
-
-== Upgrade Notice ==
-
-= 1.1.0 =
-QRcdr PRO is officially LIVE! Turn your WordPress into a full-scale QR Code business. Unlock dynamic editing, scan analytics, and native SaaS monetization. See what’s new at https://qrcdr.pro/
-
 == Changelog ==
+
+= 1.2.6 =
+* New: Shared logo resolver used by preview, save, download and REST generation
+* New: Centralized style sanitization applied to every QR generation (frames, patterns, colors, fonts, labels, ranges, level, background)
+* New: Offloaded media support (S3/CDN): logos are fetched from the attachment URL when the local file is missing
+* New: qrcdr_logo_allowed_hosts filter to restrict remote logo downloads to specific hosts
+* New: qrcdr_sanitized_style filter to customize the sanitized style payload
+* Update: Logo sources (attachment ID, uploads URL, remote URL, data URI) are normalized and validated before rendering
+* Update: Logo files limited to 2 MB and 4096x4096 px, with PNG, JPEG, GIF, WebP and SVG whitelist
+* Update: Remote logo downloads use wp_safe_remote_get with private IP/localhost blocking, redirect and size limits
+* Update: Remote SVG logos are rejected and local SVG logos are checked for active content
+* Update: Frame labels are limited to 120 characters and escaped in the SVG output
+* Fix: transparent set to false no longer enables a transparent background
+* Fix: Invalid frame or error correction level values no longer emit PHP warnings
+* Fix: Logo resolution no longer depends on mime_content_type
 
 = 1.2.5 =
 * Fix: Apply front color to grouped patterns

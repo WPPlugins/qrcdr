@@ -12,7 +12,7 @@ namespace Veno\QrCdr\Lib;
  * @version   1.1.4-patched
  */
 
-if ( ! defined( 'ABSPATH' ) && ! defined( 'QRCDR_OPEN_ACCESS' ) ) {
+if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 

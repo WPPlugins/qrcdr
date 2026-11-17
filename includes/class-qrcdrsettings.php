@@ -114,7 +114,7 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 				$url = 'https://wordpress.org/support/plugin/qrcdr/reviews/?rate=5#new-post'; // Inserisci lo slug corretto del plugin.
 				$text = sprintf(
 					// Translators: plugin rating page.
-					__( 'If you like <strong>QRcdr</strong> please leave us a <a href="%s" target="_blank">★★★★★</a> rating. A huge thanks in advance!', 'venobox' ),
+					__( 'If you like <strong>QRcdr</strong> please leave us a <a href="%s" target="_blank">★★★★★</a> rating. A huge thanks in advance!', 'qrcdr' ),
 					$url
 				);
 			}
@@ -171,11 +171,11 @@ if ( ! class_exists( 'QRcdrSettings', false ) ) {
 				'qrcdrAdminVars',
 				array(
 					'i18n' => array(
-						'fgColor'    => esc_html__( 'Foreground color', 'qrcdr-pro' ),
-						'bgColor'    => esc_html__( 'Background color', 'qrcdr-pro' ),
-						'choosePlaceholder' => esc_html__( 'Choose Placeholder', 'qrcdr-pro' ),
-						'chooseImage'       => esc_html__( 'Choose Image', 'qrcdr-pro' ),
-						'chooseWatermarks'  => esc_html__( 'Choose Watermarks', 'qrcdr-pro' ),
+						'fgColor'    => esc_html__( 'Foreground color', 'qrcdr' ),
+						'bgColor'    => esc_html__( 'Background color', 'qrcdr' ),
+						'choosePlaceholder' => esc_html__( 'Choose Placeholder', 'qrcdr' ),
+						'chooseImage'       => esc_html__( 'Choose Image', 'qrcdr' ),
+						'chooseWatermarks'  => esc_html__( 'Choose Watermarks', 'qrcdr' ),
 					),
 				)
 			);

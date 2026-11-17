@@ -249,7 +249,7 @@ if ( ! class_exists( 'QrCdr_Renderer' ) ) {
 
 				case 'media':
 					$field .= '<div class="qrcdr-media-picker"><button type="button" class="btn btn-sm btn-outline-primary open-media-picker-btn d-flex align-items-center" data-target-input="' . $name . '" ' . $attributes . '>' . qrcdr_icons()->get_the_icon( 'ui', 'plus_lg' ) . '<span class="ms-1">' . esc_html__( 'Select File', 'qrcdr' ) . '</span></button>';
-					$field .= '<button type="button" class="btn btn-link btn-sm text-danger qrcdr-remove-image" style="display: none;">' . esc_html__( 'Remove', 'qrcdr-pro' ) . '</button><span class="qrcdr_attachment_filename small"></span>';
+					$field .= '<button type="button" class="btn btn-link btn-sm text-danger qrcdr-remove-image" style="display: none;">' . esc_html__( 'Remove', 'qrcdr' ) . '</button><span class="qrcdr_attachment_filename small"></span>';
 					$field .= '<input type="hidden" value="' . esc_attr( $value ) . '" class="qrcdr_attachment_source"' . $name_attr . $data_default . '></div>';
 					break;
 
