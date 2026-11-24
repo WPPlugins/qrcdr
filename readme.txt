@@ -1,8 +1,8 @@
 === QRcdr – Frontend Generator for Custom and Dynamic QR Codes ===
 
 Author: Nicola Franchini
-Version: 1.2.6
-Stable tag: 1.2.6
+Version: 1.2.7
+Stable tag: 1.2.7
 Tested up to: 7.1
 Contributors: nicolafranchini
 Tags: saas, qr code, qr code generator, dynamic qr code, qrcode
@@ -150,6 +150,14 @@ While optimized for Gutenberg, you can use the generator anywhere via shortcode.
 Yes. Within the Gutenberg block settings, you can individually toggle which QR code types (services) are visible to the end-user on the frontend.
 
 == Changelog ==
+
+= 1.2.7 =
+* Fix: Format svg path in UI, tested on WP 7.2 RC2
+* New: window.QRCdr_API.setContent() to set QR content without triggering syncSectionJSON overwrite
+* New: updateQr() accepts skipContentSync option to prevent content overwrite on non-content tabs
+* Fix: Case 'text' no longer applies sanitize_textarea_field; content is preserved exactly as written
+* Fix: Two points at start of text content (e.g. "Content: ...") are replaced with fullwidth colon to prevent scanner URI misinterpretation
+* New: raw_text flag in case 'text' skips the colon fix, allowing intentional URI schemes (mailto:, tel:, skype:, etc.) via API
 
 = 1.2.6 =
 * New: Shared logo resolver used by preview, save, download and REST generation

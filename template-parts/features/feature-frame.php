@@ -26,9 +26,10 @@ $qrcdr_count = wp_unique_id( 'qrcdr-frame-' );
 							?>
 						<input type="radio" name="outer_frame" value="<?php echo esc_attr( $qrcdr_frame ); ?>" class="btn-check" id="<?php echo esc_attr( $qrcdr_count ); ?>-id-<?php echo esc_attr( $form_id ); ?>">
 						<label class="btn p-2 rounded-0" for="<?php echo esc_attr( $qrcdr_count ); ?>-id-<?php echo esc_attr( $form_id ); ?>">
-							<svg width="48" height="56" viewBox="0 0 24 <?php echo esc_attr( $qrcdr_view_h ); ?>" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-								<?php qrcdr_patterns()->filtered_path( $qrcdr_values['path'] ); ?>
-							</svg>
+								<?php
+								$qrcdr_pattern_path = '<svg width="48" height="56" viewBox="0 0 24 ' . esc_attr( $qrcdr_view_h ) . '" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' . $qrcdr_values['path'] . '</svg>';
+								qrcdr_patterns()->filtered_path( $qrcdr_pattern_path );
+								?>
 						</label>
 							<?php
 						}

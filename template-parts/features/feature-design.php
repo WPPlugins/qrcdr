@@ -29,9 +29,10 @@ $qrcdr_markers = $qrcdr_patterns_lib['markers'];
 								?>
 								<input type="radio" name="pattern" value="<?php echo esc_attr( $qrcdr_marker ); ?>"<?php checked( 'default' == $qrcdr_marker ); ?> class="btn-check" id="qrcdr-pattern-<?php echo esc_attr( $qrcdr_count ); ?>-id-<?php echo esc_attr( $form_id ); ?>">
 								<label class="btn rounded-0 p-2" for="qrcdr-pattern-<?php echo esc_attr( $qrcdr_count ); ?>-id-<?php echo esc_attr( $form_id ); ?>">
-									<svg width="38" height="38" viewBox="0 0 6 6" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-										<?php qrcdr_patterns()->filtered_path( $qrcdr_values['preview'] ); ?>
-									</svg>
+								<?php
+									$qrcdr_pattern_preview = '<svg width="38" height="38" viewBox="0 0 6 6" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' . $qrcdr_values['preview'] . '</svg>';
+										qrcdr_patterns()->filtered_path( $qrcdr_pattern_preview );
+								?>
 								</label>
 								<?php
 							}
@@ -66,9 +67,10 @@ $qrcdr_markers = $qrcdr_patterns_lib['markers'];
 							?>
 								<input type="radio" name="marker_out" value="<?php echo esc_attr( $qrcdr_marker ); ?>"<?php checked( 'default' == $qrcdr_marker ); ?> class="btn-check" id="qrcdr-marker-<?php echo esc_attr( $qrcdr_count ); ?>-id-<?php echo esc_attr( $form_id ); ?>">
 								<label class="btn rounded-0 p-2" for="qrcdr-marker-<?php echo esc_attr( $qrcdr_count ); ?>-id-<?php echo esc_attr( $form_id ); ?>">
-									<svg width="32" height="32" viewBox="0 0 14 14" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-										<?php qrcdr_patterns()->filtered_path( $qrcdr_values['path'] ); ?>
-									</svg>
+								<?php
+								$qrcdr_pattern_path = '<svg width="32" height="32" viewBox="0 0 14 14" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' . $qrcdr_values['path'] . '</svg>';
+								qrcdr_patterns()->filtered_path( $qrcdr_pattern_path );
+								?>
 								</label>
 								<?php
 						}
@@ -102,8 +104,10 @@ $qrcdr_markers = $qrcdr_patterns_lib['markers'];
 								?>
 								<input type="radio" name="marker_in" value="<?php echo esc_attr( $qrcdr_marker ); ?>"<?php checked( 'default' == $qrcdr_marker ); ?> class="btn-check" id="qrcdr-markerin-<?php echo esc_attr( $qrcdr_count ); ?>-id-<?php echo esc_attr( $form_id ); ?>">
 								<label class="btn rounded-0 p-2" for="qrcdr-markerin-<?php echo esc_attr( $qrcdr_count ); ?>-id-<?php echo esc_attr( $form_id ); ?>">
-									<svg width="14" height="14" viewBox="0 0 6 6" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-										<?php qrcdr_patterns()->filtered_path( $qrcdr_values['path'] ); ?>
+									<?php
+									$qrcdr_pattern_path = '<svg width="14" height="14" viewBox="0 0 6 6" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' . $qrcdr_values['path'] . '</svg>';
+									qrcdr_patterns()->filtered_path( $qrcdr_pattern_path );
+									?>
 									</svg>
 								</label>
 								<?php

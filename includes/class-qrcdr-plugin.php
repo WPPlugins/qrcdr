@@ -863,6 +863,9 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 					'focusable' => true,
 					'aria-hidden' => true,
 				),
+				'g'    => array(
+					'fill' => true,
+				),
 				'path'    => array(
 					'd'    => true,
 					'fill' => true,
@@ -1131,8 +1134,15 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 				);
 			}
 
-			// La sanitizzazione per-campo viene gestita in generate_qr_code().
+			// La validazione minima per-campo viene gestita in generate_qr_code();
+			// la protezione dell'output SVG avviene qui sotto.
 			$result = $this->generate_qr_code( $get_content, $get_data );
+
+			// Defense in depth: il dato utente finisce nel markup SVG del QR.
+			// Sanifichiamo il markup (non il contenuto del QR) prima di esporlo via AJAX.
+			if ( ! empty( $result['content'] ) ) {
+				$result['content'] = $this->sanitize_svg_xml( $result['content'] );
+			}
 
 			if ( isset( $result['error'] ) ) {
 				wp_send_json_error( $result );
@@ -1166,9 +1176,35 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 				switch ( $getsection ) {
 
 					case 'text':
-						$output_data = isset( $get_content['data'] ) ? sanitize_textarea_field( $get_content['data'] ) : false;
-						break;
+						$data = isset( $get_content['data'] ) ? $get_content['data'] : false;
 
+						// Deve essere una stringa non vuota.
+						if ( ! is_string( $data ) || '' === $data ) {
+							break;
+						}
+
+						// Nessun byte NUL.
+						if ( false !== strpos( $data, chr( 0 ) ) ) {
+							break;
+						}
+
+						// Lunghezza massima entro i limiti del QR (byte, non caratteri).
+						//    Il valore è filtrbile per permettere adattamenti a versioni/EC diverse.
+						$max_length = (int) apply_filters( 'qrcdr_max_text_length', 4096 );
+						if ( strlen( $data ) > $max_length ) {
+							break;
+						}
+
+						// Se non è richiesto testo "raw" (skip fix), sostituisco
+						// i due punti all'inizio per evitare interpretazione come
+						// schema URI da parte degli scanner.
+						$skip_colon_fix = isset( $get_content['raw_text'] ) && $get_content['raw_text'] === true;
+						if ( ! $skip_colon_fix ) {
+							$data = preg_replace( '/^(\S+):/', '$1：', $data );
+						}
+
+						$output_data = $data;
+						break;
 					case 'link':
 						$link = isset( $get_content['link'] ) ? esc_url_raw( $get_content['link'] ) : false;
 						$output_data = $link ? qrcdr()->validateUrl( $link ) : false;

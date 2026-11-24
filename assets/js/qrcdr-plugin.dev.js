@@ -8139,6 +8139,8 @@
         const get_content = obj.querySelector(".send-qrcdr-content");
         const get_style = obj.querySelector(".send-qrcdr-style");
         const resultholder = obj.querySelector(".resultholder");
+        const contentPane = obj.querySelector('.tab-pane[id^="pills-content"]');
+        if (contentPane) contentPane.dataset.qrcdrPane = "content";
         let currentSvgContent = null;
         let currentSvgBasename = null;
         const myToastEl = closestWrapper.querySelector(".qrcdr_alert_placeholder");
@@ -8176,6 +8178,9 @@
         updateTabs(obj);
         initContentInputs(obj);
         initStyleInputs(obj);
+        obj.qrcdrApi = {
+            updateQr: opts => updateQr(obj, opts)
+        };
         image_croppers.forEach(image_cropper => {
             if (image_cropper.dataset.initialized === "true") {
                 return;
@@ -8573,13 +8578,19 @@
                 });
             });
         }
-        function updateQr(obj) {
+        function updateQr(obj, options = {}) {
             debouncedStyleUpdate.cancel();
             debouncedContentUpdate.cancel();
             const style_el = obj.querySelector(".qrcdr-options-section");
             const content_pane = obj.querySelector(".qrcdr-features-section .tab-pane.active");
             if (style_el) syncSectionJSON(style_el, get_style);
-            if (content_pane) syncSectionJSON(content_pane, get_content, content_pane.dataset.qrcdrSection);
+            if (content_pane && !options.skipContentSync) {
+                const appEl = obj.closest(".qrcdr-app") || obj;
+                const isLocked = appEl && appEl.dataset.qrcdrContentLocked === "true";
+                if (!isLocked || content_pane.dataset.qrcdrPane === "content") {
+                    syncSectionJSON(content_pane, get_content, content_pane.dataset.qrcdrSection);
+                }
+            }
             updateBtns.forEach(btn => btn.disabled = true);
             saveBtns.forEach(btn => btn.disabled = true);
             if (get_content && get_style) {
@@ -8641,7 +8652,13 @@
             section_el.addEventListener("input", function(e) {
                 const pane = e.target.closest(".tab-pane");
                 if (!pane) return;
+                const appEl = get_content.closest(".qrcdr-app");
+                const isLocked = appEl && appEl.dataset.qrcdrContentLocked === "true";
+                const contentPane = obj.querySelector('.tab-pane[data-qrcdr-pane="content"]');
+                const isContentPane = contentPane && contentPane.contains(e.target);
+                if (isLocked && !isContentPane) return;
                 syncSectionJSON(pane, get_content, pane.dataset.qrcdrSection);
+                if (appEl && isContentPane) appEl.dataset.qrcdrContentLocked = null;
                 if (typeof window.qrcdrProHasAdvancedButtonsLogic !== "undefined") return;
                 debouncedContentUpdate();
             });
@@ -9145,6 +9162,17 @@
                     }));
                 }
             });
+        },
+        setContent: function(obj, content, options = {}) {
+            if (!obj) return;
+            const input = obj.querySelector(".send-qrcdr-content");
+            if (input) {
+                input.value = content;
+                obj.dataset.qrcdrContentLocked = "true";
+            }
+            if (obj.qrcdrApi && typeof obj.qrcdrApi.updateQr === "function") {
+                obj.qrcdrApi.updateQr(options);
+            }
         }
     };
 })();

@@ -246,6 +246,7 @@ spinner-border
 spinner-border-sm
 start-0
 table
+table-bordered
 table-striped
 table-hover
 table-responsive
