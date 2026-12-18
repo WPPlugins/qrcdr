@@ -1174,119 +1174,107 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 				$getsection = isset( $get_content['section'] ) ? $get_content['section'] : false;
 
 				switch ( $getsection ) {
-
 					case 'text':
-						$data = isset( $get_content['data'] ) ? $get_content['data'] : false;
+						$data = qrcdr()->getString( $get_content, 'data', false );
 
-						// Deve essere una stringa non vuota.
-						if ( ! is_string( $data ) || '' === $data ) {
+						$max_length = (int) apply_filters( 'qrcdr_max_text_length', 2953 );
+						if ( '' === $data || strlen( $data ) > $max_length || false !== strpos( $data, chr( 0 ) ) || ! mb_check_encoding( $data, 'UTF-8' ) ) {
 							break;
 						}
 
-						// Nessun byte NUL.
-						if ( false !== strpos( $data, chr( 0 ) ) ) {
-							break;
-						}
-
-						// Lunghezza massima entro i limiti del QR (byte, non caratteri).
-						//    Il valore è filtrbile per permettere adattamenti a versioni/EC diverse.
-						$max_length = (int) apply_filters( 'qrcdr_max_text_length', 4096 );
-						if ( strlen( $data ) > $max_length ) {
-							break;
-						}
-
-						// Se non è richiesto testo "raw" (skip fix), sostituisco
-						// i due punti all'inizio per evitare interpretazione come
-						// schema URI da parte degli scanner.
-						$skip_colon_fix = isset( $get_content['raw_text'] ) && $get_content['raw_text'] === true;
+						$skip_colon_fix = isset( $get_content['raw_text'] ) && true === $get_content['raw_text'];
 						if ( ! $skip_colon_fix ) {
 							$data = preg_replace( '/^(\S+):/', '$1：', $data );
 						}
 
 						$output_data = $data;
 						break;
+
 					case 'link':
-						$link = isset( $get_content['link'] ) ? esc_url_raw( $get_content['link'] ) : false;
-						$output_data = $link ? qrcdr()->validateUrl( $link ) : false;
+						$raw_link    = qrcdr()->getString( $get_content, 'link' );
+						$output_data = ( '' !== $raw_link ) ? qrcdr()->validateUrl( $raw_link ) : false;
 						break;
 
 					case 'email':
-						$datamailto = isset( $get_content['mailto'] ) ? is_email( $get_content['mailto'] ) : false;
+						$email = is_email( qrcdr()->getString( $get_content, 'mailto' ) );
+						if ( $email ) {
+							$subject = qrcdr()->getString( $get_content, 'subject' );
+							$body    = qrcdr()->getString( $get_content, 'body', false );
 
-						if ( $datamailto ) {
-							$postsubject = isset( $get_content['subject'] ) ? sanitize_text_field( $get_content['subject'] ) : '';
-							$postbody = isset( $get_content['body'] ) ? sanitize_textarea_field( $get_content['body'] ) : '';
-							$datamailsubj = $postsubject ? html_entity_decode( $postsubject ) : '';
-							$datamailbody = $postbody ? html_entity_decode( $postbody ) : '';
-							$output_data = 'mailto:' . $datamailto . '?subject=' . rawurlencode( $datamailsubj ) . '&body=' . rawurlencode( $datamailbody );
+							$params = array();
+							if ( '' !== $subject ) {
+								$params['subject'] = $subject;
+							}
+							if ( '' !== $body ) {
+								$params['body'] = $body;
+							}
+
+							$uri = 'mailto:' . $email;
+							if ( ! empty( $params ) ) {
+								$uri .= '?' . http_build_query( $params, '', '&', PHP_QUERY_RFC3986 );
+							}
+							$output_data = ( strlen( $uri ) <= 2953 ) ? $uri : false;
 						}
 						break;
 
 					case 'tel':
-						$countrycode = isset( $get_content['countrycodetel'] ) ? '+' . sanitize_text_field( $get_content['countrycodetel'] ) : '';
-						$number = isset( $get_content['tel'] ) ? sanitize_text_field( $get_content['tel'] ) : false;
-
-						if ( $number ) {
-							$output_data = 'tel:' . $countrycode . $number;
-						}
+						$phone       = qrcdr()->normalizePhone( qrcdr()->getString( $get_content, 'tel' ), qrcdr()->getString( $get_content, 'countrycodetel' ) );
+						$output_data = ( null !== $phone ) ? 'tel:' . $phone : false;
 						break;
 
 					case 'sms':
-						$countrycode = isset( $get_content['countrycodesms'] ) ? '+' . sanitize_text_field( $get_content['countrycodesms'] ) : '';
-						$number = isset( $get_content['sms'] ) ? sanitize_text_field( $get_content['sms'] ) : false;
-						$bodysms = isset( $get_content['bodysms'] ) ? sanitize_textarea_field( $get_content['bodysms'] ) : false;
-
-						if ( $number ) {
-							$output_data = 'SMSTO:' . $countrycode . $number . ':';
-							if ( $bodysms ) {
-								$output_data .= $bodysms;
-							}
+						$phone = qrcdr()->normalizePhone( qrcdr()->getString( $get_content, 'sms' ), qrcdr()->getString( $get_content, 'countrycodesms' ) );
+						if ( null !== $phone ) {
+							$bodysms     = qrcdr()->getString( $get_content, 'bodysms', false );
+							$payload     = 'SMSTO:' . $phone . ':' . $bodysms;
+							$output_data = ( strlen( $payload ) <= 2953 ) ? $payload : false;
 						}
 						break;
 
 					case 'whatsapp':
-						$countrycode = isset( $get_content['wapp_countrycode'] ) ? sanitize_text_field( $get_content['wapp_countrycode'] ) : '';
-						$number = isset( $get_content['wapp_number'] ) ? sanitize_text_field( $get_content['wapp_number'] ) : false;
-						$message = isset( $get_content['wapp_message'] ) ? sanitize_textarea_field( $get_content['wapp_message'] ) : false;
-
-						if ( $number ) {
-							$output_data = 'https://wa.me/' . $countrycode . $number;
-							if ( $message ) {
-								$output_data .= '?text=' . urlencode( $message );
+						$phone = qrcdr()->normalizePhone( qrcdr()->getString( $get_content, 'wapp_number' ), qrcdr()->getString( $get_content, 'wapp_countrycode' ) );
+						if ( null !== $phone ) {
+							$url     = 'https://wa.me/' . ltrim( $phone, '+' ); // WhatsApp vieta il "+".
+							$message = qrcdr()->getString( $get_content, 'wapp_message' );
+							if ( '' !== $message ) {
+								$url .= '?text=' . rawurlencode( $message );
 							}
+							$output_data = ( strlen( $url ) <= 2953 ) ? $url : false;
 						}
 						break;
 
 					case 'skype':
-						$skype = isset( $get_content['skype'] ) ? sanitize_text_field( $get_content['skype'] ) : false;
-						$skypetype = isset( $get_content['skype_type'] ) ? sanitize_text_field( $get_content['skype_type'] ) : 'chat';
-
-						if ( $skype ) {
-							$output_data = 'skype:' . urlencode( $skype ) . '?' . $skypetype;
+						$skype_id = str_replace( ' ', '', qrcdr()->getString( $get_content, 'skype' ) );
+						if ( preg_match( '/^[a-zA-Z0-9_\-\.:\+]{3,64}$/', $skype_id ) ) {
+							$raw_type    = strtolower( qrcdr()->getString( $get_content, 'skype_type' ) );
+							$skype_type  = in_array( $raw_type, array( 'chat', 'call' ), true ) ? $raw_type : 'chat';
+							$output_data = 'skype:' . $skype_id . '?' . $skype_type;
 						}
 						break;
 
 					case 'zoom':
-						$zoom_id = isset( $get_content['zoom_id'] ) ? sanitize_text_field( $get_content['zoom_id'] ) : false;
-						$zoom_pwd = isset( $get_content['zoom_pwd'] ) ? sanitize_text_field( $get_content['zoom_pwd'] ) : false;
-
-						if ( $zoom_id && $zoom_pwd ) {
-							$zoom_id = str_replace( ' ', '', $zoom_id );
-							$output_data = 'https://zoom.us/j/' . $zoom_id . '?pwd=' . $zoom_pwd;
+						$zoom_id = preg_replace( '/\D/', '', qrcdr()->getString( $get_content, 'zoom_id' ) );
+						if ( preg_match( '/^\d{9,11}$/', $zoom_id ) ) {
+							$url      = 'https://zoom.us/j/' . $zoom_id;
+							$zoom_pwd = qrcdr()->getString( $get_content, 'zoom_pwd', false );
+							if ( '' !== $zoom_pwd ) {
+								$url .= '?pwd=' . rawurlencode( $zoom_pwd );
+							}
+							$output_data = ( strlen( $url ) <= 2953 ) ? $url : false;
 						}
 						break;
 
 					case 'wifi':
-						$ssid = isset( $get_content['ssid'] ) ? sanitize_text_field( $get_content['ssid'] ) : false;
-						$wifipass = isset( $get_content['wifipass'] ) ? sanitize_text_field( $get_content['wifipass'] ) : false;
-						$networktype = isset( $get_content['networktype'] ) ? sanitize_text_field( $get_content['networktype'] ) : 'WPA';
-						$wifihidden = isset( $get_content['wifihidden'] ) && $get_content['wifihidden'] ? 'true' : false;
+						$ssid = qrcdr()->getString( $get_content, 'ssid' );
+						if ( '' !== $ssid ) {
+							$raw_type    = strtoupper( qrcdr()->getString( $get_content, 'networktype' ) );
+							$networktype = in_array( $raw_type, array( 'WPA', 'WPA2', 'WPA3', 'WEP', 'nopass' ), true ) ? $raw_type : 'WPA';
+							$wifipass    = ( 'nopass' !== $networktype ) ? qrcdr()->getString( $get_content, 'wifipass', false ) : '';
+							$wifihidden  = ! empty( $get_content['wifihidden'] );
 
-						if ( $ssid ) {
-							$output_data = 'WIFI:S:' . $ssid . ';';
-							$output_data .= 'T:' . $networktype . ';';
-							if ( $wifipass ) {
-								$output_data .= 'P:' . $wifipass . ';';
+							$output_data  = 'WIFI:T:' . $networktype . ';S:' . qrcdr()->escapeWifi( $ssid ) . ';';
+							if ( 'nopass' !== $networktype && '' !== $wifipass ) {
+								$output_data .= 'P:' . qrcdr()->escapeWifi( $wifipass ) . ';';
 							}
 							if ( $wifihidden ) {
 								$output_data .= 'H:true;';
@@ -1296,184 +1284,223 @@ if ( ! class_exists( 'QrCdr_Plugin', false ) ) {
 						break;
 
 					case 'vcard':
-						$vname = isset( $get_content['vname'] ) ? sanitize_text_field( $get_content['vname'] ) : false;
-						if ( $vname ) {
-							$vversion = isset( $get_content['vversion'] ) ? sanitize_text_field( $get_content['vversion'] ) : '3.0';
-							$vnametitle = isset( $get_content['vnametitle'] ) ? sanitize_text_field( $get_content['vnametitle'] ) : '';
-							$vlast = isset( $get_content['vlast'] ) ? sanitize_text_field( $get_content['vlast'] ) : '';
+						$vname    = qrcdr()->getString( $get_content, 'vname' );
+						$vlast    = qrcdr()->getString( $get_content, 'vlast' );
+						$org_name = qrcdr()->getString( $get_content, 'vcompany' );
 
-							$sort_name = $vlast . ';' . $vname;
-							$sort_name = $vnametitle ? $sort_name . ';;' . $vnametitle : $sort_name;
-							if ( '2.1' !== $vversion ) {
-								$sort_name .= ';';
-							}
-							$fn = $vname . ' ' . $vlast;
-							$fn = $vnametitle ? $vnametitle . ' ' . $fn : $fn;
+						if ( '' !== $vname || '' !== $vlast || '' !== $org_name ) {
+							$raw_ver  = qrcdr()->getString( $get_content, 'vversion' );
+							$vversion = in_array( $raw_ver, array( '2.1', '3.0', '4.0' ), true ) ? $raw_ver : '3.0';
+							$vtitle   = qrcdr()->getString( $get_content, 'vnametitle' );
 
-							$output_data  = 'BEGIN:VCARD' . "\n";
-							$output_data .= 'VERSION:' . $vversion . "\n";
-							$output_data .= 'N;CHARSET=UTF-8:' . $sort_name . "\n";
-							$output_data .= 'FN;CHARSET=UTF-8:' . $fn . "\n";
+							$sort_name = implode( ';', array( qrcdr()->escapeText( $vlast ), qrcdr()->escapeText( $vname ), '', qrcdr()->escapeText( $vtitle ), '' ) );
+							$fn_parts  = array_filter( array( $vtitle, $vname, $vlast ) );
+							$fn        = ! empty( $fn_parts ) ? implode( ' ', $fn_parts ) : $org_name;
 
-							// Contacts.
-							$countrymobile = isset( $get_content['countrycodevmobile'] ) ? '+' . sanitize_text_field( $get_content['countrycodevmobile'] ) : '';
-							$phone_cell = isset( $get_content['vmobile'] ) ? sanitize_text_field( $get_content['vmobile'] ) : false;
+							$eol   = "\r\n";
+							$vcard = 'BEGIN:VCARD' . $eol . 'VERSION:' . $vversion . $eol;
+							$vcard .= 'N:' . $sort_name . $eol;
+							$vcard .= 'FN:' . qrcdr()->escapeText( $fn ) . $eol;
+
+							$phone_cell = qrcdr()->normalizePhone( qrcdr()->getString( $get_content, 'vmobile' ), qrcdr()->getString( $get_content, 'countrycodevmobile' ) );
 							if ( $phone_cell ) {
-								$output_data .= 'TEL;TYPE=CELL:' . $countrymobile . $phone_cell . "\n";
+								$vcard .= ( '2.1' === $vversion ? 'TEL;CELL:' : 'TEL;TYPE=CELL:' ) . $phone_cell . $eol;
+							}
+							$phone_home = qrcdr()->normalizePhone( qrcdr()->getString( $get_content, 'vphone' ), qrcdr()->getString( $get_content, 'countrycodevphone' ) );
+							if ( $phone_home ) {
+								$vcard .= ( '2.1' === $vversion ? 'TEL;HOME;VOICE:' : 'TEL;TYPE=HOME,VOICE:' ) . $phone_home . $eol;
 							}
 
-							$countryphone = isset( $get_content['countrycodevphone'] ) ? '+' . sanitize_text_field( $get_content['countrycodevphone'] ) : '';
-							$phone = isset( $get_content['vphone'] ) ? sanitize_text_field( $get_content['vphone'] ) : false;
-							if ( $phone ) {
-								$output_data .= 'TEL;TYPE=HOME,VOICE:' . $countryphone . $phone . "\n";
-							}
-
-							$email = isset( $get_content['vemail'] ) ? is_email( $get_content['vemail'] ) : false;
+							$email = is_email( qrcdr()->getString( $get_content, 'vemail' ) );
 							if ( $email ) {
-								$output_data .= 'EMAIL:' . $email . "\n";
+								$vcard .= 'EMAIL:' . $email . $eol;
 							}
 
-							// Company.
-							$org_name = isset( $get_content['vcompany'] ) ? sanitize_text_field( $get_content['vcompany'] ) : false;
-							if ( $org_name ) {
-								$output_data .= 'ORG;CHARSET=UTF-8:' . $org_name . "\n";
+							if ( '' !== $org_name ) {
+								$vcard .= 'ORG:' . qrcdr()->escapeText( $org_name ) . $eol;
 							}
-							$org_title = isset( $get_content['vtitle'] ) ? sanitize_text_field( $get_content['vtitle'] ) : false;
-							if ( $org_title ) {
-								$output_data .= 'TITLE;CHARSET=UTF-8:' . $org_title . "\n";
+							$org_title = qrcdr()->getString( $get_content, 'vtitle' );
+							if ( '' !== $org_title ) {
+								$vcard .= 'TITLE:' . qrcdr()->escapeText( $org_title ) . $eol;
 							}
 
-							// Address.
-							$address = isset( $get_content['vaddress'] ) ? sanitize_text_field( $get_content['vaddress'] ) : false;
-							$address_town = isset( $get_content['vcity'] ) ? sanitize_text_field( $get_content['vcity'] ) : false;
-							$address_state = isset( $get_content['vstate'] ) ? sanitize_text_field( $get_content['vstate'] ) : false;
-							$address_post_code = isset( $get_content['vcap'] ) ? sanitize_text_field( $get_content['vcap'] ) : false;
-							$address_country = isset( $get_content['vcountry'] ) ? sanitize_text_field( $get_content['vcountry'] ) : false;
+							$addr_street  = qrcdr()->getString( $get_content, 'vaddress' );
+							$addr_city    = qrcdr()->getString( $get_content, 'vcity' );
+							$addr_state   = qrcdr()->getString( $get_content, 'vstate' );
+							$addr_cap     = qrcdr()->getString( $get_content, 'vcap' );
+							$addr_country = qrcdr()->getString( $get_content, 'vcountry' );
 
-							if ( $address || $address_town || $address_state || $address_country ) {
-								$output_data .= 'ADR;CHARSET=UTF-8;TYPE=WORK,PREF:;';
-								if ( $address ) {
-									$output_data .= ';' . str_replace( array( ';', ',' ), array( '\;', '\,' ), $address );
-								}
-								$output_data .= ';' . $address_town . ';' . $address_state . ';' . $address_post_code . ';' . $address_country . "\n";
+							if ( '' !== $addr_street || '' !== $addr_city || '' !== $addr_state || '' !== $addr_cap || '' !== $addr_country ) {
+								$adr_prefix = ( '2.1' === $vversion ) ? 'ADR;WORK;PREF:' : 'ADR;TYPE=WORK,PREF:';
+								$adr_fields = array(
+									'',
+									'',
+									qrcdr()->escapeText( $addr_street ),
+									qrcdr()->escapeText( $addr_city ),
+									qrcdr()->escapeText( $addr_state ),
+									qrcdr()->escapeText( $addr_cap ),
+									qrcdr()->escapeText( $addr_country ),
+								);
+								$vcard .= $adr_prefix . implode( ';', $adr_fields ) . $eol;
 							}
 
-							$vurl = isset( $get_content['vurl'] ) ? esc_url_raw( $get_content['vurl'] ) : false;
+							$raw_vurl = qrcdr()->getString( $get_content, 'vurl' );
+							$vurl     = ( '' !== $raw_vurl ) ? qrcdr()->validateUrl( $raw_vurl ) : false;
 							if ( $vurl ) {
-								$output_data .= 'URL:' . $vurl . "\n";
+								$vcard .= 'URL:' . $vurl . $eol;
 							}
 
-							$output_data .= 'END:VCARD';
+							$vcard .= 'END:VCARD';
+							$output_data = ( strlen( $vcard ) <= 2953 ) ? $vcard : false;
 						}
 						break;
 
 					case 'location':
-						$lat = isset( $get_content['lat'] ) ? esc_attr( $get_content['lat'] ) : false;
-						$lng = isset( $get_content['lng'] ) ? esc_attr( $get_content['lng'] ) : false;
+						$lat = qrcdr()->validateDecimal( qrcdr()->getString( $get_content, 'lat' ), -90.0, 90.0 );
+						$lng = qrcdr()->validateDecimal( qrcdr()->getString( $get_content, 'lng' ), -180.0, 180.0 );
 
-						if ( $lat && $lng ) {
+						if ( null !== $lat && null !== $lng ) {
 							$output_data = 'geo:' . $lat . ',' . $lng . '?q=' . $lat . ',' . $lng;
 						}
 						break;
 
 					case 'event':
-						$title = isset( $get_content['eventtitle'] ) ? sanitize_text_field( $get_content['eventtitle'] ) : false;
-						$starttime = isset( $get_content['eventstarttime'] ) ? absint( $get_content['eventstarttime'] ) : false;
+						$title    = qrcdr()->getString( $get_content, 'eventtitle' );
+						$start_ts = qrcdr()->parseTimestamp( qrcdr()->getString( $get_content, 'eventstarttime' ) );
 
-						if ( $title && $starttime ) {
-							$location = isset( $get_content['eventlocation'] ) ? sanitize_text_field( $get_content['eventlocation'] ) : false;
-							$endtime = isset( $get_content['eventendtime'] ) ? absint( $get_content['eventendtime'] ) : false;
-							$reminder = isset( $get_content['eventreminder'] ) ? esc_attr( $get_content['eventreminder'] ) : false;
-							$eventurl = isset( $get_content['eventlink'] ) ? esc_url_raw( $get_content['eventlink'] ) : false;
-							$eventnote = isset( $get_content['eventnote'] ) ? sanitize_textarea_field( $get_content['eventnote'] ) : false;
+						if ( '' !== $title && null !== $start_ts ) {
+							$end_ts = qrcdr()->parseTimestamp( qrcdr()->getString( $get_content, 'eventendtime' ) );
+							if ( null !== $end_ts && $end_ts < $start_ts ) {
+								$end_ts = $start_ts;
+							}
 
-							$output_data = 'BEGIN:VCALENDAR' . "\n";
-							$output_data .= 'VERSION:2.0' . "\n";
-							$output_data .= 'PRODID:-//QRcdr//QRcdr 4.0//EN' . "\n";
-							$output_data .= 'BEGIN:VEVENT' . "\n";
-							$output_data .= 'SUMMARY:' . $title . "\n";
+							$eol   = "\r\n";
+							$event = 'BEGIN:VCALENDAR' . $eol . 'VERSION:2.0' . $eol . 'PRODID:-//QRcdr//EN' . $eol . 'BEGIN:VEVENT' . $eol;
+							$event .= 'UID:' . wp_generate_uuid4() . $eol;
+							$event .= 'DTSTAMP:' . gmdate( 'Ymd\THis\Z' ) . $eol;
+							$event .= 'DTSTART:' . gmdate( 'Ymd\THis\Z', $start_ts ) . $eol;
 
-							if ( $location ) {
-								$output_data .= 'LOCATION:' . str_replace( array( ';', ',' ), array( '\;', '\,' ), $location ) . "\n";
+							if ( null !== $end_ts ) {
+								$event .= 'DTEND:' . gmdate( 'Ymd\THis\Z', $end_ts ) . $eol;
 							}
-							$output_data .= 'DTSTART:' . gmdate( 'Ymd\THis\Z', $starttime ) . "\n";
-							if ( $endtime ) {
-								$output_data .= 'DTEND:' . gmdate( 'Ymd\THis\Z', $endtime ) . "\n";
+
+							$event .= 'SUMMARY:' . qrcdr()->escapeText( $title ) . $eol;
+
+							$location = qrcdr()->getString( $get_content, 'eventlocation' );
+							if ( '' !== $location ) {
+								$event .= 'LOCATION:' . qrcdr()->escapeText( $location ) . $eol;
 							}
-							if ( $eventnote ) {
-								$output_data .= 'DESCRIPTION:' . str_replace( "\r\n", "\\n", $eventnote ) . "\n";
+
+							$note = qrcdr()->getString( $get_content, 'eventnote', false );
+							if ( '' !== $note ) {
+								$event .= 'DESCRIPTION:' . qrcdr()->escapeText( $note ) . $eol;
 							}
+
+							$raw_eurl = qrcdr()->getString( $get_content, 'eventlink' );
+							$eventurl = ( '' !== $raw_eurl ) ? qrcdr()->validateUrl( $raw_eurl ) : false;
 							if ( $eventurl ) {
-								$output_data .= 'URL:' . $eventurl . "\n";
+								$event .= 'URL:' . $eventurl . $eol;
 							}
-							if ( $reminder ) {
-								$output_data .= 'BEGIN:VALARM' . "\n";
-								$output_data .= 'TRIGGER:' . $reminder . "\n";
-								$output_data .= 'ACTION:DISPLAY' . "\n";
-								$output_data .= 'DESCRIPTION:Reminder' . "\n";
-								$output_data .= 'END:VALARM' . "\n";
+
+							$raw_reminder = strtoupper( qrcdr()->getString( $get_content, 'eventreminder' ) );
+							if ( preg_match( '/^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+S)?)?$/', $raw_reminder ) ) {
+								$event .= 'BEGIN:VALARM' . $eol . 'TRIGGER:' . $raw_reminder . $eol . 'ACTION:DISPLAY' . $eol . 'DESCRIPTION:Reminder' . $eol . 'END:VALARM' . $eol;
 							}
-							$output_data .= 'END:VEVENT' . "\n";
-							$output_data .= 'END:VCALENDAR';
+
+							$event .= 'END:VEVENT' . $eol . 'END:VCALENDAR';
+							$output_data = ( strlen( $event ) <= 2953 ) ? $event : false;
 						}
 						break;
 
 					case 'paypal':
-						$email = isset( $get_content['pp_email'] ) ? is_email( $get_content['pp_email'] ) : false;
-						$name = isset( $get_content['pp_name'] ) ? sanitize_text_field( $get_content['pp_name'] ) : false;
+						$email = is_email( qrcdr()->getString( $get_content, 'pp_email' ) );
+						$name  = qrcdr()->getString( $get_content, 'pp_name' );
 
-						if ( $email && $name ) {
-							$type = isset( $get_content['pp_type'] ) ? sanitize_text_field( $get_content['pp_type'] ) : '_donations';
-							$price = isset( $get_content['pp_price'] ) ? sanitize_text_field( $get_content['pp_price'] ) : '';
-							$currency = isset( $get_content['pp_currency'] ) ? sanitize_text_field( $get_content['pp_currency'] ) : 'USD';
-							$shipping = isset( $get_content['pp_shipping'] ) ? sanitize_text_field( $get_content['pp_shipping'] ) : '';
-							$tax = isset( $get_content['pp_tax'] ) ? sanitize_text_field( $get_content['pp_tax'] ) : '';
+						if ( $email && '' !== $name ) {
+							$valid_types = array( '_xclick', '_cart', '_donations' );
+							$raw_type    = qrcdr()->getString( $get_content, 'pp_type' );
+							$type        = in_array( $raw_type, $valid_types, true ) ? $raw_type : '_donations';
 
-							$output_data  = 'https://www.paypal.com/cgi-bin/webscr';
-							$output_data .= '?cmd=' . $type;
-							$output_data .= '&business=' . urlencode( $email );
-							$output_data .= '&item_name=' . urlencode( $name );
-							$output_data .= '&amount=' . urlencode( $price );
-							$output_data .= '&currency_code=' . $currency;
-							if ( $shipping ) {
-								$output_data .= '&shipping=' . urlencode( $shipping );
+							$raw_curr = strtoupper( qrcdr()->getString( $get_content, 'pp_currency' ) );
+							$currency = preg_match( '/^[A-Z]{3}$/', $raw_curr ) ? $raw_curr : 'USD';
+
+							$price    = qrcdr()->validateDecimal( qrcdr()->getString( $get_content, 'pp_price' ), 0.0 );
+							$shipping = qrcdr()->validateDecimal( qrcdr()->getString( $get_content, 'pp_shipping' ), 0.0 );
+							$tax      = qrcdr()->validateDecimal( qrcdr()->getString( $get_content, 'pp_tax' ), 0.0, 100.0 );
+							$item_num = qrcdr()->getString( $get_content, 'pp_id' );
+
+							$params = array(
+								'cmd'           => $type,
+								'business'      => $email,
+								'item_name'     => $name,
+								'currency_code' => $currency,
+								'no_note'       => '0',
+								'lc'            => 'US',
+							);
+
+							if ( '' !== $item_num ) {
+								$params['item_number'] = $item_num;
 							}
-							if ( $tax ) {
-								$output_data .= '&tax_rate=' . urlencode( $tax );
+							if ( null !== $price && '' !== $price ) {
+								$params['amount'] = $price;
 							}
+							if ( null !== $shipping && '' !== $shipping ) {
+								$params['shipping'] = $shipping;
+							}
+							if ( null !== $tax && '' !== $tax ) {
+								$params['tax_rate'] = $tax;
+							}
+
 							if ( '_xclick' === $type ) {
-								$output_data .= '&button_subtype=services&bn=' . urlencode( 'PP-BuyNowBF:btn_buynow_LG.gif:NonHostedGuest' );
+								$params['button_subtype'] = 'services';
+								$params['bn']             = 'PP-BuyNowBF:btn_buynow_LG.gif:NonHostedGuest';
 							} elseif ( '_cart' === $type ) {
-								$output_data .= '&button_subtype=products&add=1&bn=' . urlencode( 'PP-ShopCartBF:btn_cart_LG.gif:NonHostedGuest' );
+								$params['button_subtype'] = 'products';
+								$params['add']            = '1';
+								$params['bn']             = 'PP-ShopCartBF:btn_cart_LG.gif:NonHostedGuest';
 							} else {
-								$output_data .= '&bn=' . urlencode( 'PP-DonationsBF:btn_donate_LG.gif:NonHostedGuest' );
+								$params['bn'] = 'PP-DonationsBF:btn_donate_LG.gif:NonHostedGuest';
 							}
-							$output_data .= '&lc=US&no_note=0';
+
+							$url         = 'https://www.paypal.com/cgi-bin/webscr?' . http_build_query( $params, '', '&', PHP_QUERY_RFC3986 );
+							$output_data = ( strlen( $url ) <= 2953 ) ? $url : false;
 						}
 						break;
 
 					case 'bitcoin':
-						$btc_account = isset( $get_content['btc_account'] ) ? sanitize_text_field( $get_content['btc_account'] ) : false;
+						$btc_account = str_replace( ' ', '', qrcdr()->getString( $get_content, 'btc_account' ) );
+						$btc_regex   = '/^(1[a-km-zA-HJ-NP-Z1-9]{25,34}|3[a-km-zA-HJ-NP-Z1-9]{25,34}|bc1[a-z0-9]{39,87})$/i';
 
-						if ( $btc_account ) {
-							$btc_amount = isset( $get_content['btc_amount'] ) ? sanitize_text_field( $get_content['btc_amount'] ) : false;
-							$btc_label = isset( $get_content['btc_label'] ) ? sanitize_text_field( $get_content['btc_label'] ) : false;
-							$btc_message = isset( $get_content['btc_message'] ) ? sanitize_textarea_field( $get_content['btc_message'] ) : false;
+						if ( preg_match( $btc_regex, $btc_account ) ) {
+							$raw_amount = qrcdr()->getString( $get_content, 'btc_amount' );
+							$amount     = null;
+							if ( '' !== $raw_amount ) {
+								$dec = qrcdr()->validateDecimal( $raw_amount, 0.00000001 );
+								if ( null !== $dec && preg_match( '/^\d+(\.\d{1,8})?$/', $dec ) ) {
+									$amount = $dec;
+								}
+							}
 
-							$output_data = 'bitcoin:' . $btc_account;
+							$label   = qrcdr()->getString( $get_content, 'btc_label' );
+							$message = qrcdr()->getString( $get_content, 'btc_message' );
+
 							$params = array();
-							if ( $btc_amount ) {
-								$params['amount'] = $btc_amount;
+							if ( null !== $amount ) {
+								$params['amount'] = $amount;
 							}
-							if ( $btc_label ) {
-								$params['label'] = $btc_label;
+							if ( '' !== $label ) {
+								$params['label'] = $label;
 							}
-							if ( $btc_message ) {
-								$params['message'] = $btc_message;
+							if ( '' !== $message ) {
+								$params['message'] = $message;
 							}
+
+							$uri = 'bitcoin:' . $btc_account;
 							if ( ! empty( $params ) ) {
-								$output_data .= '?' . http_build_query( $params );
+								$uri .= '?' . http_build_query( $params, '', '&', PHP_QUERY_RFC3986 );
 							}
+
+							$output_data = ( strlen( $uri ) <= 2953 ) ? $uri : false;
 						}
 						break;
 				}

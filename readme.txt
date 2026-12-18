@@ -1,9 +1,9 @@
 === QRcdr – Frontend Generator for Custom and Dynamic QR Codes ===
 
 Author: Nicola Franchini
-Version: 1.2.7
-Stable tag: 1.2.7
-Tested up to: 7.1
+Version: 1.2.8
+Stable tag: 1.2.8
+Tested up to: 7.2
 Contributors: nicolafranchini
 Tags: saas, qr code, qr code generator, dynamic qr code, qrcode
 Requires at least: 5.8
@@ -150,6 +150,19 @@ While optimized for Gutenberg, you can use the generator anywhere via shortcode.
 Yes. Within the Gutenberg block settings, you can individually toggle which QR code types (services) are visible to the end-user on the frontend.
 
 == Changelog ==
+
+= 1.2.8 =
+* Fix: Missing character escaping (;, :, \, ") in Wi-Fi SSID and password fields.
+* Fix: Calendar event corruption caused by absint() destroying ISO dates, and added missing RFC 5545 UID and DTSTAMP fields.
+* Fix: vCard ADR positional field misalignment and missing RFC 2426 text escaping.
+* Fix: Phone number formatting errors (duplicate "++" prefixes, unstripped whitespace, and invalid "+" in wa.me URLs).
+* Fix: Coordinate parsing failure on zero values and unhandled decimal commas in Location.
+* Fix: Zoom meeting ID sanitization, mandatory password limitation, and missing URL encoding on Zoom passcodes.
+* Fix: URL-encoding breaking "live:" Skype accounts, and unvalidated Skype action parameters.
+* Fix: Data corruption caused by sanitize_text_field() stripping characters in passwords and raw text.
+* Update: Centralized all input sanitization, wp_unslash handling, and validation logic into the QRcdrFn helper class.
+* Update: Standardized query string generation across all handlers to RFC 3986 (%20 instead of +).
+* Update: Enforced the 2,953-byte payload limit (ISO/IEC 18004) to prevent QR code generation crashes.
 
 = 1.2.7 =
 * Fix: Format svg path in UI, tested on WP 7.2 RC2

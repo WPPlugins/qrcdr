@@ -33,23 +33,181 @@ class QRcdrFn {
 	}
 
 	/**
-	 * Validate URL
+	 * Validates and sanitizes a URL for QR code generation.
 	 *
-	 * @param string $url url to encode.
+	 * Ensures HTTP/HTTPS protocol and uses WordPress native URL sanitization.
 	 *
-	 * @return string|false validated url or false
+	 * @since 1.0.0
+	 *
+	 * @param string $url Raw URL string to validate.
+	 * @return string|false Sanitized URL string, or false if invalid.
 	 */
 	public function validateUrl( $url ) {
-		if ( $url ) {
-			$trimmed_url = trim( $url );
-			if ( strlen( $trimmed_url ) >= 2 ) {
-				$url = 0 !== strpos( $trimmed_url, 'http' ) ? 'http://' . $trimmed_url : $trimmed_url;
-				return urldecode( $url );
-			}
+		if ( ! is_string( $url ) ) {
+			return false;
 		}
-		return false;
+
+		$url = trim( $url );
+		if ( '' === $url ) {
+			return false;
+		}
+
+		// Se manca il protocollo (es. "sito.it"), aggiunge https://.
+		if ( ! preg_match( '#^https?://#i', $url ) ) {
+			if ( preg_match( '#^[a-z0-9+.-]+://#i', $url ) || 0 === strpos( $url, 'javascript:' ) ) {
+				return false;
+			}
+			$url = 'https://' . ltrim( $url, '/' );
+		}
+
+		// esc_url_raw è nativa di WP: pulisce, codifica gli spazi e accetta solo http/https.
+		$clean_url = esc_url_raw( $url, array( 'http', 'https' ) );
+
+		return '' !== $clean_url ? $clean_url : false;
 	}
 
+	/**
+	 * Safely retrieves a scalar string from an input array with wp_unslash protection.
+	 *
+	 * Prevents Array Injection vulnerabilities and eliminates unwanted magic quotes.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array  $source Source array (e.g. $get_content or $_POST).
+	 * @param string $key    Key to extract.
+	 * @param bool   $trim   Whether to trim surrounding whitespace. Default true.
+	 * @return string Extracted string or empty string on missing/invalid input.
+	 */
+	public function getString( array $source, string $key, bool $trim = true ): string {
+		$val = wp_unslash( $source[ $key ] ?? '' );
+
+		if ( ! is_scalar( $val ) ) {
+			return '';
+		}
+
+		return $trim ? trim( (string) $val ) : (string) $val;
+	}
+
+	/**
+	 * Normalizes and validates a telephone number according to RFC 3966 / ITU-T E.164.
+	 *
+	 * Removes formatting characters, strips duplicate prefixes, and normalizes "00" to "+".
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $raw_number  Raw phone number string.
+	 * @param string $raw_country Optional country dialing prefix.
+	 * @return string|null Normalized phone number string, or null if invalid.
+	 */
+	public function normalizePhone( string $raw_number, string $raw_country = '' ): ?string {
+		// Rimuove spazi, parentesi, trattini, punti e barre.
+		$number  = preg_replace( '/[\s\-\.\(\)\/]/', '', trim( $raw_number ) );
+		$country = preg_replace( '/[\s\-\.\(\)\/]/', '', trim( $raw_country ) );
+
+		if ( '' === $number ) {
+			return null;
+		}
+
+		// Normalizza 00 in +.
+		if ( 0 === strpos( $number, '00' ) ) {
+			$number = '+' . substr( $number, 2 );
+		}
+
+		// Evita duplicazioni del prefisso (+39+39 o ++).
+		if ( 0 === strpos( $number, '+' ) ) {
+			$final_phone = $number;
+		} else {
+			$country_digits = ltrim( $country, '+' );
+			if ( 0 === strpos( $country_digits, '00' ) ) {
+				$country_digits = substr( $country_digits, 2 );
+			}
+			$final_phone = ( '' !== $country_digits ) ? ( '+' . $country_digits . $number ) : $number;
+		}
+
+		return preg_match( '/^\+?[0-9*#]{3,20}$/', $final_phone ) ? $final_phone : null;
+	}
+
+	/**
+	 * Validates a decimal value, converting European decimal commas to dots.
+	 *
+	 * Useful for GPS coordinates, prices, tax percentages, and financial values.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string     $value Raw numerical input string.
+	 * @param float|null $min   Optional minimum bound.
+	 * @param float|null $max   Optional maximum bound.
+	 * @return string|null Normalized decimal string with dot separator, or null if invalid.
+	 */
+	public function validateDecimal( string $value, ?float $min = null, ?float $max = null ): ?string {
+		$cleaned   = str_replace( ',', '.', trim( $value ) );
+		$float_val = filter_var( $cleaned, FILTER_VALIDATE_FLOAT );
+
+		if ( false === $float_val ) {
+			return null;
+		}
+		if ( null !== $min && $float_val < $min ) {
+			return null;
+		}
+		if ( null !== $max && $float_val > $max ) {
+			return null;
+		}
+
+		return $cleaned;
+	}
+
+	/**
+	 * Escapes reserved characters for vCard (RFC 2426) and iCalendar (RFC 5545).
+	 *
+	 * Escapes backslashes, semicolons, commas, and converts newlines to literal \n.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $value Text to escape.
+	 * @return string Escaped text.
+	 */
+	public function escapeText( string $value ): string {
+		return str_replace(
+			array( '\\', ';', ',', "\r\n", "\n", "\r" ),
+			array( '\\\\', '\;', '\,', '\n', '\n', '\n' ),
+			$value
+		);
+	}
+
+	/**
+	 * Escapes special characters for Wi-Fi MECARD / ZXing syntax.
+	 *
+	 * Escapes backslashes, semicolons, colons, commas, and double quotes.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $value String to escape (SSID or password).
+	 * @return string Escaped string.
+	 */
+	public function escapeWifi( string $value ): string {
+		return addcslashes( $value, '\\;,:\"' );
+	}
+
+	/**
+	 * Safely parses ISO datetime strings or UNIX timestamps into an integer timestamp.
+	 *
+	 * Prevents PHP 8+ TypeErrors when passing inputs to gmdate() or date().
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $value Date/time string or timestamp.
+	 * @return int|null Integer UNIX timestamp, or null if parsing fails.
+	 */
+	public function parseTimestamp( string $value ): ?int {
+		$val = trim( $value );
+		if ( '' === $val ) {
+			return null;
+		}
+
+		$ts = is_numeric( $val ) ? (int) $val : strtotime( $val );
+
+		return false !== $ts ? $ts : null;
+	}
 	/**
 	 * Get config value
 	 *
